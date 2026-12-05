@@ -1,0 +1,10 @@
+# run_id | overrides (applied to configs/train/base.yaml). Prereg Section 4: 5M-token LR sweep, seed 0.
+sweep_moa_lr0.002    | model.ffn=moa    lr=0.002 total_tokens=5000000 seed=0
+sweep_moa_lr0.004    | model.ffn=moa    lr=0.004 total_tokens=5000000 seed=0
+sweep_moa_lr0.008    | model.ffn=moa    lr=0.008 total_tokens=5000000 seed=0
+sweep_la_lr0.002     | model.ffn=la     lr=0.002 total_tokens=5000000 seed=0
+sweep_la_lr0.004     | model.ffn=la     lr=0.004 total_tokens=5000000 seed=0
+sweep_la_lr0.008     | model.ffn=la     lr=0.008 total_tokens=5000000 seed=0
+sweep_swiglu_lr0.002 | model.ffn=swiglu lr=0.002 total_tokens=5000000 seed=0
+sweep_swiglu_lr0.004 | model.ffn=swiglu lr=0.004 total_tokens=5000000 seed=0
+sweep_swiglu_lr0.008 | model.ffn=swiglu lr=0.008 total_tokens=5000000 seed=0
