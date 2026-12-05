@@ -1,0 +1,25 @@
+run_id: sweep_swiglu_lr0.001
+model:
+  vocab_size: 8192
+  d_model: 192
+  n_layers: 4
+  n_heads: 4
+  d_ff: 512
+  max_seq_len: 256
+  ffn: swiglu
+seed: 0
+lr: 0.001
+total_tokens: 3000000
+micro_batch: 16
+grad_accum: 4
+seq_len: 256
+warmup_frac: 0.02
+final_lr_frac: 0.05
+weight_decay: 0.1
+grad_clip: 1.0
+eval_every: 100
+eval_windows: 128
+ckpt_minutes: 15
+threads: 8
+data_dir: data
+out_dir: results/runs

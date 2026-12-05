@@ -119,6 +119,9 @@ def train(cfg: TrainConfig) -> Path:
         torch.set_rng_state(ck["torch_rng"])
         step = ck["step"]
         print(f"resumed {cfg.run_id} at step {step}", flush=True)
+        # log is append-only: records after this step from the crashed attempt are superseded
+        with open(log_path, "a") as f:
+            f.write(json.dumps({"event": "resume", "step": step}) + "\n")
     else:
         man = build_manifest(asdict(cfg) | {"model_resolved": mcfg.to_dict()},
                              {"n_params": model.num_params(), "total_steps": cfg.total_steps})

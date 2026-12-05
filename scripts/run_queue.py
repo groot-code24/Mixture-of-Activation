@@ -38,8 +38,8 @@ def resolve(run_id: str, overrides: list[str]) -> Path:
     return out
 
 
-if __name__ == "__main__":
-    for run_id, ov in parse(Path(sys.argv[1])):
+def main(queue: Path):
+    for run_id, ov in parse(queue):
         if (ROOT / "results/runs" / run_id / "DONE").exists():
             print(f"skip {run_id} (done)", flush=True)
             continue
@@ -50,3 +50,11 @@ if __name__ == "__main__":
         print(f"end {run_id} rc={r.returncode} {(time.time() - t) / 60:.1f} min", flush=True)
         if r.returncode != 0:
             sys.exit(r.returncode)
+
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from keep_awake import awake  # standby throttles CPU training ~40x; see keep_awake.py
+
+    with awake():
+        main(Path(sys.argv[1]))
