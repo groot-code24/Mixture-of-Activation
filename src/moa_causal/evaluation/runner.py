@@ -136,48 +136,54 @@ def token_table(stats: dict, lam: float) -> torch.Tensor:
 
 
 @torch.no_grad()
-def eval_condition(model: LM, windows: torch.Tensor, spec: Optional[Spec], bs: int = 32, topk: int = 5) -> dict:
-    """Per-token outcomes of an intervention vs the native model on identical inputs."""
+def eval_conditions(model: LM, windows: torch.Tensor, specs: list[Optional[Spec]], bs: int = 32,
+                    topk: int = 5) -> list[dict]:
+    """Per-token outcomes of several interventions vs the native model on identical inputs.
+
+    One native forward per batch is shared by all specs (native pass runs with no hooks bound).
+    """
     N, T = windows.shape[0], windows.shape[1] - 1
-    out = {k: torch.empty(N, T) for k in ("nll", "nll_native", "kl")}
-    flip = torch.empty(N, T, dtype=torch.bool)
-    overlap = torch.empty(N, T, dtype=torch.uint8)
+    outs = []
+    for _ in specs:
+        o = {k: torch.empty(N, T) for k in ("nll", "nll_native", "kl")}
+        o["flip"] = torch.empty(N, T, dtype=torch.bool)
+        o["topk_overlap"] = torch.empty(N, T, dtype=torch.uint8)
+        o["_rn"], o["_rd"] = 0.0, 0.0
+        outs.append(o)
     tap = _ResidTap(model)
-    norm_ratio_num, norm_ratio_den = 0.0, 0.0
     try:
-        with Binder(model, spec) as b:
-            for i in range(0, N, bs):
-                w = windows[i : i + bs]
-                x, y = w[:, :-1], w[:, 1:]
-                # native pass (no hooks) -- reuse binder by temporarily detaching
-                saved = [f.intervention if hasattr(f, "intervention") else None for f in model.ffns]
-                for f in model.ffns:
-                    if hasattr(f, "intervention"):
-                        f.intervention = None
-                logits_nat = model(x)
-                lp_nat = F.log_softmax(logits_nat, -1)
-                r_nat = tap.x.norm(dim=-1)
-                for f, s in zip(model.ffns, saved):
-                    if hasattr(f, "intervention"):
-                        f.intervention = s
-                b.set_batch(torch.arange(i, i + w.shape[0]), x)
-                logits = model(x)
+        for i in range(0, N, bs):
+            w = windows[i : i + bs]
+            x, y = w[:, :-1], w[:, 1:]
+            logits_nat = model(x)
+            lp_nat = F.log_softmax(logits_nat, -1)
+            nll_nat = token_nll(logits_nat, y)
+            r_nat = tap.x.norm(dim=-1).sum().item()
+            tn = lp_nat.topk(topk, -1).indices
+            top1 = lp_nat.argmax(-1)
+            p_nat = lp_nat.exp()
+            for spec, o in zip(specs, outs):
+                with Binder(model, spec) as b:
+                    b.set_batch(torch.arange(i, i + w.shape[0]), x)
+                    logits = model(x)
                 lp = F.log_softmax(logits, -1)
-                r_int = tap.x.norm(dim=-1)
-                out["nll"][i : i + bs] = token_nll(logits, y)
-                out["nll_native"][i : i + bs] = token_nll(logits_nat, y)
-                out["kl"][i : i + bs] = (lp_nat.exp() * (lp_nat - lp)).sum(-1)
-                flip[i : i + bs] = lp_nat.argmax(-1) != lp.argmax(-1)
-                tn, ti = lp_nat.topk(topk, -1).indices, lp.topk(topk, -1).indices
-                overlap[i : i + bs] = (tn[..., :, None] == ti[..., None, :]).any(-1).sum(-1).to(torch.uint8)
-                norm_ratio_num += r_int.sum().item()
-                norm_ratio_den += r_nat.sum().item()
+                o["nll"][i : i + bs] = token_nll(logits, y)
+                o["nll_native"][i : i + bs] = nll_nat
+                o["kl"][i : i + bs] = (p_nat * (lp_nat - lp)).sum(-1)
+                o["flip"][i : i + bs] = top1 != lp.argmax(-1)
+                ti = lp.topk(topk, -1).indices
+                o["topk_overlap"][i : i + bs] = (tn[..., :, None] == ti[..., None, :]).any(-1).sum(-1).to(torch.uint8)
+                o["_rn"] += tap.x.norm(dim=-1).sum().item()
+                o["_rd"] += r_nat
     finally:
         tap.remove()
-    out["flip"] = flip
-    out["topk_overlap"] = overlap
-    out["resid_norm_ratio"] = norm_ratio_num / norm_ratio_den
-    return out
+    for o in outs:
+        o["resid_norm_ratio"] = o.pop("_rn") / o.pop("_rd")
+    return outs
+
+
+def eval_condition(model: LM, windows: torch.Tensor, spec: Optional[Spec], bs: int = 32, topk: int = 5) -> dict:
+    return eval_conditions(model, windows, [spec], bs=bs, topk=topk)[0]
 
 
 def fit_constants(model: LM, windows: torch.Tensor, init: torch.Tensor, layers, steps: int = 300, bs: int = 16,

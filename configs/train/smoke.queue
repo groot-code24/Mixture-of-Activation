@@ -1,0 +1,3 @@
+# Pipeline smoke test + throughput benchmark (not part of any analysis).
+smoke_moa    | model.ffn=moa    total_tokens=655360 eval_every=20 eval_windows=32
+smoke_swiglu | model.ffn=swiglu total_tokens=655360 eval_every=20 eval_windows=32

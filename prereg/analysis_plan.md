@@ -48,11 +48,13 @@ softmax composition × static learned gain per branch), `swiglu`. Reimplementati
 Training: AdamW (0.9, 0.95), wd 0.1 on 2-D non-routing weights, clip 1.0, warmup 2%, cosine to
 lr/20, 16,384 tokens/step, fp32, deterministic algorithms, 8 threads.
 
-LR selection: grid {2e-3, 4e-3, 8e-3} for `swiglu`, `la`, `moa` on 5M-token runs (seed 0); pick the
-lowest final dev loss; if two are within 0.005 nats pick the lower LR; if the best is at a grid edge,
-add one point (×2 or ÷2) once. `gain` and `comp` use the `moa` LR (their initial gate scale is
-matched to MoA). Main runs: 50M tokens. Q-A models: `moa` seeds 1, 2, 3. Q-B pilot: `la`,
-`swiglu`, `gain`, `comp` seed 1 (as compute allows, in that order).
+LR selection: grid {2e-3, 4e-3, 8e-3} for `swiglu`, `la`, `moa` on 3M-token runs (seed 0); pick the
+lowest final dev loss (on the trainer's fixed 128 dev windows); if two are within 0.005 nats pick the
+lower LR; if the best is at a grid edge, add one point (×2 or ÷2) once. `gain` and `comp` use the
+`moa` LR (their initial gate scale is matched to MoA). Main runs: 30M tokens (≈9 tokens/parameter
+total, ≈17 per non-embedding parameter). Q-A models: `moa` seeds 1, 2, 3. Q-B pilot: `la`,
+`swiglu`, `gain`, `comp` seed 1 (as compute allows, in that order). Order of execution: sweep →
+`moa` s1–s3 → Q-A on test → `la`, `swiglu`, `gain`, `comp`.
 
 ## 5. Interventions (on gate tensors only; all constants from calibration)
 
@@ -63,10 +65,10 @@ matched to MoA). Main runs: 50M tokens. Q-A models: `moa` seeds 1, 2, 3. Q-B pil
 | E1c | per-layer mean gain × dominant-activation frequency |
 | E1d | optimal constants c* = σ(θ) minimising calibration NLL, model frozen; fit jointly for all layers (Adam lr 0.05, 300 steps × 16 windows, seed 0) and separately per layer for E4 |
 | E1e | token-ID-conditional mean of the *input* token at that position, shrunk to the layer mean with λ ∈ {1, 10, 100, 1000} chosen on dev |
-| E2 | native gates permuted over positions: `across`, `within` (window), `position` (same t), `token` (same input id); `joint` (one permutation for all layers) vs `indep`; permutation seeds 0–9 (all-layer), 0–4 (single-layer) |
+| E2 | native gates permuted over positions: `across`, `within` (window), `position` (same t), `token` (same input id); `joint` (one permutation for all layers) vs `indep`; permutation seeds 0–4 (all-layer), 0–2 (single-layer) |
 | E3-gain | keep composition p(a), fix gain to calibration mean gain |
 | E3-comp | keep gain s(a), fix composition to calibration mean composition |
-| E3-dose | gate coordinate k ← clip(g_k + δ, 0, 1), δ ∈ {−0.4, −0.2, −0.1, +0.1, +0.2, +0.4}, each layer × 12 coordinates, on the first 256 test windows |
+| E3-dose | gate coordinate k ← clip(g_k + δ, 0, 1), δ ∈ {−0.2, −0.1, +0.1, +0.2}, each layer × 12 coordinates, on the first 128 test windows; `moa` seed 1 only (exploratory) |
 | E3-swap | within each branch swap largest and smallest gate |
 | E4 | E1b, E1d (per-layer fit), E2-across, E3-gain, E3-comp applied to one layer at a time; total effect (downstream recomputed) and direct effect (downstream clamped to native) |
 | H (exploratory) | freeze gates at c*, fine-tune all other weights on 1M train tokens at lr = 0.1×peak constant; control = native model fine-tuned identically |
@@ -119,7 +121,17 @@ P1: does `moa` beat `swiglu` on dev/test at our scale (Q-B pilot)? If not, Q-A i
 framed as "dependence of a model that does not benefit".
 P2: native-patch reproduces native outputs bit-exactly (test suite).
 
-## 9. Out of scope / will not be done
+## 9. Amendments made before freezing (no model results existed)
+
+Measured CPU throughput (smoke runs, 40 steps): MoA ≈1,830 tok/s, SwiGLU ≈2,540 tok/s — below the
+planning estimate (2,000–3,000). A fused mixing kernel was tried and was 2.8× slower, so it was not
+adopted. Measured evaluation cost ≈78 s per condition on the full test split. To fit the 72-hour
+window, following the planned fallback: main budget 50M → 30M tokens; sweep 5M → 3M tokens; E2
+permutation seeds 10 → 5 (all-layer) and 5 → 3 (single-layer); dose grid 6 → 4 values on 128
+windows, seed 1 only. Data preparation bug fixed before any training: in-paragraph equation lines
+were mis-detected as article headers (test had 62 "articles" instead of 60); now 60/60.
+
+## 10. Out of scope / will not be done
 
 No selection of seeds, windows, or metrics after seeing test results. No test-split use for any
 fitting or tuning. Test evaluation runs exactly once per (model, intervention, seed); reruns only
