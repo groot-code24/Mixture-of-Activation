@@ -1,0 +1,18 @@
+{
+  "dev_vs_train": {
+    "ngrams": 281378,
+    "frac_seen": 0.047601447163601984
+  },
+  "dev_vs_calibration": {
+    "ngrams": 281378,
+    "frac_seen": 0.004243402113882393
+  },
+  "test_vs_train": {
+    "ngrams": 321611,
+    "frac_seen": 0.06899017757477201
+  },
+  "test_vs_calibration": {
+    "ngrams": 321611,
+    "frac_seen": 0.0024750397219000593
+  }
+}
