@@ -6,3 +6,4 @@ results/runs/*/*.pt
 __pycache__/
 *.pyc
 .pytest_cache/
+*.egg-info/
