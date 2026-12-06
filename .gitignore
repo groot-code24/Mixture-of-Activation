@@ -1,6 +1,6 @@
 .venv/
 .hf_cache/
-data/
+/data/
 results/runs/*/checkpoints/
 results/runs/*/*.pt
 __pycache__/
