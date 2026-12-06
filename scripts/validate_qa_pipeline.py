@@ -856,10 +856,14 @@ def mode_stats(runs: list[str], limit: int):
     xi = cc["cats"]["word_initial"].ravel().astype(float)
     pb = cc["cov"]["pos_bin"].ravel()
     Xd = np.column_stack([np.ones_like(xi), xi, nat, cc["cov"]["log_freq"].ravel(), pb == 1, pb == 2]).astype(float)
-    b_, s_ = cr1_ref(dd, Xd, np.repeat(np.arange(Nd), T))
+    G = w.shape[0]
+    if dd.shape[0] == G * T:
+        b_, s_ = cr1_ref(dd, Xd, np.repeat(np.arange(G), T))
+    else:
+        b_ = s_ = np.full(2, np.nan)
     check("4", "E5 OLS: script coefficient and CR1 SE reproduce with clusters = windows (G = N_dev)",
-          abs(row.beta_adj - b_[1]) < 1e-8 and abs(row.se - s_[1]) < 1e-8,
-          f"beta {row.beta_adj:.5f}/{b_[1]:.5f}, se {row.se:.5f}/{s_[1]:.5f}, G={Nd}")
+          G == Nd and dd.shape[0] == G * T and abs(row.beta_adj - b_[1]) < 1e-8 and abs(row.se - s_[1]) < 1e-8,
+          f"beta {row.beta_adj:.5f}/{b_[1]:.5f}, se {row.se:.5f}/{s_[1]:.5f}, G={G}, N_dev={Nd}, tokens {dd.shape[0]}")
     rows_e2 = df[df.condition == "E2_across_joint_avg5"]
     check("C3", "E5 uses E2-across-joint averaged over permutation seeds 0-4 (no single-seed E2 condition)",
           len(rows_e2) > 0 and not df.condition.str.match(r"^E2_.*_s\d$").any())
