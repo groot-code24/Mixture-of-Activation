@@ -66,3 +66,22 @@ def test_cluster_ols_recovers_coefficients():
     beta, se = cluster_ols(y, X, cl)
     assert np.allclose(beta, [1, 2], atol=0.2)
     assert se[0] > 0.05  # intercept SE reflects cluster noise, not iid
+
+
+def test_layer_heterogeneity_wald_size_and_power():
+    """C4 omnibus: about 5% rejections under equal layer effects (correlated layers, window clusters);
+    high rejection rate when one layer differs."""
+    from moa_causal.statistics.inference import layer_heterogeneity_wald
+
+    rng = np.random.default_rng(7)
+
+    def sim(shift):
+        w = rng.normal(0, 0.03, (150, 1, 1))  # shared window effect -> correlated layers
+        d = [0.02 + (shift if l == 2 else 0) + w[:, :, 0] + 0.02 * rng.normal(size=(150, 1))
+             + rng.normal(0, 0.2, (150, 32)) for l in range(4)]
+        return layer_heterogeneity_wald(d, B=1000, seed=int(rng.integers(1 << 30)))["p"]
+
+    null = np.array([sim(0.0) for _ in range(200)])
+    assert 0.02 <= (null < 0.05).mean() <= 0.10
+    alt = np.array([sim(0.03) for _ in range(40)])
+    assert (alt < 0.05).mean() >= 0.8

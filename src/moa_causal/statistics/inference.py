@@ -112,3 +112,33 @@ def cluster_ols(y: np.ndarray, X: np.ndarray, clusters: np.ndarray) -> tuple[np.
     corr = (G / (G - 1)) * ((n - 1) / (n - k))
     V = corr * XtX_inv @ meat @ XtX_inv
     return beta, np.sqrt(np.clip(np.diag(V), 0, None))
+
+
+def layer_heterogeneity_wald(diffs: list, B: int = 10_000, seed: int = 0, chunk: int = 1000) -> dict:
+    """C4 omnibus test of H0: equal mean effect in every layer (exploratory).
+
+    diffs: per-layer per-token differences, each [N, T], same windows. Estimates are the token-weighted
+    means sum(s_l)/sum(c). Their covariance comes from one window-cluster bootstrap (the same
+    multinomial window weights for every layer, so between-layer correlation is kept). The Wald statistic
+    on the L-1 successive differences is compared with chi^2(L-1).
+    """
+    from scipy import stats
+
+    sums, counts = zip(*(window_sums(d) for d in diffs))
+    S, c = np.stack(sums, 1), counts[0]  # [N, L], [N]
+    keep = c > 0
+    S, c = S[keep], c[keep]
+    n, L = S.shape
+    est = S.sum(0) / c.sum()
+    rng = np.random.default_rng(seed)
+    boot = np.empty((B, L))
+    for i in range(0, B, chunk):
+        b = min(chunk, B - i)
+        w = rng.multinomial(n, np.full(n, 1.0 / n), size=b).astype(np.float64)
+        boot[i : i + b] = (w @ S) / (w @ c)[:, None]
+    D = np.diff(np.eye(L), axis=0)  # [L-1, L] successive differences
+    V = D @ np.cov(boot, rowvar=False) @ D.T
+    g = D @ est
+    W = float(g @ np.linalg.solve(V, g))
+    return {"wald": W, "df": L - 1, "p": float(stats.chi2.sf(W, L - 1)), "estimates": est.tolist(),
+            "n_windows": int(n)}
