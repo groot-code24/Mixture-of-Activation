@@ -1,0 +1,129 @@
+PASS [4] cluster bootstrap SE = window-cluster SE (within 10%), near the theoretical cluster SE and away from the token-iid SE: boot 0.00257, empirical cluster 0.00257, empirical iid 0.00179; theory cluster 0.00276, theory iid 0.00179
+PASS [4] 95% percentile CI width ~ 2 x 1.96 x cluster SE: ratio 0.990
+PASS [4] sign-flip p agrees with exact enumeration (5 cases, n=12; within 3 MC SE): worst |diff| / tolerance = 0.40
+PASS [4] TOST: 90% CI inside +/-SESOI -> equivalent; 95% CI beyond SESOI -> exceeds: [(0.0, True, False), (0.004, True, False), (-0.004, True, False), (0.006, False, True), (-0.006, False, True), (0.02, False, True)]
+PASS [4] Holm and BH equal independent reference implementations (300 random p-vectors, with ties): 0 mismatches
+PASS [4] cluster_ols = lstsq coefficients and CR1 loop sandwich (G/(G-1)*(n-1)/(n-k)): SE [0.1082 0.0223 0.048 ] vs ref [0.1082 0.0223 0.048 ]; iid SE [0.0355 0.0251 0.05  ]
+{
+  "verdict": "SUPPORTED",
+  "strong": true,
+  "means": [
+    0.050118259152895916
+  ]
+}
+run                sweep_moa_lr0.002
+type                                
+E2_across_indep               0.1909
+E2_across_joint               0.1326
+E2_position_indep             0.1809
+E2_position_joint             0.1299
+E2_token_indep                0.0131
+E2_token_joint                0.0129
+E2_within_indep               0.1979
+E2_within_joint               0.1394
+PASS [4] aggregate_qa receives windows as units (PE-A n_windows = N, n_tokens = N*T): n_windows 16
+PASS [4] exploratory family = all conditions except PE-A + secondary; BH q present: 291 exploratory rows
+{
+  "verdict": "SUPPORTED",
+  "strong": true,
+  "means": [
+    0.03181515238792713,
+    0.028654584754745117,
+    0.028042915630599054
+  ]
+}
+run               fake0   fake1   fake2
+type                                   
+E2_across_joint  0.0293  0.0301  0.0288
+E2_token_joint   0.0312  0.0291  0.0296
+{
+  "verdict": "REDUNDANT",
+  "strong": false,
+  "means": [
+    0.0002545401437789052,
+    -0.00019737183869874997,
+    -0.00032374063539037935
+  ]
+}
+run               fake0   fake1   fake2
+type                                   
+E2_across_joint -0.0000 -0.0000 -0.0003
+E2_token_joint   0.0003 -0.0002  0.0001
+{
+  "verdict": "INCONCLUSIVE",
+  "strong": false,
+  "means": [
+    0.03181515238792713,
+    0.028654584754745117,
+    -0.0019570843051158705
+  ]
+}
+run               fake0   fake1   fake2
+type                                   
+E2_across_joint  0.0293  0.0301 -0.0012
+E2_token_joint   0.0312  0.0291 -0.0004
+{
+  "verdict": "REDUNDANT",
+  "strong": false,
+  "means": [
+    0.004083455131018923,
+    0.0039390122704091365,
+    0.003914949003349282
+  ]
+}
+run              fake0  fake1  fake2
+type                                
+E2_across_joint  0.004  0.004  0.004
+E2_token_joint   0.004  0.004  0.004
+{
+  "verdict": "SUPPORTED",
+  "strong": true,
+  "means": [
+    0.0060834551301695685,
+    0.005939012270002877,
+    0.005914949003158654
+  ]
+}
+run              fake0  fake1  fake2
+type                                
+E2_across_joint  0.006  0.006  0.006
+E2_token_joint   0.006  0.006  0.006
+{
+  "verdict": "INCONCLUSIVE",
+  "strong": false,
+  "means": [
+    0.03181515238792713,
+    0.028654584754745117,
+    -0.03195708435895099
+  ]
+}
+run               fake0   fake1   fake2
+type                                   
+E2_across_joint  0.0293  0.0301 -0.0312
+E2_token_joint   0.0312  0.0291 -0.0304
+PASS [4] PE-A decision rule (Holm across 3 seeds; mean > SESOI; all-seed TOST) on 6 synthetic scenarios: [([0.03, 0.03, 0.03], 'SUPPORTED', 'SUPPORTED'), ([0.0, 0.0, 0.0], 'REDUNDANT', 'REDUNDANT'), ([0.03, 0.03, 0.0], 'INCONCLUSIVE', 'INCONCLUSIVE'), ([0.004, 0.004, 0.004], 'REDUNDANT', 'REDUNDANT'), ([0.006, 0.006, 0.006], 'SUPPORTED', 'SUPPORTED'), ([0.03, 0.03, -0.03], 'INCONCLUSIVE', 'INCONCLUSIVE')]
+condition     E1d_optimal_const  E1e_token_table  E2_across_joint_s0  E3_comp_fixed  E3_gain_fixed
+category                                                                                          
+cap_mid                  0.0220           0.0080             -0.0353        -0.0022         0.0271
+continuation            -0.0942          -0.0343              0.0043        -0.0103        -0.0421
+freq_q1                 -0.0185          -0.0317             -0.0576         0.0010        -0.0230
+freq_q2                  0.0340           0.0322              0.0415         0.0008         0.0574
+freq_q3                 -0.0348          -0.0118             -0.0035        -0.0022        -0.0522
+freq_q4                  0.0159          -0.0004             -0.0030        -0.0003         0.0000
+freq_q5                  0.0014          -0.0048             -0.0113         0.0025         0.0224
+number                   0.0537          -0.0264              0.0641         0.0026        -0.0017
+pos_0_16                 0.0502           0.0075              0.0790        -0.0006         0.0348
+pos_16_64               -0.0014           0.0025             -0.0301         0.0009        -0.0094
+pos_64_256              -0.0145          -0.0044             -0.0002        -0.0006        -0.0032
+punct                   -0.0018          -0.0037              0.0211         0.0014         0.0253
+word_initial             0.0704           0.0322             -0.0079         0.0074         0.0308
+                 run          condition  mean_all  mean_clean  ci_low_clean  ci_high_clean  frac_excluded
+0  sweep_moa_lr0.002  E1d_optimal_const    0.0501      0.0501        0.0386         0.0615            0.0
+1  sweep_moa_lr0.002    E1e_token_table    0.0282      0.0282        0.0191         0.0376            0.0
+2  sweep_moa_lr0.002      E3_gain_fixed    0.0576      0.0576        0.0432         0.0721            0.0
+3  sweep_moa_lr0.002      E3_comp_fixed    0.0002      0.0002       -0.0007         0.0011            0.0
+4  sweep_moa_lr0.002  E2_token_joint_s0    0.0108      0.0108        0.0063         0.0157            0.0
+PASS [4] E5 OLS: script coefficient and CR1 SE reproduce with clusters = windows (G = N): beta 0.07042/0.07042, se 0.01616/0.01616, G=16
+PASS [4] E5 BH applied across categories x interventions x seeds (one family): 65 tests
+PASS [4] D1 mask aligns with the 13-gram ending at the target token (brute-force byte search): 4 flagged + 10 unflagged positions verified; flagged 0.001 of first 16 windows
+== stats_sweep_moa_lr0.002: 12 pass, 0 fail; data files opened: ['calibration.u16', 'dev.u16']

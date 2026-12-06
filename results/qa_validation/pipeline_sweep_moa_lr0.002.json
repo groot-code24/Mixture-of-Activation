@@ -1,0 +1,535 @@
+{
+  "checks": [
+    {
+      "section": "3.1",
+      "check": "windows = consecutive non-overlapping (256+1)-token dev slices from the split start",
+      "pass": true,
+      "detail": "N=16, shape=(16, 257)"
+    },
+    {
+      "section": "3.1",
+      "check": "token ids within vocabulary",
+      "pass": true,
+      "detail": "max id 8187 < 8192"
+    },
+    {
+      "section": "3.1",
+      "check": "driver native NLL bit-identical to an independent forward on the same windows",
+      "pass": true,
+      "detail": "max|diff|=0.00e+00"
+    },
+    {
+      "section": "3.2",
+      "check": "causal: changing tokens after t leaves logits at <= t unchanged",
+      "pass": true,
+      "detail": "max|d| past=0.00e+00, future=13.75"
+    },
+    {
+      "section": "3.2",
+      "check": "SDPA(is_causal) equals explicit lower-triangular-mask attention in every layer",
+      "pass": true,
+      "detail": "max|diff|=9.54e-07"
+    },
+    {
+      "section": "3.3",
+      "check": "targets y[n,t] = stream[n*256+t+1] (inputs shifted by one)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "3.3",
+      "check": "native NLL equals cross-entropy against the next token",
+      "pass": true,
+      "detail": "max|diff|=0.00e+00"
+    },
+    {
+      "section": "3.3",
+      "check": "negative control: unshifted labels give much higher NLL",
+      "pass": true,
+      "detail": "shifted 5.682 vs unshifted 8.113"
+    },
+    {
+      "section": "3.4",
+      "check": "float32 token NLL vs float64 reference",
+      "pass": true,
+      "detail": "max|diff|=1.90e-06; mean NLL 5.6817"
+    },
+    {
+      "section": "3.8",
+      "check": "saved native gates: shape [L, N, T, 2K] and equal to a fresh recording (fp16)",
+      "pass": true,
+      "detail": "shape (4, 16, 256, 12)"
+    },
+    {
+      "section": "3.8",
+      "check": "native gates strictly inside (0, 1) (sigmoid)",
+      "pass": true,
+      "detail": "min 0.0645, max 0.8741"
+    },
+    {
+      "section": "3.10",
+      "check": "driver builds exactly the preregistered condition set",
+      "pass": true,
+      "detail": "296 built, 296 expected; missing [], extra []"
+    },
+    {
+      "section": "3.10",
+      "check": "one JSON + NPZ per condition, none missing or extra",
+      "pass": true,
+      "detail": "296 json files"
+    },
+    {
+      "section": "3.10",
+      "check": "summary.csv: one row per condition, unique names",
+      "pass": true,
+      "detail": "296 rows"
+    },
+    {
+      "section": "3.10",
+      "check": "manifest.json parses; records git SHA, split, lambda",
+      "pass": true,
+      "detail": "git 2c3d62f dirty=False, lambda 1.0"
+    },
+    {
+      "section": "3.10",
+      "check": "every NPZ has dnll/kl/flip/overlap of shape [N, T] with the documented dtypes",
+      "pass": true,
+      "detail": "bad: []"
+    },
+    {
+      "section": "5",
+      "check": "no NaN/inf in any per-token output",
+      "pass": true,
+      "detail": "non-finite: []"
+    },
+    {
+      "section": "5",
+      "check": "no NaN/inf in summary.csv numeric columns (d_z checked separately)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "5",
+      "check": "no condition has an identically zero effect (all dNLL == 0 or all KL == 0)",
+      "pass": true,
+      "detail": "zero: []"
+    },
+    {
+      "section": "3.5",
+      "check": "JSON statistics reproduce exactly from the saved per-token dNLL; mean = token mean",
+      "pass": true,
+      "detail": "296/296 reproduce; bad []"
+    },
+    {
+      "section": "3.5",
+      "check": "unit of analysis = window: n_windows = N and n_tokens = N*T in every condition",
+      "pass": true,
+      "detail": "N=16, N*T=4096"
+    },
+    {
+      "section": "3.5",
+      "check": "E1d: bootstrap SE matches the window-cluster plug-in SE (not the token-iid SE)",
+      "pass": true,
+      "detail": "boot SE 0.00584, cluster SE 0.00585, iid SE 0.00515 (design effect 1.3)"
+    },
+    {
+      "section": "3.5",
+      "check": "E1d: sign-flip p (10k Monte Carlo) agrees with exact enumeration over 2^16 sign vectors",
+      "pass": true,
+      "detail": "MC 0.0001 vs exact 0.0000"
+    },
+    {
+      "section": "3.1",
+      "check": "identical inputs/native across conditions: (independent NLL_int - saved native) == saved dNLL bitwise",
+      "pass": true,
+      "detail": "14/14 conditions bit-exact"
+    },
+    {
+      "section": "3.4",
+      "check": "per-token dNLL vs float64 recomputation",
+      "pass": true,
+      "detail": "max|diff|=4.08e-06"
+    },
+    {
+      "section": "3.6",
+      "check": "KL(native || intervention): stored fp16 values match float64 recomputation (direction and value)",
+      "pass": true,
+      "detail": "max|diff|=8.71e-04"
+    },
+    {
+      "section": "3.6",
+      "check": "KL summary mean matches float64 recomputation; KL >= 0",
+      "pass": true,
+      "detail": "max|diff| 2.1e-08, min per-token KL -1.3e-06"
+    },
+    {
+      "section": "3.7",
+      "check": "top-1 flips and top-5 overlap match recomputation (excluding exact near-ties)",
+      "pass": true,
+      "detail": "flip mismatches 0, overlap mismatches 0"
+    },
+    {
+      "section": "3.7",
+      "check": "summary flip_rate / top5_overlap equal the per-token arrays",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "3.8",
+      "check": "calibration statistic layer_mean (E1b) reproduces from raw recorded gates",
+      "pass": true,
+      "detail": "max|diff|=2.6e-08"
+    },
+    {
+      "section": "3.8",
+      "check": "calibration statistic global_mean (E1a) reproduces from raw recorded gates",
+      "pass": true,
+      "detail": "max|diff|=2.0e-08"
+    },
+    {
+      "section": "3.8",
+      "check": "calibration statistic mean_gain reproduces from raw recorded gates",
+      "pass": true,
+      "detail": "max|diff|=9.3e-08"
+    },
+    {
+      "section": "3.8",
+      "check": "calibration statistic mean_comp reproduces from raw recorded gates",
+      "pass": true,
+      "detail": "max|diff|=7.4e-09"
+    },
+    {
+      "section": "3.8",
+      "check": "calibration statistic dom_freq reproduces from raw recorded gates",
+      "pass": true,
+      "detail": "max|diff|=0.0e+00"
+    },
+    {
+      "section": "3.8",
+      "check": "calibration statistic freq_weighted (E1c) reproduces from raw recorded gates",
+      "pass": true,
+      "detail": "max|diff|=4.4e-08"
+    },
+    {
+      "section": "3.8",
+      "check": "statistics use calibration tokens only (count = 64 smoke windows x 256)",
+      "pass": true,
+      "detail": "n_tokens 16384, native NLL 5.7300"
+    },
+    {
+      "section": "3.8",
+      "check": "mean composition sums to 1 per branch; dominant-activation frequencies sum to 1 per branch",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "3.8",
+      "check": "E1e token table = (sum_v + lambda * layer_mean) / (n_v + lambda); unseen ids -> layer mean",
+      "pass": true,
+      "detail": "max|diff|=3.0e-08, lambda=1.0"
+    },
+    {
+      "section": "3.8",
+      "check": "lambda = argmin of dev NLL over the preregistered grid {1, 10, 100, 1000}",
+      "pass": true,
+      "detail": "{1.0: 5.787018299102783, 10.0: 5.795626640319824, 100.0: 5.807005405426025, 1000.0: 5.812164306640625}"
+    },
+    {
+      "section": "3.8",
+      "check": "E1d constants: [L, 2K], strictly inside (0, 1), finite",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "3.9",
+      "check": "every condition targets the intended layers and total/direct mode",
+      "pass": true,
+      "detail": "296/296; bad []"
+    },
+    {
+      "section": "3.9",
+      "check": "intervened layers receive exactly the preregistered gate values",
+      "pass": true,
+      "detail": "bad []"
+    },
+    {
+      "section": "3.9",
+      "check": "layers before the intervened layer are bit-identical to native",
+      "pass": true,
+      "detail": "bad []"
+    },
+    {
+      "section": "3.9",
+      "check": "after the intervened layer: direct effect = native gates (bit-exact); total effect = recomputed",
+      "pass": true,
+      "detail": "bad []"
+    },
+    {
+      "section": "5",
+      "check": "checkpoint unchanged by the driver run (sha256 before == after == now)",
+      "pass": true,
+      "detail": "401bcc24ff7670d0"
+    },
+    {
+      "section": "5",
+      "check": "model weights unchanged and no gradients after an E1d fit",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "5",
+      "check": "E1d fit is seeded: same seed -> identical constants, different seed -> different",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "5",
+      "check": "E2 permutations are seeded: same seed identical, different seed different",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "1/5",
+      "check": "native evaluation deterministic: two passes bit-identical (NLL and gates)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "5",
+      "check": "no test-split file opened by the driver run (audit log)",
+      "pass": true,
+      "detail": "opened: ['calibration.u16', 'dev.u16', 'manifest.json']"
+    },
+    {
+      "section": "5",
+      "check": "no test-split file opened by this validation process (audit log)",
+      "pass": true,
+      "detail": "opened: ['calibration.u16', 'dev.u16']"
+    },
+    {
+      "section": "5",
+      "check": "positive control: the guard blocks a file named test.* (dummy file, not the real split)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "5",
+      "check": "driver refuses --smoke on test before loading any data",
+      "pass": true,
+      "detail": "exit: SystemExit: --smoke is not allowed on test; data opened: []"
+    },
+    {
+      "section": "5",
+      "check": "no test-split Q-A outputs exist anywhere under results/qa",
+      "pass": true,
+      "detail": "[]"
+    }
+  ],
+  "n_pass": 54,
+  "n_fail": 0,
+  "data_files_opened": [
+    "calibration.u16",
+    "dev.u16"
+  ],
+  "time": "2026-12-05T22:51:31",
+  "run": "sweep_moa_lr0.002",
+  "limit": 16,
+  "metric_rows": [
+    {
+      "cond": "E1a_global_mean",
+      "bitexact": true,
+      "dnll": 3.931398606465963e-06,
+      "kl_abs": 0.000738349992305487,
+      "kl_ok": true,
+      "kl_mean_abs": 1.1105788622067791e-08,
+      "kl_mean_ref": 0.19609835364366857,
+      "kl_neg": 0.0011835098266601562,
+      "flip_mis": 0,
+      "ov_mis": 0,
+      "flip_json": 0.0,
+      "ov_json": 2.384185793236071e-08
+    },
+    {
+      "cond": "E1c_freq_weighted",
+      "bitexact": true,
+      "dnll": 3.0772950473934024e-06,
+      "kl_abs": 0.00024216030449097925,
+      "kl_ok": true,
+      "kl_mean_abs": 1.376653065154887e-08,
+      "kl_mean_ref": 0.06276719158673634,
+      "kl_neg": 0.00017702579498291016,
+      "flip_mis": 0,
+      "ov_mis": 0,
+      "flip_json": 0.0,
+      "ov_json": 1.1920928910669204e-08
+    },
+    {
+      "cond": "E1d_optimal_const",
+      "bitexact": true,
+      "dnll": 3.1612728748214858e-06,
+      "kl_abs": 0.00030922883722839245,
+      "kl_ok": true,
+      "kl_mean_abs": 1.6199843480557696e-09,
+      "kl_mean_ref": 0.047525426615546505,
+      "kl_neg": 0.000560760498046875,
+      "flip_mis": 0,
+      "ov_mis": 0,
+      "flip_json": 0.0,
+      "ov_json": 1.1920928910669204e-08
+    },
+    {
+      "cond": "E1e_token_table",
+      "bitexact": true,
+      "dnll": 3.384733818945218e-06,
+      "kl_abs": 0.00021962634493377653,
+      "kl_ok": true,
+      "kl_mean_abs": 4.5420756877856405e-09,
+      "kl_mean_ref": 0.025552964654766613,
+      "kl_neg": 7.152557373046875e-07,
+      "flip_mis": 0,
+      "ov_mis": 0,
+      "flip_json": 0.0,
+      "ov_json": 1.1920928910669204e-08
+    },
+    {
+      "cond": "E2_token_joint_s0",
+      "bitexact": true,
+      "dnll": 2.712707891427968e-06,
+      "kl_abs": 0.00020278785439453717,
+      "kl_ok": true,
+      "kl_mean_abs": 1.2590542729923326e-08,
+      "kl_mean_ref": 0.010273867770090993,
+      "kl_neg": -5.364418029785156e-07,
+      "flip_mis": 0,
+      "ov_mis": 0,
+      "flip_json": 0.0,
+      "ov_json": 1.1920928910669204e-08
+    },
+    {
+      "cond": "E2_across_indep_s3",
+      "bitexact": true,
+      "dnll": 2.5301156725276996e-06,
+      "kl_abs": 0.0008234435170471066,
+      "kl_ok": true,
+      "kl_mean_abs": 8.825422614933132e-10,
+      "kl_mean_ref": 0.16734914393385636,
+      "kl_neg": 0.00042128562927246094,
+      "flip_mis": 0,
+      "ov_mis": 0,
+      "flip_json": 0.0,
+      "ov_json": 0.0
+    },
+    {
+      "cond": "E2_within_joint_s1",
+      "bitexact": true,
+      "dnll": 2.586255753556088e-06,
+      "kl_abs": 0.0007254671153877901,
+      "kl_ok": true,
+      "kl_mean_abs": 1.0731677560493758e-08,
+      "kl_mean_ref": 0.11878370821760133,
+      "kl_neg": 3.784894943237305e-05,
+      "flip_mis": 0,
+      "ov_mis": 0,
+      "flip_json": 0.0,
+      "ov_json": 1.1920928910669204e-08
+    },
+    {
+      "cond": "E3_gain_fixed",
+      "bitexact": true,
+      "dnll": 3.1851863364629196e-06,
+      "kl_abs": 0.00022385621214271456,
+      "kl_ok": true,
+      "kl_mean_abs": 1.0643580128366636e-08,
+      "kl_mean_ref": 0.05538216925082462,
+      "kl_neg": 0.00029206275939941406,
+      "flip_mis": 0,
+      "ov_mis": 0,
+      "flip_json": 0.0,
+      "ov_json": 1.1920928910669204e-08
+    },
+    {
+      "cond": "E3_comp_fixed",
+      "bitexact": true,
+      "dnll": 2.8685345923804006e-06,
+      "kl_abs": 6.58022945760478e-06,
+      "kl_ok": true,
+      "kl_mean_abs": 1.5677918599856303e-09,
+      "kl_mean_ref": 0.0005839479816180574,
+      "kl_neg": 3.159046173095703e-06,
+      "flip_mis": 0,
+      "ov_mis": 0,
+      "flip_json": 0.0,
+      "ov_json": 1.1920928910669204e-08
+    },
+    {
+      "cond": "E3_swap_dominant",
+      "bitexact": true,
+      "dnll": 2.342585753933868e-06,
+      "kl_abs": 2.6011266022307744e-05,
+      "kl_ok": true,
+      "kl_mean_abs": 3.937215575702119e-09,
+      "kl_mean_ref": 0.0017486450751805992,
+      "kl_neg": 4.589557647705078e-06,
+      "flip_mis": 0,
+      "ov_mis": 0,
+      "flip_json": 0.0,
+      "ov_json": 2.384185793236071e-08
+    },
+    {
+      "cond": "E4_L1_total_E1d",
+      "bitexact": true,
+      "dnll": 2.7743513275856058e-06,
+      "kl_abs": 0.0004491292618897802,
+      "kl_ok": true,
+      "kl_mean_abs": 1.1759679868772466e-08,
+      "kl_mean_ref": 0.05063838942615326,
+      "kl_neg": 1.33514404296875e-05,
+      "flip_mis": 0,
+      "ov_mis": 0,
+      "flip_json": 0.0,
+      "ov_json": 2.384185793236071e-08
+    },
+    {
+      "cond": "E4_L2_direct_E3comp",
+      "bitexact": true,
+      "dnll": 3.2860689696823098e-06,
+      "kl_abs": 3.2670120415101444e-06,
+      "kl_ok": true,
+      "kl_mean_abs": 2.8888726391158783e-09,
+      "kl_mean_ref": 1.9181952983724724e-05,
+      "kl_neg": -1.3113021850585938e-06,
+      "flip_mis": 0,
+      "ov_mis": 0,
+      "flip_json": 0.0,
+      "ov_json": 2.384185793236071e-08
+    },
+    {
+      "cond": "E4_L0_direct_E2across_s1",
+      "bitexact": true,
+      "dnll": 4.083687032835348e-06,
+      "kl_abs": 0.0008711989875895831,
+      "kl_ok": true,
+      "kl_mean_abs": 2.058672006477469e-08,
+      "kl_mean_ref": 0.06605026694463785,
+      "kl_neg": 3.3974647521972656e-06,
+      "flip_mis": 0,
+      "ov_mis": 0,
+      "flip_json": 0.0,
+      "ov_json": 0.0
+    },
+    {
+      "cond": "E3dose_L3_k5_d-0.2",
+      "bitexact": true,
+      "dnll": 3.587788474535003e-06,
+      "kl_abs": 5.335985249084983e-06,
+      "kl_ok": true,
+      "kl_mean_abs": 1.497080821290242e-09,
+      "kl_mean_ref": 0.0006743512186019604,
+      "kl_neg": 5.185604095458984e-06,
+      "flip_mis": 0,
+      "ov_mis": 0,
+      "flip_json": 0.0,
+      "ov_json": 1.1920928910669204e-08
+    }
+  ]
+}

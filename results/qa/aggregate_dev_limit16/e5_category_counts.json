@@ -1,0 +1,16 @@
+{
+  "eos": 1,
+  "number": 167,
+  "punct": 517,
+  "word_initial": 2389,
+  "continuation": 979,
+  "cap_mid": 459,
+  "freq_q1": 788,
+  "freq_q2": 863,
+  "freq_q3": 898,
+  "freq_q4": 723,
+  "freq_q5": 824,
+  "pos_0_16": 256,
+  "pos_16_64": 768,
+  "pos_64_256": 3072
+}

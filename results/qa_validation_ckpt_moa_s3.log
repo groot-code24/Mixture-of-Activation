@@ -1,0 +1,12 @@
+PASS [1] tokenizer file sha256 = FROZEN.json: fa6dbdb3942df574
+PASS [1:moa_s3] DONE and final.pt present: 
+PASS [1:moa_s3] architecture = prereg Section 4 (checkpoint and manifest): {'vocab_size': 8192, 'd_model': 192, 'n_layers': 4, 'n_heads': 4, 'd_ff': 512, 'max_seq_len': 256, 'ffn': 'moa', 'rope_theta': 10000.0, 'norm_eps': 1e-06}
+PASS [1:moa_s3] training config: lr 0.002, 30M tokens, seed from run id, 16,384 tok/step: lr 0.002, tokens 30000000, seed 3
+PASS [1:moa_s3] tokenizer compatible: vocab = model vocab; manifest tokenizer/data hashes = FROZEN.json: vocab 8192
+PASS [1:moa_s3] training complete: final step = DONE step = checkpoint step = planned steps: 1831 steps; resumes: 0
+PASS [1:moa_s3] training log finite (loss, grad norm): 
+PASS [1:moa_s3] all weights finite: 
+PASS [1:moa_s3] loads strictly into the model class; parameter count = manifest: 3,353,280 params
+PASS [1:moa_s3] final dev loss reproduces DONE (trainer's 128 dev windows): 4.036029 vs 4.036029
+PASS [1:moa_s3] deterministic evaluation: two passes bit-identical; gates [L,N,T,12] in (0,1): 
+== ckpt_moa_s3: 11 pass, 0 fail; data files opened: ['bpe8192.json', 'dev.u16']

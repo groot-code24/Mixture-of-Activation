@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "--run",
+    "sweep_moa_lr0.002",
+    "--split",
+    "dev",
+    "--limit",
+    "16",
+    "--smoke",
+    "--threads",
+    "2"
+  ],
+  "final_pt_sha256_before": "401bcc24ff7670d04de76237d3dd3d499c29aaff4036aded077b19f21001aae9",
+  "final_pt_sha256_after": "401bcc24ff7670d04de76237d3dd3d499c29aaff4036aded077b19f21001aae9",
+  "exit": null,
+  "data_files_opened": [
+    "calibration.u16",
+    "dev.u16",
+    "manifest.json"
+  ],
+  "seconds": 1485.5
+}

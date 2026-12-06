@@ -1,0 +1,21 @@
+{
+  "endpoint": "PE-A: dNLL(E1d optimal constant, all layers) on smoke_dev",
+  "sesoi": 0.005,
+  "per_seed": [
+    {
+      "run": "sweep_moa_lr0.002",
+      "mean": 0.050118259152895916,
+      "ci_low": 0.038578588031600705,
+      "ci_high": 0.06151359967784629,
+      "p_signflip": 9.999000099990002e-05,
+      "d_z": 2.0738836664189173,
+      "n_windows": 16,
+      "n_tokens": 4096,
+      "tost_equivalent": false,
+      "exceeds_sesoi": true,
+      "p_holm": 9.999000099990002e-05
+    }
+  ],
+  "verdict": "SUPPORTED",
+  "strongly_supported": true
+}

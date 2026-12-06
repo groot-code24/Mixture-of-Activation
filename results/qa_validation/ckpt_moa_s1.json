@@ -1,0 +1,88 @@
+{
+  "checks": [
+    {
+      "section": "1",
+      "check": "tokenizer file sha256 = FROZEN.json",
+      "pass": true,
+      "detail": "fa6dbdb3942df574"
+    },
+    {
+      "section": "1:moa_s1",
+      "check": "DONE and final.pt present",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "1:moa_s1",
+      "check": "architecture = prereg Section 4 (checkpoint and manifest)",
+      "pass": true,
+      "detail": "{'vocab_size': 8192, 'd_model': 192, 'n_layers': 4, 'n_heads': 4, 'd_ff': 512, 'max_seq_len': 256, 'ffn': 'moa', 'rope_theta': 10000.0, 'norm_eps': 1e-06}"
+    },
+    {
+      "section": "1:moa_s1",
+      "check": "training config: lr 0.002, 30M tokens, seed from run id, 16,384 tok/step",
+      "pass": true,
+      "detail": "lr 0.002, tokens 30000000, seed 1"
+    },
+    {
+      "section": "1:moa_s1",
+      "check": "tokenizer compatible: vocab = model vocab; manifest tokenizer/data hashes = FROZEN.json",
+      "pass": true,
+      "detail": "vocab 8192"
+    },
+    {
+      "section": "1:moa_s1",
+      "check": "training complete: final step = DONE step = checkpoint step = planned steps",
+      "pass": true,
+      "detail": "1831 steps; resumes: 1"
+    },
+    {
+      "section": "1:moa_s1",
+      "check": "training log finite (loss, grad norm)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "1:moa_s1",
+      "check": "all weights finite",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "1:moa_s1",
+      "check": "loads strictly into the model class; parameter count = manifest",
+      "pass": true,
+      "detail": "3,353,280 params"
+    },
+    {
+      "section": "1:moa_s1",
+      "check": "final dev loss reproduces DONE (trainer's 128 dev windows)",
+      "pass": true,
+      "detail": "4.044254 vs 4.044254"
+    },
+    {
+      "section": "1:moa_s1",
+      "check": "deterministic evaluation: two passes bit-identical; gates [L,N,T,12] in (0,1)",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "n_pass": 11,
+  "n_fail": 0,
+  "data_files_opened": [
+    "bpe8192.json",
+    "dev.u16"
+  ],
+  "time": "2026-12-06T15:21:19",
+  "runs": {
+    "moa_s1": {
+      "sha256": "40cb6c46abc627a40253547de7cbc34c7660256569ba015b93611a2c2505537c",
+      "final_dev_loss": 4.044253945350647,
+      "steps": 1831,
+      "git": {
+        "sha": "2c3d62f19309fb8f201fac3e0d643ce898a0a124",
+        "dirty": false
+      }
+    }
+  }
+}
