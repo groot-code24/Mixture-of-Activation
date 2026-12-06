@@ -8,6 +8,11 @@ test split. Every data file that is opened is logged.
   python scripts/validate_qa_pipeline.py pipeline --run R --limit 16      # Step 3 + Step 5 checks
   python scripts/validate_qa_pipeline.py stats --run R --limit 16         # Step 4 checks
   python scripts/validate_qa_pipeline.py ckpt --runs moa_s1 moa_s2 moa_s3 # Step 1 checks
+Phase 4 (final dev validation: real checkpoints, C1 schedule, provenance-checked outputs, whole dev split):
+  python scripts/validate_qa_pipeline.py drive --tag moa_s1_dev -- --run moa_s1 --split dev --threads 4
+  python scripts/validate_qa_pipeline.py pipeline --run moa_s1 --full [--sub 32]
+  python scripts/validate_qa_pipeline.py stats --runs moa_s1 moa_s2 moa_s3 --limit 16
+The PROMPT 3 version of this file (smoke outputs, pre-C1/C2 aggregation) is commit b22faf7.
 Each mode writes results/qa_validation/<mode>[_<run>].json.
 """
 from __future__ import annotations
@@ -57,6 +62,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 OUTV = ROOT / "results" / "qa_validation"
 T = 256
+DOSE_N_PREREG = 128  # E3-dose windows (prereg compute amendment)
 CHECKS: list[dict] = []
 EXPECTED_CFG = dict(vocab_size=8192, d_model=192, n_layers=4, n_heads=4, d_ff=512, max_seq_len=256, ffn="moa",
                     rope_theta=10000.0, norm_eps=1e-6)
@@ -134,7 +140,7 @@ def mode_drive(tag: str, argv: list[str]):
 
 
 # ============================================================================ pipeline (Steps 3 and 5)
-def mode_pipeline(run: str, limit: int, threads: int):
+def mode_pipeline(run: str, limit: int, threads: int, full: bool = False, sub: int = 32, test_out: str | None = None):
     torch.set_num_threads(threads)
     torch.use_deterministic_algorithms(True)
     from moa_causal.data.wikitext import load_split
@@ -145,14 +151,31 @@ def mode_pipeline(run: str, limit: int, threads: int):
     from moa_causal.statistics.inference import cluster_bootstrap, paired_summary, sign_flip_p, window_sums
 
     qa = load_module("run_qa_v", ROOT / "scripts/run_qa.py")
-    out, fitd = ROOT / "results/qa" / run / "smoke_dev", ROOT / "results/qa" / run / "fit_smoke"
-    drive = json.loads((OUTV / f"drive_{run}.json").read_text())
+    if full:  # Phase 4: real driver outputs on the whole dev split
+        out, fitd, tag = ROOT / "results/qa" / run / "dev", ROOT / "results/qa" / run / "fit", f"{run}_dev"
+    else:     # PROMPT 3: smoke outputs on the first `limit` dev windows
+        out, fitd, tag = ROOT / "results/qa" / run / "smoke_dev", ROOT / "results/qa" / run / "fit_smoke", run
+    if test_out:  # harness self-test only: full-mode code paths on a small output directory (never a result)
+        out, fitd, tag = ROOT / "results/qa" / run / test_out, ROOT / "results/qa" / run / "fit_smoke", f"{run}_{test_out}"
+    drive = json.loads((OUTV / f"drive_{tag}.json").read_text())
     model = R.load_run(ROOT / "results/runs" / run)
+    rcfg = json.loads((ROOT / "results/runs" / run / "manifest.json").read_text())["config"]
     L, V, K = len(model.ffns), model.cfg.vocab_size, G.K
     stream = np.asarray(load_split(DATA, "dev"))
-    win = R.all_windows(load_split(DATA, "dev"), T, limit)
+    win = R.all_windows(load_split(DATA, "dev"), T, None if full and not test_out else limit)
     N = win.shape[0]
     x, y = win[:, :-1], win[:, 1:]
+    # Forward-pass recomputations (one pass per condition) use the first `ns` windows: one full driver batch
+    # (32 windows), so the batch composition equals the driver's first batch. Array-level checks use all windows.
+    ns = min(sub, N) if full else N
+    xs, ys = x[:ns], y[:ns]
+    # C1 (prereg compute amendment, D-log): E3-dose for MoA seed 1 only, on the first 128 windows;
+    # smoke runs evaluate every stage
+    dose = (not full) or (rcfg["model"]["ffn"] == "moa" and rcfg["seed"] == 1)
+    DOSE_N = DOSE_N_PREREG
+
+    def n_of(name):
+        return min(DOSE_N, N) if name.startswith("E3dose") else N
 
     # ---------------------------------------------------------------- 3.1 inputs
     ref = np.stack([stream[n * T: n * T + T + 1] for n in range(N)]).astype(np.int64)
@@ -160,11 +183,13 @@ def mode_pipeline(run: str, limit: int, threads: int):
           np.array_equal(win.numpy(), ref), f"N={N}, shape={tuple(win.shape)}")
     check("3.1", "token ids within vocabulary", 0 <= int(win.min()) and int(win.max()) < V, f"max id {int(win.max())} < {V}")
     with torch.no_grad():
-        logits = model(x)
-    nll32 = R.token_nll(logits, y)
+        logits = model(xs)
+    nll32 = R.token_nll(logits, ys)
     nat_saved = torch.from_numpy(np.load(out / "native_nll.npy"))
-    check("3.1", "driver native NLL bit-identical to an independent forward on the same windows",
-          torch.equal(nat_saved, nll32), f"max|diff|={(nat_saved - nll32).abs().max().item():.2e}")
+    nat_s = nat_saved[:ns]
+    check("3.1", f"driver native NLL bit-identical to an independent forward on the same windows (first {ns} of {N})",
+          tuple(nat_saved.shape) == (N, T) and torch.equal(nat_s, nll32),
+          f"shape {tuple(nat_saved.shape)}, max|diff|={(nat_s - nll32).abs().max().item():.2e}")
 
     # ---------------------------------------------------------------- 3.2 attention mask
     t0 = 100
@@ -201,21 +226,22 @@ def mode_pipeline(run: str, limit: int, threads: int):
     # ---------------------------------------------------------------- 3.3 / 3.4 labels and NLL
     tgt = np.stack([stream[n * T + 1: n * T + T + 1] for n in range(N)]).astype(np.int64)
     check("3.3", "targets y[n,t] = stream[n*256+t+1] (inputs shifted by one)", np.array_equal(y.numpy(), tgt))
-    ce = F.cross_entropy(logits.reshape(-1, V), y.reshape(-1), reduction="none").reshape(N, T)
-    check("3.3", "native NLL equals cross-entropy against the next token", (ce - nat_saved).abs().max() < 1e-5,
-          f"max|diff|={(ce - nat_saved).abs().max().item():.2e}")
-    unshift = F.cross_entropy(logits.reshape(-1, V), x.reshape(-1)).item()
-    check("3.3", "negative control: unshifted labels give much higher NLL", unshift > nat_saved.mean().item() + 1.0,
-          f"shifted {nat_saved.mean().item():.3f} vs unshifted {unshift:.3f}")
-    nll64 = torch.cat([-F.log_softmax(logits[i:i + 4].double(), -1).gather(-1, y[i:i + 4, :, None])[..., 0]
-                       for i in range(0, N, 4)])
-    check("3.4", "float32 token NLL vs float64 reference", (nll64 - nat_saved.double()).abs().max() < 1e-4,
-          f"max|diff|={(nll64 - nat_saved.double()).abs().max().item():.2e}; mean NLL {nll64.mean().item():.4f}")
+    ce = F.cross_entropy(logits.reshape(-1, V), ys.reshape(-1), reduction="none").reshape(ns, T)
+    check("3.3", "native NLL equals cross-entropy against the next token", (ce - nat_s).abs().max() < 1e-5,
+          f"max|diff|={(ce - nat_s).abs().max().item():.2e}")
+    unshift = F.cross_entropy(logits.reshape(-1, V), xs.reshape(-1)).item()
+    check("3.3", "negative control: unshifted labels give much higher NLL", unshift > nat_s.mean().item() + 1.0,
+          f"shifted {nat_s.mean().item():.3f} vs unshifted {unshift:.3f}")
+    nll64 = torch.cat([-F.log_softmax(logits[i:i + 4].double(), -1).gather(-1, ys[i:i + 4, :, None])[..., 0]
+                       for i in range(0, ns, 4)])
+    check("3.4", "float32 token NLL vs float64 reference", (nll64 - nat_s.double()).abs().max() < 1e-4,
+          f"max|diff|={(nll64 - nat_s.double()).abs().max().item():.2e}; mean NLL {nll64.mean().item():.4f}")
 
     # ---------------------------------------------------------------- driver outputs
     fit = torch.load(fitd / "fit.pt", weights_only=False)
     st = fit["stats"]
     rec = R.record_native(model, win)
+    check("3.1", f"driver native NLL (all {N} windows) equals a fresh native recording", torch.equal(rec["nll"], nat_saved))
     ids = x.numpy()
     g_saved = torch.load(out / "native_gates_fp16.pt")
     check("3.8", "saved native gates: shape [L, N, T, 2K] and equal to a fresh recording (fp16)",
@@ -226,9 +252,9 @@ def mode_pipeline(run: str, limit: int, threads: int):
           f"min {rec['gates'].min().item():.4f}, max {rec['gates'].max().item():.4f}")
     items = {}
     for n_, f_, s_ in (qa.build_all_layer(fit, rec["gates"], ids, L) + qa.build_single_layer(fit, rec["gates"], ids, L)
-                       + qa.build_dose(L)):
+                       + (qa.build_dose(L) if dose else [])):
         items[n_] = (f_, s_)
-    expected = expected_conditions(L, 2 * K)
+    expected = expected_conditions(L, 2 * K, dose)
     check("3.10", "driver builds exactly the preregistered condition set", sorted(items) == sorted(expected),
           f"{len(items)} built, {len(expected)} expected; missing {sorted(set(expected) - set(items))[:5]}, "
           f"extra {sorted(set(items) - set(expected))[:5]}")
@@ -247,10 +273,47 @@ def mode_pipeline(run: str, limit: int, threads: int):
     check("3.10", "manifest.json parses; records git SHA, split, lambda",
           bool(man["git"]["sha"]) and man["config"]["split"] == "dev" and man["lambda"] == fit["lambda"],
           f"git {man['git']['sha'][:7]} dirty={man['git']['dirty']}, lambda {man['lambda']}")
+    if full:
+        from moa_causal.evaluation.provenance import ProvenanceError, verify_outputs
+
+        pv = man["provenance"]
+        try:
+            verify_outputs(out, ROOT / "results/runs" / run, fitd / "fit.pt")
+            vo = "ok"
+        except ProvenanceError as e:
+            vo = str(e)
+        check("C2", "provenance verified (manifest prov_id; final.pt and fit.pt on disk; prov_id of every condition)",
+              vo == "ok", pv["prov_id"] if vo == "ok" else vo)
+        pids = {json.loads((out / "conds" / f"{n_}.json").read_text()).get("prov_id") for n_ in expected}
+        check("C2", "every condition JSON carries the manifest's prov_id (independent read)", pids == {pv["prov_id"]},
+              f"{len(pids)} distinct")
+        ec = pv["eval_config"]
+        want = ["all", "dose", "single"] if dose else ["all", "single"]
+        check("C1", "evaluated stages = preregistered schedule for this run (dose only for MoA seed 1)",
+              ec["stages"] == want and ec["split"] == "dev" and ec["limit"] is None and not ec["smoke"],
+              f"stages {ec['stages']}, split {ec['split']}, limit {ec['limit']}, smoke {ec['smoke']}")
+        check("C2", "outputs record frozen plan/tokenizer/splits, the trained checkpoint and a clean git tree",
+              all(pv["static"]["matches_frozen"].values()) and not pv["git"]["dirty"]
+              and pv["train"]["final_pt_sha256"] == sha256(ROOT / "results/runs" / run / "final.pt")
+              and fit["provenance"]["final_pt_sha256"] == pv["train"]["final_pt_sha256"] and not fit["provenance"]["smoke"],
+              f"git {pv['git']['sha'][:7]} dirty {pv['git']['dirty']}, static {pv['static']['matches_frozen']}, "
+              f"final.pt {pv['train']['final_pt_sha256'][:12]} (on disk "
+              f"{sha256(ROOT / 'results/runs' / run / 'final.pt')[:12]}), fit final.pt "
+              f"{fit['provenance']['final_pt_sha256'][:12]}, fit smoke {fit['provenance']['smoke']}")
+        imp = fit.get("fit_improves_on_init")
+        check("N1", "E1d fitted constants do not do worse than their layer-mean start (calibration probe; joint and per layer)",
+              imp is not None and all(imp.values()), f"{imp}; probe NLL {fit.get('probe_nll')}")
+        l3 = [f"E4_L{L - 1}_{{}}_{x_}" for x_ in ("E1b", "E1d", "E3gain", "E3comp")] + \
+             [f"E4_L{L - 1}_{{}}_E2across_s{s}" for s in range(3)]
+        l3_bad = [n_.format("") for n_ in l3 if not all(
+            np.array_equal(np.load(out / "conds" / f"{n_.format('total')}.npz")[k],
+                           np.load(out / "conds" / f"{n_.format('direct')}.npz")[k]) for k in ("dnll", "kl", "flip", "overlap"))]
+        check("C4", f"last layer (L{L - 1}): total effect == direct effect bit-for-bit in every E4 intervention",
+              not l3_bad, f"bad {l3_bad}")
     bad_npz, nonfinite, zero = [], [], []
     for n_ in expected:
         z = np.load(out / "conds" / f"{n_}.npz")
-        ok = (set(z.files) == {"dnll", "kl", "flip", "overlap"} and all(z[k].shape == (N, T) for k in z.files)
+        ok = (set(z.files) == {"dnll", "kl", "flip", "overlap"} and all(z[k].shape == (n_of(n_), T) for k in z.files)
               and z["dnll"].dtype == np.float32 and z["kl"].dtype == np.float16 and z["flip"].dtype == np.uint8
               and z["overlap"].dtype == np.uint8 and int(z["overlap"].max()) <= 5)
         if not ok:
@@ -278,12 +341,12 @@ def mode_pipeline(run: str, limit: int, threads: int):
                    for k in re_)
         if not same or abs(js["mean"] - d.astype(np.float64).mean()) > 1e-7:
             agg_bad.append(n_)
-        if js["n_windows"] != N or js["n_tokens"] != N * T:
+        if js["n_windows"] != n_of(n_) or js["n_tokens"] != n_of(n_) * T:
             unit_bad.append(n_)
     check("3.5", "JSON statistics reproduce exactly from the saved per-token dNLL; mean = token mean",
           not agg_bad, f"{len(expected) - len(agg_bad)}/{len(expected)} reproduce; bad {agg_bad[:5]}")
     check("3.5", "unit of analysis = window: n_windows = N and n_tokens = N*T in every condition", not unit_bad,
-          f"N={N}, N*T={N * T}")
+          f"N={N}, N*T={N * T}" + (f"; E3-dose N={min(DOSE_N, N)}" if dose else ""))
     d = np.load(out / "conds" / "E1d_optimal_const.npz")["dnll"].astype(np.float64)
     s_, c_ = window_sums(d)
     wm = s_ / c_
@@ -292,31 +355,43 @@ def mode_pipeline(run: str, limit: int, threads: int):
     check("3.5", "E1d: bootstrap SE matches the window-cluster plug-in SE (not the token-iid SE)",
           0.9 < boot.std() / se_cl < 1.1, f"boot SE {boot.std():.5f}, cluster SE {se_cl:.5f}, iid SE {se_iid:.5f} "
           f"(design effect {(se_cl / se_iid) ** 2:.1f})")
-    signs = np.array(list(itertools.product([-1.0, 1.0], repeat=N)))
-    exact = float((np.abs(signs @ wm) >= abs(wm.sum()) - 1e-12).mean())
     mc = sign_flip_p(wm, c_)
-    tol = 3 * math.sqrt(max(exact * (1 - exact), 1e-4) / 1e4) + 2e-4
-    check("3.5", f"E1d: sign-flip p (10k Monte Carlo) agrees with exact enumeration over 2^{N} sign vectors",
-          abs(mc - exact) <= tol, f"MC {mc:.4f} vs exact {exact:.4f}")
+    if N <= 20:
+        signs = np.array(list(itertools.product([-1.0, 1.0], repeat=N)))
+        exact = float((np.abs(signs @ wm) >= abs(wm.sum()) - 1e-12).mean())
+        tol = 3 * math.sqrt(max(exact * (1 - exact), 1e-4) / 1e4) + 2e-4
+        check("3.5", f"E1d: sign-flip p (10k Monte Carlo) agrees with exact enumeration over 2^{N} sign vectors",
+              abs(mc - exact) <= tol, f"MC {mc:.4f} vs exact {exact:.4f}")
+    else:  # 2^N sign vectors cannot be enumerated: independent 200k-draw Monte Carlo reference (other RNG)
+        rr, hits, B_ = np.random.default_rng(20261206), 0, 200_000
+        for _ in range(B_ // 10_000):
+            sg = rr.choice([-1.0, 1.0], size=(10_000, N))
+            hits += int((np.abs(sg @ wm) >= abs(wm.sum()) - 1e-12).sum())
+        ref = (hits + 1) / (B_ + 1)
+        tol = 3 * math.sqrt(max(ref * (1 - ref), 1e-4) * (1 / 1e4 + 1 / B_)) + 2e-4
+        check("3.5", "E1d: sign-flip p (10k Monte Carlo) agrees with an independent 200k-draw Monte Carlo reference",
+              abs(mc - ref) <= tol, f"MC {mc:.5f} vs reference {ref:.5f}")
 
     # ---------------------------------------------------------------- 3.6 / 3.7 metrics (independent float64)
     sel = ["E1a_global_mean", "E1c_freq_weighted", "E1d_optimal_const", "E1e_token_table", "E2_token_joint_s0",
            "E2_across_indep_s3", "E2_within_joint_s1", "E3_gain_fixed", "E3_comp_fixed", "E3_swap_dominant",
            "E4_L1_total_E1d", "E4_L2_direct_E3comp", "E4_L0_direct_E2across_s1", "E3dose_L3_k5_d-0.2"]
+    sel = [n_ for n_ in sel if n_ in items]
     mrow = []
     for n_ in sel:
         spec = items[n_][1]
         spec = spec() if callable(spec) else spec
         with torch.no_grad(), G.Binder(model, spec) as b:
-            b.set_batch(torch.arange(N), x)
-            li = model(x)
-        z = np.load(out / "conds" / f"{n_}.npz")
+            b.set_batch(torch.arange(ns), xs)
+            li = model(xs)
+        zf = np.load(out / "conds" / f"{n_}.npz")
+        z = {k: zf[k][:ns] for k in zf.files}
         js = json.loads((out / "conds" / f"{n_}.json").read_text())
-        bit = np.array_equal((R.token_nll(li, y) - nat_saved).numpy(), z["dnll"])
+        bit = np.array_equal((R.token_nll(li, ys) - nat_s).numpy(), z["dnll"])
         dn, kl, fl, ov, gap = [], [], [], [], []
-        for i in range(0, N, 4):
+        for i in range(0, ns, 4):
             lpn, lpi = F.log_softmax(logits[i:i + 4].double(), -1), F.log_softmax(li[i:i + 4].double(), -1)
-            yy = y[i:i + 4, :, None]
+            yy = ys[i:i + 4, :, None]
             dn.append((-lpi.gather(-1, yy) + lpn.gather(-1, yy))[..., 0])
             kl.append((lpn.exp() * (lpn - lpi)).sum(-1))
             fl.append(lpn.argmax(-1) != lpi.argmax(-1))
@@ -330,9 +405,11 @@ def mode_pipeline(run: str, limit: int, threads: int):
         ov_mis = (ov != z["overlap"]) & (gap > 1e-4)
         mrow.append(dict(cond=n_, bitexact=bit, dnll=float(np.abs(dn - z["dnll"]).max()),
                          kl_abs=float(np.abs(kl - kl16).max()), kl_ok=bool((np.abs(kl - kl16) <= 2e-3 * kl + 5e-5).all()),
-                         kl_mean_abs=abs(js["kl_mean"] - kl.mean()), kl_mean_ref=float(kl.mean()),
+                         # full mode: the JSON mean covers all windows, so it is compared with the stored per-token KL
+                         kl_mean_abs=abs(js["kl_mean"] - (zf["kl"].astype(np.float64).mean() if full else kl.mean())),
+                         kl_mean_ref=float(zf["kl"].astype(np.float64).mean() if full else kl.mean()),
                          kl_neg=float(kl16.min()), flip_mis=int(fl_mis.sum()), ov_mis=int(ov_mis.sum()),
-                         flip_json=abs(js["flip_rate"] - z["flip"].mean()), ov_json=abs(js["top5_overlap"] - z["overlap"].mean() / 5)))
+                         flip_json=abs(js["flip_rate"] - zf["flip"].mean()), ov_json=abs(js["top5_overlap"] - zf["overlap"].mean() / 5)))
     check("3.1", "identical inputs/native across conditions: (independent NLL_int - saved native) == saved dNLL bitwise",
           all(r["bitexact"] for r in mrow), f"{sum(r['bitexact'] for r in mrow)}/{len(mrow)} conditions bit-exact")
     check("3.4", "per-token dNLL vs float64 recomputation", max(r["dnll"] for r in mrow) < 5e-5,
@@ -349,44 +426,58 @@ def mode_pipeline(run: str, limit: int, threads: int):
           max(max(r["flip_json"], r["ov_json"]) for r in mrow) < 1e-6, "")
 
     # ---------------------------------------------------------------- 3.8 routing statistics
-    cal = R.all_windows(load_split(DATA, "calibration"), T, 64)
-    rc = R.record_native(model, cal)
-    g = rc["gates"].double().reshape(L, -1, 2 * K)
-    gains = torch.stack([g[..., :K].sum(-1), g[..., K:].sum(-1)], -1)
-    comps = torch.cat([g[..., :K] / gains[..., :1], g[..., K:] / gains[..., 1:]], -1)
-    dom = torch.zeros(L, 2 * K, dtype=torch.float64)
-    for lo in (0, K):
-        am = comps[..., lo:lo + K].argmax(-1) + lo
-        for l in range(L):
-            dom[l] += torch.bincount(am[l], minlength=2 * K).double()
-    dom /= g.shape[1]
-    mg = gains.mean(1)
+    cal = R.all_windows(load_split(DATA, "calibration"), T, None if full and not test_out else 64)
+    cids = cal[:, :-1].reshape(-1)
+    cnt_v = torch.bincount(cids, minlength=V)
+    seen = torch.nonzero(cnt_v > 0)[:15, 0].tolist()
+    unseen = torch.nonzero(cnt_v == 0)[:5, 0].tolist()
+    gsum, compsum = torch.zeros(L, 2 * K, dtype=torch.float64), torch.zeros(L, 2 * K, dtype=torch.float64)
+    gainsum, dom = torch.zeros(L, 2, dtype=torch.float64), torch.zeros(L, 2 * K, dtype=torch.float64)
+    vsum = {v: torch.zeros(L, 2 * K, dtype=torch.float64) for v in seen}
+    ntok, nllsum = 0, 0.0
+    for i in range(0, cal.shape[0], 256):  # streamed: the whole calibration split does not fit in memory as float64
+        rc = R.record_native(model, cal[i:i + 256])
+        g = rc["gates"].double().reshape(L, -1, 2 * K)
+        gains = torch.stack([g[..., :K].sum(-1), g[..., K:].sum(-1)], -1)
+        comps = torch.cat([g[..., :K] / gains[..., :1], g[..., K:] / gains[..., 1:]], -1)
+        for lo in (0, K):
+            am = comps[..., lo:lo + K].argmax(-1) + lo
+            for l in range(L):
+                dom[l] += torch.bincount(am[l], minlength=2 * K).double()
+        gsum += g.sum(1)
+        gainsum += gains.sum(1)
+        compsum += comps.sum(1)
+        ci = cal[i:i + 256, :-1].reshape(-1)
+        for v in seen:
+            m_ = ci == v
+            if m_.any():
+                vsum[v] += g[:, m_].sum(1)
+        ntok += g.shape[1]
+        nllsum += rc["nll"].double().sum().item()
+    dom /= ntok
+    mg, gmean = gainsum / ntok, gsum / ntok
     checks = {
-        "layer_mean (E1b)": (st["layer_mean"], g.mean(1)),
-        "global_mean (E1a)": (st["global_mean"], g.mean(1).mean(0, keepdim=True).expand(L, -1)),
+        "layer_mean (E1b)": (st["layer_mean"], gmean),
+        "global_mean (E1a)": (st["global_mean"], gmean.mean(0, keepdim=True).expand(L, -1)),
         "mean_gain": (st["mean_gain"], mg),
-        "mean_comp": (st["mean_comp"], comps.mean(1)),
+        "mean_comp": (st["mean_comp"], compsum / ntok),
         "dom_freq": (st["dom_freq"], dom),
         "freq_weighted (E1c)": (st["freq_weighted"], torch.cat([mg[:, :1] * dom[:, :K], mg[:, 1:] * dom[:, K:]], -1)),
     }
     for k_, (a_, b_) in checks.items():
         diff = (a_.double() - b_).abs().max().item()
         check("3.8", f"calibration statistic {k_} reproduces from raw recorded gates", diff < 1e-5, f"max|diff|={diff:.1e}")
-    check("3.8", "statistics use calibration tokens only (count = 64 smoke windows x 256)",
-          st["n_tokens"] == 64 * T and abs(st["native_nll"] - rc["nll"].mean().item()) < 1e-4,
+    check("3.8", f"statistics use calibration tokens only (count = {cal.shape[0]} calibration windows x 256)",
+          st["n_tokens"] == cal.shape[0] * T and abs(st["native_nll"] - nllsum / ntok) < 1e-4,
           f"n_tokens {st['n_tokens']}, native NLL {st['native_nll']:.4f}")
     check("3.8", "mean composition sums to 1 per branch; dominant-activation frequencies sum to 1 per branch",
           torch.allclose(st["mean_comp"][:, :K].sum(-1), torch.ones(L), atol=1e-5)
           and torch.allclose(st["dom_freq"][:, K:].sum(-1), torch.ones(L), atol=1e-6))
     lam, tt = fit["lambda"], fit["token_table"]
-    cids = cal[:, :-1].reshape(-1)
-    gl = rc["gates"].double().reshape(L, -1, 2 * K)
-    seen = torch.unique(cids)[:15].tolist()
-    unseen = [v for v in range(V) if v not in set(cids.tolist())][:5]
     tdiff = 0.0
     for v in seen + unseen:
-        m_ = cids == v
-        ref_ = (gl[:, m_].sum(1) + lam * st["layer_mean"].double()) / (m_.sum() + lam)
+        s_v = vsum.get(v, torch.zeros(L, 2 * K, dtype=torch.float64))
+        ref_ = (s_v + lam * st["layer_mean"].double()) / (cnt_v[v].item() + lam)
         tdiff = max(tdiff, (tt[:, v].double() - ref_).abs().max().item())
     check("3.8", "E1e token table = (sum_v + lambda * layer_mean) / (n_v + lambda); unseen ids -> layer mean",
           tdiff < 1e-5 and tuple(tt.shape) == (L, V, 2 * K), f"max|diff|={tdiff:.1e}, lambda={lam}")
@@ -405,19 +496,27 @@ def mode_pipeline(run: str, limit: int, threads: int):
             f.record = True
         try:
             with torch.no_grad(), G.Binder(model, spec) as b:
-                b.set_batch(torch.arange(N), x)
-                model(x)
+                b.set_batch(torch.arange(ns), xs)
+                model(xs)
             return [f.last_gates.clone() for f in model.ffns], [f.last_native_gates.clone() for f in model.ffns]
         finally:
             for f in model.ffns:
                 f.record = False
 
+    shuf = {}
+
+    def shuffled(kind, s, joint):
+        if (kind, s, joint) not in shuf:
+            shuf.clear()  # one cached permutation at a time (memory)
+            shuf[(kind, s, joint)] = G.shuffled_gates(native, ids, kind, s, joint)[:, :ns].clone()
+        return shuf[(kind, s, joint)]
+
     def expected_at(name, l, nat_l):
         """Gate tensor the intervention must produce at layer l (from prereg definitions)."""
         if m := re.match(r"E2_(\w+?)_(joint|indep)_s(\d)$", name):
-            return G.shuffled_gates(native, ids, m[1], int(m[3]), m[2] == "joint")[l]
+            return shuffled(m[1], int(m[3]), m[2] == "joint")[l]
         if m := re.match(r"E4_L\d_\w+_E2across_s(\d)$", name):
-            return G.shuffled_gates(native, ids, "across", int(m[1]), True)[l]
+            return shuffled("across", int(m[1]), True)[l]
         const = {"E1a_global_mean": st["global_mean"], "E1b_layer_mean": st["layer_mean"], "E1c_freq_weighted":
                  st["freq_weighted"], "E1d_optimal_const": fit["c_joint"]}
         if name in const:
@@ -427,7 +526,7 @@ def mode_pipeline(run: str, limit: int, threads: int):
         if name.endswith("_E1d"):
             return fit["c_layer"][l].expand_as(nat_l)
         if name == "E1e_token_table":
-            return tt[l][x]
+            return tt[l][xs]
         gn, cp = decompose(nat_l)
         if name in ("E3_gain_fixed",) or name.endswith("_E3gain"):
             return torch.cat([st["mean_gain"][l, :1] * cp[..., :K], st["mean_gain"][l, 1:] * cp[..., K:]], -1)
@@ -469,10 +568,10 @@ def mode_pipeline(run: str, limit: int, threads: int):
                 e = expected_at(name, l, pre[l])
                 if not torch.allclose(post[l], e.to(post[l].dtype), atol=1e-6, rtol=1e-5):
                     fails["value"].append(f"{name}@L{l}")
-            elif l < first and not torch.equal(post[l], native[l]):
+            elif l < first and not torch.equal(post[l], native[l][:ns]):
                 fails["upstream"].append(f"{name}@L{l}")
             elif l > first:
-                same = torch.equal(post[l], native[l])
+                same = torch.equal(post[l], native[l][:ns])
                 if same != direct:
                     fails["downstream"].append(f"{name}@L{l}")
     nall = len(expected)
@@ -528,7 +627,8 @@ def mode_pipeline(run: str, limit: int, threads: int):
           f"exit: {rr['exit']}; data opened: {rr['data_files_opened']}")
     qa_dirs = sorted(str(p.relative_to(ROOT)) for p in (ROOT / "results/qa").glob("*/test*"))
     check("5", "no test-split Q-A outputs exist anywhere under results/qa", not qa_dirs, f"{qa_dirs}")
-    save(f"pipeline_{run}", {"run": run, "limit": limit, "metric_rows": mrow})
+    save(f"pipeline_{run}" + ("_dev" if full else ""), {"run": run, "limit": None if full else limit, "n_windows": N,
+                                                         "recompute_windows": ns, "dose": dose, "metric_rows": mrow})
 
 
 # ============================================================================ stats (Step 4)
@@ -563,7 +663,7 @@ def cr1_ref(y, X, cl):
     return beta, np.sqrt(np.diag(V))
 
 
-def mode_stats(run: str, limit: int):
+def mode_stats(runs: list[str], limit: int):
     from moa_causal.statistics.inference import (SESOI, bh, cluster_bootstrap, cluster_ols, holm, paired_summary,
                                                  sign_flip_p, window_sums)
 
@@ -624,64 +724,122 @@ def mode_stats(run: str, limit: int):
           np.allclose(b1, b2, atol=1e-10) and np.allclose(s1, s2, rtol=1e-8),
           f"SE {np.round(s1, 4)} vs ref {np.round(s2, 4)}; iid SE {np.round(naive, 4)}")
 
-    # ---------------------------------------------------------------- downstream scripts: units
-    agg = load_module("aggregate_qa_v", ROOT / "scripts/aggregate_qa.py")
-    sys.argv = ["aggregate_qa.py", "--runs", run, "--split", "smoke_dev"]
-    agg.main()
-    prim = json.loads((ROOT / "results/qa/aggregate_smoke_dev/primary.json").read_text())
-    ex = __import__("pandas").read_csv(ROOT / "results/qa/aggregate_smoke_dev/exploratory.csv")
-    N = limit
-    check("4", "aggregate_qa receives windows as units (PE-A n_windows = N, n_tokens = N*T)",
-          prim["per_seed"][0]["n_windows"] == N and prim["per_seed"][0]["n_tokens"] == N * T,
-          f"n_windows {prim['per_seed'][0]['n_windows']}")
-    check("4", "exploratory family = all conditions except PE-A + secondary; BH q present",
-          len(ex) == len(expected_conditions()) - 5 and ex.q_bh.notna().all(), f"{len(ex)} exploratory rows")
+    # ---------------------------------------------------------------- downstream scripts on the real dev outputs
+    import pandas as pd
 
-    # decision rule on synthetic seeds (temp ROOT; nothing in the repo is touched)
-    def fake(root: Path, runs_means: list[float], sd_w: float, sd_t: float):
+    from moa_causal.data.wikitext import load_split
+    from moa_causal.evaluation import qa_conditions as qc
+    from moa_causal.evaluation.provenance import build_provenance, sha256_file, static_provenance, training_provenance
+    from moa_causal.evaluation.runner import all_windows
+
+    sys.path.insert(0, str(ROOT / "scripts"))
+    agg = load_module("aggregate_qa_v", ROOT / "scripts/aggregate_qa.py")
+    Nd = int(all_windows(load_split(DATA, "dev"), T, None).shape[0])
+    adir = agg.aggregate(runs, "dev", None, ROOT)
+    prim = json.loads((adir / "primary.json").read_text())
+    sec = pd.read_csv(adir / "secondary.csv")
+    ex = pd.read_csv(adir / "exploratory_qa.csv")
+    scope = json.loads((adir / "analysis_scope.json").read_text())
+    ps = prim["per_seed"]
+    check("4", "aggregate_qa: windows are the units (PE-A n_windows = N_dev, n_tokens = N_dev*T, all 3 seeds)",
+          len(ps) == 3 and all(p["n_windows"] == Nd and p["n_tokens"] == Nd * T for p in ps), f"N_dev={Nd}")
+    check("4", "PE-A: Holm across the 3 seeds equals the reference implementation",
+          np.allclose(holm_ref(np.array([p["p_signflip"] for p in ps])), [p["p_holm"] for p in ps], atol=1e-12))
+    sb = sec[sec.role == "secondary (Holm family)"]
+    hol_ok = all(np.allclose(holm_ref(g_.p_signflip.values), g_.p_holm.values, atol=1e-12) for _, g_ in sb.groupby("run"))
+    check("4", "secondary S1-S3: Holm within each seed (3 tests per seed) equals the reference",
+          hol_ok and len(sb) == 9 and sb.groupby("run").size().eq(3).all(), f"{len(sb)} rows")
+    ok3 = []
+    for r in runs:  # C3 (D2): S3 = window-level mean over permutation seeds 0-4
+        cd = ROOT / "results/qa" / r / "dev" / "conds"
+        dd = np.mean([np.load(cd / f"E2_token_joint_s{s_}.npz")["dnll"].astype(np.float64) for s_ in range(5)], 0)
+        row = sb[(sb.run == r) & (sb.test == "S3_token_matched_shuffle_dNLL_avg5")].iloc[0]
+        ok3.append(abs(row["mean"] - dd.mean()) < 1e-9)
+    check("C3", "S3 = mean over permutation seeds 0-4 of the per-token dNLL (independent recomputation, each seed)",
+          all(ok3))
+    # per seed: E1a-c (3) + E3 swap (1) + E2 averaged types without token-joint (7) + E4 effects (4 layers x 2 modes
+    # x 5 interventions = 40) + total-minus-direct for layers 0-2 (3 x 5 = 15) + heterogeneity (2 modes x 5 = 10)
+    per_seed = 3 + 1 + 7 + 4 * 2 * 5 + 3 * 5 + 2 * 5
+    n_dose = 4 * 12 * 4
+    per_run = ex.groupby("run").size().to_dict()
+    want = {r: per_seed + (n_dose if r == "moa_s1" else 0) for r in runs}
+    check("C1/C4", f"exploratory Q-A tests: {per_seed} per seed + {n_dose} E3-dose tests for moa_s1 only",
+          per_run == want and set(ex[ex.analysis == "E3dose"].run) == {"moa_s1"} and scope["dose_runs"] == ["moa_s1"],
+          f"{per_run}")
+    check("C5", "separate-family BH q (sensitivity) equals the reference over the Q-A exploratory tests",
+          np.allclose(ex.q_bh_qa_family.values, bh_ref(ex.p.values), atol=1e-12), f"{len(ex)} tests")
+
+    # ---------------------------------------------------------------- PE-A decision rule on synthetic seeds
+    def fake(root: Path, runs_means: list[float], sd_w: float, sd_t: float, nw: int = 200, nt: int = 16):
+        """Provenance-complete synthetic Q-A tree (temp dir; nothing in the repo is touched)."""
+        (root / "prereg").mkdir(parents=True)
+        (root / "prereg/analysis_plan.md").write_text("synthetic plan\n")
+        dd_ = root / "data/processed/wikitext103"
+        dd_.mkdir(parents=True)
+        for f_ in ("bpe8192.json", "manifest.json"):
+            (dd_ / f_).write_text("{}")
+        for sp in ("calibration", "dev"):
+            (dd_ / f"{sp}.u16").write_bytes(sp.encode())
+        (root / "prereg/FROZEN.json").write_text(json.dumps({
+            "analysis_plan_sha256": sha256_file(root / "prereg/analysis_plan.md"),
+            "tokenizer_sha256": sha256_file(dd_ / "bpe8192.json"),
+            "splits": {sp: {"sha256": sha256_file(dd_ / f"{sp}.u16")} for sp in ("calibration", "dev")}}))
         for i, mu in enumerate(runs_means):
-            cdir = root / "results/qa" / f"fake{i}" / "synthetic" / "conds"
-            cdir.mkdir(parents=True, exist_ok=True)
+            run_, seed = f"fake{i}", i + 1
+            rd = root / "results/runs" / run_
+            rd.mkdir(parents=True)
+            (rd / "final.pt").write_bytes(f"weights {i}".encode())
+            (rd / "manifest.json").write_text(json.dumps({"config": {"model": {"ffn": "moa"}, "seed": seed, "lr": 0.002,
+                                                                     "total_tokens": 30_000_000}, "config_hash": "x",
+                                                          "git": {"sha": "abc", "dirty": False}}))
+            (rd / "DONE").write_text("{}")
+            fd = root / "results/qa" / run_ / "fit"
+            fd.mkdir(parents=True)
+            (fd / "fit.pt").write_bytes(f"fit {i}".encode())
+            stages = qc.scheduled_stages("moa", seed)
+            pv = build_provenance(training_provenance(rd), sha256_file(fd / "fit.pt"),
+                                  static_provenance(root, ("calibration", "dev")), {"sha": "abc", "dirty": False},
+                                  {"split": "dev", "limit": None, "smoke": False, "stages": sorted(stages)})
+            od = root / "results/qa" / run_ / "dev"
+            (od / "conds").mkdir(parents=True)
+            (od / "manifest.json").write_text(json.dumps({"provenance": pv}))
             r_ = np.random.default_rng(100 + i)
-            rows = []
-            for cond in ("E1d_optimal_const", "E1e_token_table", "E3_gain_fixed", "E3_comp_fixed",
-                         "E2_token_joint_s0", "E2_across_joint_s0"):
-                dd = (mu + r_.normal(0, sd_w, (200, 1)) + r_.normal(0, sd_t, (200, 16))).astype(np.float32)
-                np.savez(cdir / f"{cond}.npz", dnll=dd)
-                rows.append({"condition": cond, **paired_summary(dd, B=500), "kl_mean": 0.0, "flip_rate": 0.0})
-            __import__("pandas").DataFrame(rows).to_csv(cdir.parent / "summary.csv", index=False)
+            last = {}
+            for cond in sorted(qc.expected_names(stages), key=lambda c: (c.startswith("E4_L3_direct_"), c)):
+                if cond.startswith("E4_L3_direct_"):
+                    dl = last[cond.replace("_direct_", "_total_")]
+                else:
+                    n_ = min(DOSE_N_PREREG, nw) if cond.startswith("E3dose") else nw
+                    dl = (mu + r_.normal(0, sd_w, (n_, 1)) + r_.normal(0, sd_t, (n_, nt))).astype(np.float32)
+                last[cond] = dl
+                np.savez(od / "conds" / f"{cond}.npz", dnll=dl, kl=np.abs(dl).astype(np.float16),
+                         flip=np.zeros(dl.shape, np.uint8), overlap=np.full(dl.shape, 5, np.uint8))
+                (od / "conds" / f"{cond}.json").write_text(json.dumps({"condition": cond, "prov_id": pv["prov_id"]}))
 
     scen = [([0.03] * 3, 0.01, 0.05, "SUPPORTED"), ([0.0] * 3, 0.001, 0.01, "REDUNDANT"),
             ([0.03, 0.03, 0.0], 0.01, 0.05, "INCONCLUSIVE"), ([0.004] * 3, 5e-4, 2e-3, "REDUNDANT"),
             ([0.006] * 3, 5e-4, 2e-3, "SUPPORTED"), ([0.03, 0.03, -0.03], 0.01, 0.05, "INCONCLUSIVE")]
     got = []
-    for means, sw, stt, want in scen:
+    for means, sw, stt, want_v in scen:
         with tempfile.TemporaryDirectory() as td:
             fake(Path(td), means, sw, stt)
-            agg.ROOT = Path(td)
-            sys.argv = ["aggregate_qa.py", "--runs", "fake0", "fake1", "fake2", "--split", "synthetic"]
-            agg.main()
-            pr = json.loads((Path(td) / "results/qa/aggregate_synthetic/primary.json").read_text())
-            hp = holm(np.array([p["p_signflip"] for p in pr["per_seed"]]))
-            got.append((means, want, pr["verdict"], bool(np.allclose(hp, [p["p_holm"] for p in pr["per_seed"]]))))
-    agg.ROOT = ROOT
+            od_ = agg.aggregate(["fake0", "fake1", "fake2"], "dev", None, Path(td))
+            pr = json.loads((od_ / "primary.json").read_text())
+            hp = holm_ref(np.array([p["p_signflip"] for p in pr["per_seed"]]))
+            got.append((means, want_v, pr["verdict"], bool(np.allclose(hp, [p["p_holm"] for p in pr["per_seed"]]))))
     check("4", "PE-A decision rule (Holm across 3 seeds; mean > SESOI; all-seed TOST) on 6 synthetic scenarios",
-          all(w == g_ and h for _, w, g_, h in got), f"{[(m, w, g_) for m, w, g_, _ in got]}")
+          all(w_ == g_ and h_ for _, w_, g_, h_ in got), f"{[(m, w_, g_) for m, w_, g_, _ in got]}")
 
-    # E5 via the real script (contamination mask stubbed: D1 needs a 132M-token train scan)
+    # ---------------------------------------------------------------- E5 and the global BH family (real dev outputs)
+    # contamination mask stubbed (D1 needs a 132M-token train scan); its D1 output is renamed so it cannot be mistaken
     e5 = load_module("analyze_e5_v", ROOT / "scripts/analyze_e5.py")
-    sd_src, sd_dst = ROOT / "results/qa" / run / "smoke_dev", ROOT / "results/qa" / run / f"dev_limit{limit}"
-    if not sd_dst.exists():
-        shutil.copytree(sd_src, sd_dst)
     e5.contamination_mask = lambda split, T_, n: np.zeros((n, T_), dtype=bool)
-    sys.argv = ["analyze_e5.py", "--runs", run, "--split", "dev", "--limit", str(limit)]
+    sys.argv = ["analyze_e5.py", "--runs", *runs, "--split", "dev"]
     e5.main()
-    import pandas as pd
-
-    df = pd.read_csv(ROOT / f"results/qa/aggregate_dev_limit{limit}/e5_categories.csv")
+    d1p = adir / "d1_contamination_robustness.csv"
+    d1p.replace(adir / "d1_contamination_robustness_STUBBED_MASK_not_a_result.csv")
+    df = pd.read_csv(adir / "e5_categories.csv")
     from moa_causal.analysis.categories import freq_quintiles, token_categories, vocab_classes
-    from moa_causal.data.wikitext import load_split
-    from moa_causal.evaluation.runner import all_windows
     from tokenizers import Tokenizer
 
     tok = Tokenizer.from_file(str(DATA / "processed/wikitext103/bpe8192.json"))
@@ -689,24 +847,36 @@ def mode_stats(run: str, limit: int):
     calv = np.asarray(load_split(DATA, "calibration"))
     cnt = np.bincount(calv.astype(np.int64), minlength=Vv)
     lf = np.log((cnt + 1) / (cnt.sum() + Vv))
-    w = all_windows(load_split(DATA, "dev"), T, limit).numpy()
+    w = all_windows(load_split(DATA, "dev"), T, None).numpy()
     cc = token_categories(w, vocab_classes(tok), freq_quintiles(calv, Vv), lf)
-    row = df[(df.condition == "E1d_optimal_const") & (df.category == "word_initial")].iloc[0]
+    sd_src = ROOT / "results/qa" / runs[0] / "dev"
+    row = df[(df.run == runs[0]) & (df.condition == "E1d_optimal_const") & (df.category == "word_initial")].iloc[0]
     dd = np.load(sd_src / "conds/E1d_optimal_const.npz")["dnll"].astype(np.float64).ravel()
     nat = np.load(sd_src / "native_nll.npy").astype(np.float64).ravel()
     xi = cc["cats"]["word_initial"].ravel().astype(float)
     pb = cc["cov"]["pos_bin"].ravel()
     Xd = np.column_stack([np.ones_like(xi), xi, nat, cc["cov"]["log_freq"].ravel(), pb == 1, pb == 2]).astype(float)
-    b_, s_ = cr1_ref(dd, Xd, np.repeat(np.arange(limit), T))
-    check("4", "E5 OLS: script coefficient and CR1 SE reproduce with clusters = windows (G = N)",
+    b_, s_ = cr1_ref(dd, Xd, np.repeat(np.arange(Nd), T))
+    check("4", "E5 OLS: script coefficient and CR1 SE reproduce with clusters = windows (G = N_dev)",
           abs(row.beta_adj - b_[1]) < 1e-8 and abs(row.se - s_[1]) < 1e-8,
-          f"beta {row.beta_adj:.5f}/{b_[1]:.5f}, se {row.se:.5f}/{s_[1]:.5f}, G={limit}")
-    check("4", "E5 BH applied across categories x interventions x seeds (one family)",
-          np.allclose(df.q_bh.values, bh_ref(df.p.values), atol=1e-12), f"{len(df)} tests")
-    # D1 contamination alignment (dev vs calibration as a cheap reference; script uses train)
+          f"beta {row.beta_adj:.5f}/{b_[1]:.5f}, se {row.se:.5f}/{s_[1]:.5f}, G={Nd}")
+    rows_e2 = df[df.condition == "E2_across_joint_avg5"]
+    check("C3", "E5 uses E2-across-joint averaged over permutation seeds 0-4 (no single-seed E2 condition)",
+          len(rows_e2) > 0 and not df.condition.str.match(r"^E2_.*_s\d$").any())
+    check("C5", "E5 separate-family BH q (sensitivity) equals the reference", np.allclose(
+        df.q_bh_e5_family.values, bh_ref(df.p.values), atol=1e-12), f"{len(df)} tests")
+    xb = load_module("exploratory_bh_v", ROOT / "scripts/exploratory_bh.py")
+    allr = xb.combine(ex, df)
+    check("C5", "one exploratory BH family over all Q-A exploratory and E5 tests equals the reference",
+          len(allr) == len(ex) + len(df) and np.allclose(allr.q_bh_global.values, bh_ref(allr.p.values), atol=1e-12)
+          and not allr.test.isin(["S1_token_table_dNLL", "S2_gain_minus_comp", "S3_token_matched_shuffle_dNLL_avg5"]).any(),
+          f"{len(allr)} tests; {int(allr.discovery_global.sum())} global vs {int(allr.discovery_separate.sum())} separate "
+          f"discoveries at 0.05")
+    allr.to_csv(adir / "exploratory_all_validation.csv", index=False)
+
+    # D1 contamination alignment (dev vs calibration as a cheap reference; the script uses train)
     con = load_module("contam_v", ROOT / "scripts/contamination.py")
-    # e5.contamination_mask was stubbed above (to avoid scanning train); read the real function from disk
-    real = (ROOT / "scripts/analyze_e5.py").read_text()
+    real = (ROOT / "scripts/analyze_e5.py").read_text()  # e5.contamination_mask was stubbed: read the source on disk
     src = real[real.index("def contamination_mask"):real.index("def main")]
     ids = np.asarray(load_split(DATA, "dev"))
     hit = con.overlap(ids, "calibration")
@@ -732,7 +902,7 @@ def mode_stats(run: str, limit: int):
     check("4", "D1 mask aligns with the 13-gram ending at the target token (brute-force byte search)",
           ok and "seen[12 : 12 + len(hit)] = hit" in src and "+ 1" in src,
           f"{len(pos)} flagged + {len(neg)} unflagged positions verified; flagged {msk.mean():.3f} of first {limit} windows")
-    save(f"stats_{run}")
+    save("stats_" + "_".join(runs), {"runs": runs, "n_dev_windows": Nd, "aggregate_dir": str(adir.relative_to(ROOT))})
 
 
 # ============================================================================ ckpt (Step 1)
@@ -809,15 +979,18 @@ def main():
     ap.add_argument("--limit", type=int, default=16)
     ap.add_argument("--threads", type=int, default=2)
     ap.add_argument("--tag")
+    ap.add_argument("--full", action="store_true", help="Phase 4: validate the real driver outputs on the whole dev split")
+    ap.add_argument("--sub", type=int, default=32, help="windows used for per-condition forward recomputation (--full)")
+    ap.add_argument("--test-out", help="harness self-test only: output directory name under results/qa/<run>")
     argv = sys.argv[1:]
     rest = argv[argv.index("--") + 1:] if "--" in argv else []
     a = ap.parse_args(argv[:argv.index("--")] if "--" in argv else argv)
     if a.mode == "drive":
         mode_drive(a.tag or rest[rest.index("--run") + 1], rest)
     elif a.mode == "pipeline":
-        mode_pipeline(a.run, a.limit, a.threads)
+        mode_pipeline(a.run, a.limit, a.threads, a.full, a.sub, a.test_out)
     elif a.mode == "stats":
-        mode_stats(a.run, a.limit)
+        mode_stats(a.runs, a.limit)
     else:
         mode_ckpt(a.runs, a.threads)
 
