@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "--run",
+    "moa_s1",
+    "--split",
+    "dev",
+    "--threads",
+    "4"
+  ],
+  "final_pt_sha256_before": "40cb6c46abc627a40253547de7cbc34c7660256569ba015b93611a2c2505537c",
+  "final_pt_sha256_after": "40cb6c46abc627a40253547de7cbc34c7660256569ba015b93611a2c2505537c",
+  "exit": null,
+  "data_files_opened": [
+    "bpe8192.json",
+    "calibration.u16",
+    "dev.u16",
+    "manifest.json"
+  ],
+  "seconds": 16263.5
+}

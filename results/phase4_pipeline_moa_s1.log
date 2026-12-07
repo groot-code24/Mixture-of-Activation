@@ -1,0 +1,62 @@
+PASS [3.1] windows = consecutive non-overlapping (256+1)-token dev slices from the split start: N=1099, shape=(1099, 257)
+PASS [3.1] token ids within vocabulary: max id 8191 < 8192
+PASS [3.1] driver native NLL bit-identical to an independent forward on the same windows (first 32 of 1099): shape (1099, 256), max|diff|=0.00e+00
+PASS [3.2] causal: changing tokens after t leaves logits at <= t unchanged: max|d| past=0.00e+00, future=23.28
+PASS [3.2] SDPA(is_causal) equals explicit lower-triangular-mask attention in every layer: max|diff|=1.67e-06
+PASS [3.3] targets y[n,t] = stream[n*256+t+1] (inputs shifted by one): 
+PASS [3.3] native NLL equals cross-entropy against the next token: max|diff|=0.00e+00
+PASS [3.3] negative control: unshifted labels give much higher NLL: shifted 3.930 vs unshifted 9.250
+PASS [3.4] float32 token NLL vs float64 reference: max|diff|=9.40e-06; mean NLL 3.9297
+PASS [3.1] driver native NLL (all 1099 windows) equals a fresh native recording: 
+PASS [3.8] saved native gates: shape [L, N, T, 2K] and equal to a fresh recording (fp16): shape (4, 1099, 256, 12)
+PASS [3.8] native gates strictly inside (0, 1) (sigmoid): min 0.0000, max 0.9996
+PASS [3.10] driver builds exactly the preregistered condition set: 296 built, 296 expected; missing [], extra []
+PASS [3.10] one JSON + NPZ per condition, none missing or extra: 296 json files
+PASS [3.10] summary.csv: one row per condition, unique names: 296 rows
+PASS [3.10] manifest.json parses; records git SHA, split, lambda: git 0bf9fd0 dirty=False, lambda 1.0
+PASS [C2] provenance verified (manifest prov_id; final.pt and fit.pt on disk; prov_id of every condition): 19665900c83267711199c018
+PASS [C2] every condition JSON carries the manifest's prov_id (independent read): 1 distinct
+PASS [C1] evaluated stages = preregistered schedule for this run (dose only for MoA seed 1): stages ['all', 'dose', 'single'], split dev, limit None, smoke False
+PASS [C2] outputs record frozen plan/tokenizer/splits, the trained checkpoint and a clean git tree: git 0bf9fd0 dirty False, static {'prereg': True, 'tokenizer': True, 'split_calibration': True, 'split_dev': True}, final.pt 40cb6c46abc6 (on disk 40cb6c46abc6), fit final.pt 40cb6c46abc6, fit smoke False
+PASS [N1] E1d fitted constants do not do worse than their layer-mean start (calibration probe; joint and per layer): {'joint': True, 'L0': True, 'L1': True, 'L2': True, 'L3': True}; probe NLL {'native': 4.1322736740112305, 'layer_mean': 4.435938835144043, 'optimal_joint': 4.299341201782227, 'L0_layer_mean': 4.40041446685791, 'L0_optimal': 4.27178955078125, 'L1_layer_mean': 4.160366058349609, 'L1_optimal': 4.16031551361084, 'L2_layer_mean': 4.144867897033691, 'L2_optimal': 4.14469051361084, 'L3_layer_mean': 4.144433975219727, 'L3_optimal': 4.144357681274414}
+PASS [C4] last layer (L3): total effect == direct effect bit-for-bit in every E4 intervention: bad []
+PASS [3.10] every NPZ has dnll/kl/flip/overlap of shape [N, T] with the documented dtypes: bad: []
+PASS [5] no NaN/inf in any per-token output: non-finite: []
+PASS [5] no NaN/inf in summary.csv numeric columns (d_z checked separately): 
+PASS [5] no condition has an identically zero effect (all dNLL == 0 or all KL == 0): zero: []
+PASS [3.5] JSON statistics reproduce exactly from the saved per-token dNLL; mean = token mean: 296/296 reproduce; bad []
+PASS [3.5] unit of analysis = window: n_windows = N and n_tokens = N*T in every condition: N=1099, N*T=281344; E3-dose N=128
+PASS [3.5] E1d: bootstrap SE matches the window-cluster plug-in SE (not the token-iid SE): boot SE 0.00148, cluster SE 0.00148, iid SE 0.00115 (design effect 1.7)
+PASS [3.5] E1d: sign-flip p (10k Monte Carlo) agrees with an independent 200k-draw Monte Carlo reference: MC 0.00010 vs reference 0.00000
+PASS [3.1] identical inputs/native across conditions: (independent NLL_int - saved native) == saved dNLL bitwise: 14/14 conditions bit-exact
+PASS [3.4] per-token dNLL vs float64 recomputation: max|diff|=8.64e-06
+PASS [3.6] KL(native || intervention): stored fp16 values match float64 recomputation (direction and value): max|diff|=3.87e-03
+PASS [3.6] KL summary mean matches float64 recomputation; KL >= 0: max|diff| 4.0e-07, min per-token KL -3.0e-07
+PASS [3.7] top-1 flips and top-5 overlap match recomputation (excluding exact near-ties): flip mismatches 0, overlap mismatches 0
+PASS [3.7] summary flip_rate / top5_overlap equal the per-token arrays: 
+PASS [3.8] calibration statistic layer_mean (E1b) reproduces from raw recorded gates: max|diff|=2.6e-08
+PASS [3.8] calibration statistic global_mean (E1a) reproduces from raw recorded gates: max|diff|=6.6e-08
+PASS [3.8] calibration statistic mean_gain reproduces from raw recorded gates: max|diff|=1.0e-07
+PASS [3.8] calibration statistic mean_comp reproduces from raw recorded gates: max|diff|=1.4e-08
+PASS [3.8] calibration statistic dom_freq reproduces from raw recorded gates: max|diff|=2.9e-08
+PASS [3.8] calibration statistic freq_weighted (E1c) reproduces from raw recorded gates: max|diff|=9.7e-08
+PASS [3.8] statistics use calibration tokens only (count = 9672 calibration windows x 256): n_tokens 2476032, native NLL 4.1391
+PASS [3.8] mean composition sums to 1 per branch; dominant-activation frequencies sum to 1 per branch: 
+PASS [3.8] E1e token table = (sum_v + lambda * layer_mean) / (n_v + lambda); unseen ids -> layer mean: max|diff|=3.0e-08, lambda=1.0
+PASS [3.8] lambda = argmin of dev NLL over the preregistered grid {1, 10, 100, 1000}: {1.0: 4.110211372375488, 10.0: 4.1140007972717285, 100.0: 4.142066955566406, 1000.0: 4.196056842803955}
+PASS [3.8] E1d constants: [L, 2K], strictly inside (0, 1), finite: 
+PASS [3.9] every condition targets the intended layers and total/direct mode: 296/296; bad []
+PASS [3.9] intervened layers receive exactly the preregistered gate values: bad []
+PASS [3.9] layers before the intervened layer are bit-identical to native: bad []
+PASS [3.9] after the intervened layer: direct effect = native gates (bit-exact); total effect = recomputed: bad []
+PASS [5] checkpoint unchanged by the driver run (sha256 before == after == now): 40cb6c46abc627a4
+PASS [5] model weights unchanged and no gradients after an E1d fit: 
+PASS [5] E1d fit is seeded: same seed -> identical constants, different seed -> different: 
+PASS [5] E2 permutations are seeded: same seed identical, different seed different: 
+PASS [1/5] native evaluation deterministic: two passes bit-identical (NLL and gates): 
+PASS [5] no test-split file opened by the driver run (audit log): opened: ['bpe8192.json', 'calibration.u16', 'dev.u16', 'manifest.json']
+PASS [5] no test-split file opened by this validation process (audit log): opened: ['calibration.u16', 'dev.u16']
+PASS [5] positive control: the guard blocks a file named test.* (dummy file, not the real split): 
+PASS [5] driver refuses --smoke on test before loading any data: exit: SystemExit: --smoke is not allowed on test; data opened: []
+PASS [5] no test-split Q-A outputs exist anywhere under results/qa: []
+== pipeline_moa_s1_dev: 61 pass, 0 fail; data files opened: ['calibration.u16', 'dev.u16']

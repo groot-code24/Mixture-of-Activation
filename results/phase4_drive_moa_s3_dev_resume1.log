@@ -1,0 +1,45 @@
+[19:11:52] calibration stats: 2476032 tokens, native NLL 4.1348 (1106s)
+[19:18:30] lambda dev NLL {1.0: 4.10704231262207, 10.0: 4.109925270080566, 100.0: 4.132425785064697, 1000.0: 4.176815509796143} -> 1.0
+[19:34:57] E1d joint fit: (0, 4.419614791870117) -> (299, 4.1092352867126465)
+[19:51:23] E1d layer 0 fit: (0, 4.363020896911621) -> (299, 4.060028553009033)
+[20:06:22] E1d layer 1 fit: (0, 4.239023208618164) -> (299, 4.014998435974121)
+[20:20:10] E1d layer 2 fit: (0, 4.204037666320801) -> (299, 3.9922986030578613)
+[20:32:42] E1d layer 3 fit: (0, 4.206242084503174) -> (299, 3.9964914321899414)
+[20:36:53] calibration probe NLL native/layer-mean/optimal: [4.1331987380981445, 4.347339630126953, 4.251591682434082]
+[20:36:53]   layer 0 probe NLL layer-mean/optimal: 4.30499 / 4.21976
+[20:36:53]   layer 1 probe NLL layer-mean/optimal: 4.16753 / 4.16635
+[20:36:53]   layer 2 probe NLL layer-mean/optimal: 4.14403 / 4.14403
+[20:36:53]   layer 3 probe NLL layer-mean/optimal: 4.14202 / 4.14179
+[20:36:53] E1d fit improves on its layer-mean start (calibration probe): {'joint': True, 'L0': True, 'L1': True, 'L2': False, 'L3': True}
+[20:38:01] dev: 1099 windows, native NLL 4.0893
+[20:38:01] provenance 119d3cc86e08e3a8b7173a03: final.pt b3567ef7d6d4, fit.pt b39f3ad44c3a, stages ['all', 'single']
+[20:57:07]   12 conds in 1145s: E1a_global_mean=+0.1735, E1b_layer_mean=+0.2294, E1c_freq_weighted=+0.2611, E1d_optimal_const=+0.1268, E1e_token_table=+0.0177, E3_gain_fixed=+0.2039, E3_comp_fixed=+0.0275, E3_swap_dominant=+0.3014, E2_across_joint_s0=+0.2738, E2_across_joint_s1=+0.2735, E2_across_joint_s2=+0.2727, E2_across_joint_s3=+0.2717
+[21:12:19]   12 conds in 911s: E2_across_joint_s4=+0.2755, E2_across_indep_s0=+0.3010, E2_across_indep_s1=+0.3001, E2_across_indep_s2=+0.2981, E2_across_indep_s3=+0.2989, E2_across_indep_s4=+0.3024, E2_within_joint_s0=+0.2673, E2_within_joint_s1=+0.2646, E2_within_joint_s2=+0.2632, E2_within_joint_s3=+0.2632, E2_within_joint_s4=+0.2660, E2_within_indep_s0=+0.2915
+[21:27:11]   12 conds in 890s: E2_within_indep_s1=+0.2895, E2_within_indep_s2=+0.2878, E2_within_indep_s3=+0.2895, E2_within_indep_s4=+0.2909, E2_position_joint_s0=+0.2676, E2_position_joint_s1=+0.2680, E2_position_joint_s2=+0.2695, E2_position_joint_s3=+0.2693, E2_position_joint_s4=+0.2704, E2_position_indep_s0=+0.2955, E2_position_indep_s1=+0.2935, E2_position_indep_s2=+0.2952
+[21:41:50]   12 conds in 874s: E2_position_indep_s3=+0.2957, E2_position_indep_s4=+0.2956, E2_token_joint_s0=+0.0302, E2_token_joint_s1=+0.0307, E2_token_joint_s2=+0.0301, E2_token_joint_s3=+0.0301, E2_token_joint_s4=+0.0311, E2_token_indep_s0=+0.0326, E2_token_indep_s1=+0.0333, E2_token_indep_s2=+0.0331, E2_token_indep_s3=+0.0331, E2_token_indep_s4=+0.0333
+[21:58:21]   12 conds in 990s: E4_L0_total_E1b=+0.1776, E4_L0_total_E1d=+0.0850, E4_L0_total_E3gain=+0.1655, E4_L0_total_E3comp=+0.0225, E4_L0_total_E2across_s0=+0.1890, E4_L0_total_E2across_s1=+0.1897, E4_L0_total_E2across_s2=+0.1890, E4_L0_direct_E1b=+0.1828, E4_L0_direct_E1d=+0.0868, E4_L0_direct_E3gain=+0.1717, E4_L0_direct_E3comp=+0.0227, E4_L0_direct_E2across_s0=+0.1931
+[22:17:05]   12 conds in 1123s: E4_L0_direct_E2across_s1=+0.1936, E4_L0_direct_E2across_s2=+0.1930, E4_L1_total_E1b=+0.0376, E4_L1_total_E1d=+0.0363, E4_L1_total_E3gain=+0.0344, E4_L1_total_E3comp=+0.0024, E4_L1_total_E2across_s0=+0.0694, E4_L1_total_E2across_s1=+0.0693, E4_L1_total_E2across_s2=+0.0698, E4_L1_direct_E1b=+0.0371, E4_L1_direct_E1d=+0.0359, E4_L1_direct_E3gain=+0.0342
+[22:36:01]   12 conds in 1135s: E4_L1_direct_E3comp=+0.0023, E4_L1_direct_E2across_s0=+0.0685, E4_L1_direct_E2across_s1=+0.0683, E4_L1_direct_E2across_s2=+0.0687, E4_L2_total_E1b=+0.0113, E4_L2_total_E1d=+0.0106, E4_L2_total_E3gain=+0.0105, E4_L2_total_E3comp=+0.0017, E4_L2_total_E2across_s0=+0.0218, E4_L2_total_E2across_s1=+0.0214, E4_L2_total_E2across_s2=+0.0211, E4_L2_direct_E1b=+0.0113
+[22:54:46]   12 conds in 1123s: E4_L2_direct_E1d=+0.0104, E4_L2_direct_E3gain=+0.0103, E4_L2_direct_E3comp=+0.0017, E4_L2_direct_E2across_s0=+0.0218, E4_L2_direct_E2across_s1=+0.0214, E4_L2_direct_E2across_s2=+0.0210, E4_L3_total_E1b=+0.0121, E4_L3_total_E1d=+0.0119, E4_L3_total_E3gain=+0.0115, E4_L3_total_E3comp=+0.0017, E4_L3_total_E2across_s0=+0.0244, E4_L3_total_E2across_s1=+0.0246
+[23:07:39]   8 conds in 772s: E4_L3_total_E2across_s2=+0.0247, E4_L3_direct_E1b=+0.0121, E4_L3_direct_E1d=+0.0119, E4_L3_direct_E3gain=+0.0115, E4_L3_direct_E3comp=+0.0017, E4_L3_direct_E2across_s0=+0.0244, E4_L3_direct_E2across_s1=+0.0246, E4_L3_direct_E2across_s2=+0.0247
+[23:07:39] done: 104 conditions
+{
+  "argv": [
+    "--run",
+    "moa_s3",
+    "--split",
+    "dev",
+    "--threads",
+    "4"
+  ],
+  "final_pt_sha256_before": "b3567ef7d6d4802cca5d6ddfe31ae7d46cbb07f7a42eae2ae8d7f9d6aabdc305",
+  "final_pt_sha256_after": "b3567ef7d6d4802cca5d6ddfe31ae7d46cbb07f7a42eae2ae8d7f9d6aabdc305",
+  "exit": null,
+  "data_files_opened": [
+    "bpe8192.json",
+    "calibration.u16",
+    "dev.u16",
+    "manifest.json"
+  ],
+  "seconds": 15259.2
+}

@@ -1,0 +1,4 @@
+PASS [E:fwd] own window construction = runner.all_windows (whole dev split): (1099, 257)
+PASS [E:fwd] native NLL and 9 conditions recomputed on driver batches starting at windows 544 and 1088: float32 bit-identical to the saved arrays: 20/20 bit-identical
+FAIL [E:fwd] and within 5e-5 of a float64 recomputation; KL within 0.3% (fp16 storage): max |dNLL diff| 9.68e-06, max KL rel 2.16e-02
+== independent_forward_moa_s1: 2 pass, 1 fail; data files opened ['dev.u16']

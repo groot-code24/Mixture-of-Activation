@@ -1,0 +1,20 @@
+{
+  "fit_pt": {
+    "n_fields": 41,
+    "differing": [
+      "provenance.created",
+      "provenance.git.dirty"
+    ]
+  },
+  "native_nll_equal": true,
+  "native_gates_equal": true,
+  "cond_file_sets_equal": true,
+  "cond_npz": {
+    "files": 104,
+    "arrays": 416,
+    "differing": []
+  },
+  "cond_json_differing_beyond_prov_id": [],
+  "summary_csv_equal_except_prov_id": true,
+  "pass": true
+}

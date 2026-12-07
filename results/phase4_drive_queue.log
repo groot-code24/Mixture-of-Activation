@@ -1,0 +1,11 @@
+start moa_s1 2026-12-07 01:04:05
+end moa_s1 rc=0 2026-12-07 05:35:15
+start moa_s2 2026-12-07 05:35:15
+resume after machine shutdown at 06:48 (moa_s2 killed during E1d fit; no outputs written) 2026-12-07 14:49:15
+start moa_s2 2026-12-07 14:49:16 (resume1)
+end moa_s2 rc=0 2026-12-07 18:53:12
+start moa_s3 2026-12-07 18:53:12 (resume1)
+end moa_s3 rc=0 2026-12-07 23:07:43
+archived moa_s2 dev+fit+drive json to results/qa_archive/moa_s2_gitdirty_20261207 (researcher option b) 2026-12-07 23:07:55
+start moa_s2 2026-12-07 23:07:55 (rerun_clean)
+end moa_s2 rc=0 2026-12-08 03:24:36 (rerun_clean)

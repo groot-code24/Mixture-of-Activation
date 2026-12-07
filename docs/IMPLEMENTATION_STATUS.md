@@ -1,5 +1,27 @@
 # MoA-Causal: implementation status
 
+## Current status: 2026-12-08, end of Phase 4 (supersedes the summary below)
+
+| Stage | Status |
+|---|---|
+| LR sweep, main training (moa_s1–s3), checkpoint validation | ✅ |
+| Pre-test fixes C1–C5 (Gate A, D2–D4) and Phase 4 validation harness | ✅ merged (`0bf9fd0`) |
+| Q-A dev evaluation (moa_s1: 296 conditions; moa_s2 and moa_s3: 104 each; 1,099 windows) | ✅ moa_s2 re-run cleanly after a provenance incident |
+| Full dev validation: pipeline, independent forward and statistics checks, determinism | ✅ with **one open item (N1, moa_s3 layer 2)** |
+| Pre-test freeze record | ✅ `results/pretest_freeze_record.md` |
+| Q-A on test, E5/D1 on test, global BH, routing descriptives | ⬜ **waiting for Gate B** (explicit researcher authorisation) |
+| Q-B pilot, throughput benchmark (N3), figures, manuscript | ⬜ |
+| H (healing test), OOD evaluation (N2) | ❌ not implemented; adding either needs Gate C |
+
+Details:
+- `results/final_dev_validation_report.md`: the validation report, incidents, open items and recommendation.
+- `results/research_execution_log.md`, Phases 3d and 4.
+- `docs/STATUS_2026-12-07.md`: the in-flight snapshot during Phase 4, kept as a historical record.
+
+The rest of this file is the 2026-12-05 snapshot, kept unchanged for history.
+
+---
+
 Snapshot: 2026-12-05, about 10:00 IST. Repository head `08b875d`; the LR sweep is still running.
 This file is a status record. It contains **no study results**: the only numbers below are
 pipeline checks and partial LR-sweep losses, which are inputs to a preregistered selection rule.

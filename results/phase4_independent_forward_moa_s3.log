@@ -1,0 +1,8 @@
+PASS [E:fwd] own window construction = runner.all_windows (whole dev split): (1099, 257)
+D:\cfamoa\scripts\independent_dev_check.py:468: RuntimeWarning: invalid value encountered in divide
+  kl_maxrel_above_1e2=float((ka / kl64)[kl64 > 1e-2].max()) if (kl64 > 1e-2).any() else 0.0))
+PASS [E:fwd] native NLL and 9 conditions recomputed on driver batches starting at windows 544 and 1088: float32 bit-identical to the saved arrays: 20/20 bit-identical
+PASS [E:fwd] dNLL within 5e-5 of a float64 recomputation: max |dNLL diff| 1.01e-05
+PASS [E:fwd] stored KL = fp16 of the float32 driver formula, bit for bit: 18/18
+PASS [E:fwd] stored KL vs float64 KL within 2e-3*KL + 5e-5 (harness tolerance, fp16 storage): max abs 1.91e-03; max rel where KL > 0.01: 6.33e-04
+== independent_forward_moa_s3: 5 pass, 0 fail; data files opened ['dev.u16']

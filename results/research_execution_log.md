@@ -95,3 +95,55 @@ The researcher approved all three recommendations in `results/pretest_decision_r
 - moa_s2 finished at 20:13 (`end moa_s2 rc=0 292.6 min`); moa_s3 started immediately.
 - `validate_qa_pipeline.py ckpt --runs moa_s2`: 11 pass, 0 fail. Report: `results/checkpoint_validation_moa_s2.md`. Git 2c3d62f, dirty false; final.pt sha256 f7c93c04…87bd; final dev loss 4.022983; no resume.
 - New watcher started for moa_s3. No test data accessed. Main tree HEAD unchanged (2c3d62f, no tracked modifications).
+
+## Phase 3d: moa_s3 complete; branch merged (2026-12-06 late to 2026-12-07 01:02)
+
+- moa_s3 training finished. `validate_qa_pipeline.py ckpt --runs moa_s3`: 11 pass, 0 fail; report in `results/checkpoint_validation_moa_s3.md`.
+- Commit `c186f37` holds the completed training (moa_s1–s3) and the checkpoint validations.
+- Commit `0bf9fd0` merges `qa-pretest-fixes`: C1–C5 (Gate A, D2–D4) and the Phase 4 harness. This is the evaluated code.
+
+## Phase 4: final dev evaluation and validation (2026-12-07 01:04 to 2026-12-08 ~05:00)
+
+Full report: `results/final_dev_validation_report.md`. All numbers are dev-split validation values, not study results.
+
+### Drivers
+
+Each run used `validate_qa_pipeline.py drive --tag <run>_dev -- --run <run> --split dev --threads 4`.
+
+- moa_s1: 01:04–05:35, rc 0, 296 conditions.
+- moa_s2, first attempt: started 05:35. The machine shut down at 06:48, during the E1d fit, before any outputs were written. Resumed at 14:49 and finished at 18:53 with rc 0.
+- moa_s3: 18:53–23:07, rc 0, 104 conditions, git clean.
+- Checkpoint hash before = after for every run. Data opened: tokenizer, calibration and dev only.
+
+### Incident: moa_s2 dev provenance recorded `git.dirty: True` (caused by validation)
+
+1. At 15:29 the moa_s1 `pipeline --full` negative control rewrote the tracked file `results/qa_validation/drive_refusal.json`.
+2. At about 16:36, moa_s2 read its git state after the fit, so it recorded `dirty: True`. No code changed.
+3. At 18:55 the file was preserved as `drive_refusal_moa_s1_pipeline.json` and the tracked copy restored. moa_s3 then recorded `dirty: False`.
+4. The researcher chose option (b): a clean re-run.
+   - The original moa_s2 dev outputs, fit and drive record were moved unchanged to `results/qa_archive/moa_s2_gitdirty_20261207/`, with a SHA-256 list of 215 files.
+   - moa_s2 was re-run from 23:07 to 03:24, rc 0, prov_id `8bbad47d…`.
+5. `scripts/compare_rerun_determinism.py` shows bit-identical outputs: all 416 condition arrays, native NLL and gates, and the fit constants. Only `git.dirty`, `created` and prov_id differ.
+
+### Validation
+
+| Check | moa_s1 | moa_s2 (re-run) | moa_s3 |
+|---|---|---|---|
+| `pipeline --full` | 61 pass, 0 fail | 61 pass, 0 fail | 60 pass, 1 fail (N1) |
+| `independent_dev_check.py forward` | 5 pass, 0 fail | 5 pass, 0 fail | 5 pass, 0 fail |
+
+- The moa_s1 forward check first failed on my own over-strict KL tolerance. The stored KL was shown to equal fp16(float32 KL) bit for bit; the criterion was fixed and the first result kept.
+- `independent_dev_check.py inventory --runs moa_s1 moa_s2 moa_s3`: 45 pass, 1 fail (N1).
+- `validate_qa_pipeline.py stats --runs moa_s1 moa_s2 moa_s3 --limit 1099`: 18 pass, 0 fail. `--limit` only sizes the D1 mask spot check; all statistics use 1,099 windows.
+- `independent_dev_check.py stats`: 29 pass, 0 fail. It covers PE-A, S1–S3, Holm, C3, C4, the heterogeneity Wald tests, and C5: one BH family of 630 tests.
+
+### N1 (open, for the researcher)
+
+- The moa_s3 layer-2 per-layer E1d constant is +4.8e-6 nats worse than its layer-mean start on the calibration probe.
+- The joint fit improves in every seed. On dev, that same layer-2 constant beats the layer-mean (E4_L2_total 0.01056 vs 0.01130).
+
+### Status
+
+- No test file was opened by any process: 27 records scanned, and every refusal control was refused before loading data.
+- Pre-test freeze record: `results/pretest_freeze_record.md`.
+- **Stopped at Gate B.**

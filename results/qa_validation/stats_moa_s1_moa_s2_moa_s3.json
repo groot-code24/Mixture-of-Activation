@@ -1,0 +1,128 @@
+{
+  "checks": [
+    {
+      "section": "4",
+      "check": "cluster bootstrap SE = window-cluster SE (within 10%), near the theoretical cluster SE and away from the token-iid SE",
+      "pass": true,
+      "detail": "boot 0.00257, empirical cluster 0.00257, empirical iid 0.00179; theory cluster 0.00276, theory iid 0.00179"
+    },
+    {
+      "section": "4",
+      "check": "95% percentile CI width ~ 2 x 1.96 x cluster SE",
+      "pass": true,
+      "detail": "ratio 0.990"
+    },
+    {
+      "section": "4",
+      "check": "sign-flip p agrees with exact enumeration (5 cases, n=12; within 3 MC SE)",
+      "pass": true,
+      "detail": "worst |diff| / tolerance = 0.40"
+    },
+    {
+      "section": "4",
+      "check": "TOST: 90% CI inside +/-SESOI -> equivalent; 95% CI beyond SESOI -> exceeds",
+      "pass": true,
+      "detail": "[(0.0, True, False), (0.004, True, False), (-0.004, True, False), (0.006, False, True), (-0.006, False, True), (0.02, False, True)]"
+    },
+    {
+      "section": "4",
+      "check": "Holm and BH equal independent reference implementations (300 random p-vectors, with ties)",
+      "pass": true,
+      "detail": "0 mismatches"
+    },
+    {
+      "section": "4",
+      "check": "cluster_ols = lstsq coefficients and CR1 loop sandwich (G/(G-1)*(n-1)/(n-k))",
+      "pass": true,
+      "detail": "SE [0.1082 0.0223 0.048 ] vs ref [0.1082 0.0223 0.048 ]; iid SE [0.0355 0.0251 0.05  ]"
+    },
+    {
+      "section": "4",
+      "check": "aggregate_qa: windows are the units (PE-A n_windows = N_dev, n_tokens = N_dev*T, all 3 seeds)",
+      "pass": true,
+      "detail": "N_dev=1099"
+    },
+    {
+      "section": "4",
+      "check": "PE-A: Holm across the 3 seeds equals the reference implementation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "4",
+      "check": "secondary S1-S3: Holm within each seed (3 tests per seed) equals the reference",
+      "pass": true,
+      "detail": "9 rows"
+    },
+    {
+      "section": "C3",
+      "check": "S3 = mean over permutation seeds 0-4 of the per-token dNLL (independent recomputation, each seed)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "C1/C4",
+      "check": "exploratory Q-A tests: 76 per seed + 192 E3-dose tests for moa_s1 only",
+      "pass": true,
+      "detail": "{'moa_s1': 268, 'moa_s2': 76, 'moa_s3': 76}"
+    },
+    {
+      "section": "C5",
+      "check": "separate-family BH q (sensitivity) equals the reference over the Q-A exploratory tests",
+      "pass": true,
+      "detail": "420 tests"
+    },
+    {
+      "section": "4",
+      "check": "PE-A decision rule (Holm across 3 seeds; mean > SESOI; all-seed TOST) on 6 synthetic scenarios",
+      "pass": true,
+      "detail": "[([0.03, 0.03, 0.03], 'SUPPORTED', 'SUPPORTED'), ([0.0, 0.0, 0.0], 'REDUNDANT', 'REDUNDANT'), ([0.03, 0.03, 0.0], 'INCONCLUSIVE', 'INCONCLUSIVE'), ([0.004, 0.004, 0.004], 'REDUNDANT', 'REDUNDANT'), ([0.006, 0.006, 0.006], 'SUPPORTED', 'SUPPORTED'), ([0.03, 0.03, -0.03], 'INCONCLUSIVE', 'INCONCLUSIVE')]"
+    },
+    {
+      "section": "4",
+      "check": "E5 OLS: script coefficient and CR1 SE reproduce with clusters = windows (G = N_dev)",
+      "pass": true,
+      "detail": "beta -0.03315/-0.03315, se 0.00305/0.00305, G=1099, N_dev=1099, tokens 281344"
+    },
+    {
+      "section": "C3",
+      "check": "E5 uses E2-across-joint averaged over permutation seeds 0-4 (no single-seed E2 condition)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "C5",
+      "check": "E5 separate-family BH q (sensitivity) equals the reference",
+      "pass": true,
+      "detail": "210 tests"
+    },
+    {
+      "section": "C5",
+      "check": "one exploratory BH family over all Q-A exploratory and E5 tests equals the reference",
+      "pass": true,
+      "detail": "630 tests; 537 global vs 538 separate discoveries at 0.05"
+    },
+    {
+      "section": "4",
+      "check": "D1 mask aligns with the 13-gram ending at the target token (brute-force byte search)",
+      "pass": true,
+      "detail": "10 flagged + 10 unflagged positions verified; flagged 0.004 of first 1099 windows"
+    }
+  ],
+  "n_pass": 18,
+  "n_fail": 0,
+  "data_files_opened": [
+    "bpe8192.json",
+    "calibration.u16",
+    "dev.u16",
+    "manifest.json"
+  ],
+  "time": "2026-12-08T04:19:09",
+  "runs": [
+    "moa_s1",
+    "moa_s2",
+    "moa_s3"
+  ],
+  "n_dev_windows": 1099,
+  "aggregate_dir": "results\\qa\\aggregate_dev"
+}

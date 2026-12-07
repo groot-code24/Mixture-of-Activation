@@ -1,0 +1,21 @@
+{
+  "counts": {
+    "eos": 59,
+    "number": 8841,
+    "punct": 33588,
+    "word_initial": 174384,
+    "continuation": 61924,
+    "cap_mid": 31871,
+    "freq_q1": 56726,
+    "freq_q2": 55449,
+    "freq_q3": 55860,
+    "freq_q4": 54637,
+    "freq_q5": 58672,
+    "pos_0_16": 17584,
+    "pos_16_64": 52752,
+    "pos_64_256": 211008
+  },
+  "min_tokens": 50,
+  "excluded": [],
+  "n_windows": 1099
+}

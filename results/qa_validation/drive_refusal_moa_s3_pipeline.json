@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "--run",
+    "moa_s3",
+    "--split",
+    "test",
+    "--smoke"
+  ],
+  "final_pt_sha256_before": "b3567ef7d6d4802cca5d6ddfe31ae7d46cbb07f7a42eae2ae8d7f9d6aabdc305",
+  "final_pt_sha256_after": "b3567ef7d6d4802cca5d6ddfe31ae7d46cbb07f7a42eae2ae8d7f9d6aabdc305",
+  "exit": "SystemExit: --smoke is not allowed on test",
+  "data_files_opened": [],
+  "seconds": 1.0
+}

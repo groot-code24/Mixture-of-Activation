@@ -1,0 +1,196 @@
+{
+  "checks": [
+    {
+      "section": "A",
+      "check": "on-disk plan, tokenizer, calibration and dev split hashes = FROZEN.json",
+      "pass": true,
+      "detail": "plan 317bdbd9c1eb, tok fa6dbdb3942d, cal 323ba9d82a0c, dev 714a492c352b"
+    },
+    {
+      "section": "A",
+      "check": "dev split gives N_dev = 1,099 windows of 257 tokens",
+      "pass": true,
+      "detail": "N_dev = 1099"
+    },
+    {
+      "section": "A:moa_s1",
+      "check": "checkpoint: final.pt on disk = evaluation provenance = Phase 3 checkpoint validation",
+      "pass": true,
+      "detail": "40cb6c46abc627a4"
+    },
+    {
+      "section": "A:moa_s1",
+      "check": "checkpoint is the main 30M-token MoA run of this seed (lr 0.002, clean training tree)",
+      "pass": true,
+      "detail": "seed 1, train git 2c3d62f"
+    },
+    {
+      "section": "A:moa_s1",
+      "check": "fit artifact: fit.pt on disk = provenance; fitted on this checkpoint; not smoke; 300 steps",
+      "pass": true,
+      "detail": "fit.pt 836c7df06f4e3dd4, fit git {'sha': '0bf9fd0ae8e3044f5bd611c8edcaf097a7ad9cd3', 'dirty': False}"
+    },
+    {
+      "section": "A:moa_s1",
+      "check": "tokenizer / plan / dev / calibration hashes in provenance = FROZEN.json = disk",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "A:moa_s1",
+      "check": "code: evaluation git SHA = current HEAD, clean tracked tree at evaluation and now",
+      "pass": true,
+      "detail": "eval 0bf9fd0, HEAD 0bf9fd0, tracked changes now: 0"
+    },
+    {
+      "section": "A:moa_s1",
+      "check": "C1: stages = schedule (dose only for seed 1); split dev; no limit; not smoke",
+      "pass": true,
+      "detail": "{'split': 'dev', 'limit': None, 'smoke': False, 'stages': ['all', 'dose', 'single'], 'T': 256, 'lambdas': [1.0, 10.0, 100.0, 1000.0], 'fit': {'steps': 300, 'lr': 0.05, 'batch_windows': 16, 'seed': 0}, 'bootstrap_B': 10000, 'signflip_n': 10000, 'sesoi': 0.005, 'e2_seeds_all_layer': [0, 1, 2, 3, 4], 'e2_seeds_single_layer': [0, 1, 2], 'dose_windows': 128, 'dose_deltas': [-0.2, -0.1, 0.1, 0.2]}"
+    },
+    {
+      "section": "A:moa_s1",
+      "check": "condition set = plan list (own copy): npz and json, nothing missing or extra",
+      "pass": true,
+      "detail": "296 npz, 296 json, 296 expected; missing [], extra []"
+    },
+    {
+      "section": "A:moa_s1",
+      "check": "every condition covers all 1099 dev windows (E3-dose: first 128, per the compute amendment)",
+      "pass": true,
+      "detail": "bad []"
+    },
+    {
+      "section": "A:moa_s1",
+      "check": "C2: one prov_id across manifest and all condition JSONs",
+      "pass": true,
+      "detail": "19665900c83267711199c018"
+    },
+    {
+      "section": "A:moa_s1",
+      "check": "native NLL array covers all windows",
+      "pass": true,
+      "detail": "(1099, 256)"
+    },
+    {
+      "section": "A:moa_s1",
+      "check": "N1: E1d fitted constants beat their layer-mean start on the calibration probe (joint + each layer); fit loss decreased",
+      "pass": true,
+      "detail": "{'native': 4.13227, 'layer_mean': 4.43594, 'optimal_joint': 4.29934, 'L0_layer_mean': 4.40041, 'L0_optimal': 4.27179, 'L1_layer_mean': 4.16037, 'L1_optimal': 4.16032, 'L2_layer_mean': 4.14487, 'L2_optimal': 4.14469, 'L3_layer_mean': 4.14443, 'L3_optimal': 4.14436}"
+    },
+    {
+      "section": "A:moa_s1",
+      "check": "lambda = argmin dev NLL over {1, 10, 100, 1000}",
+      "pass": true,
+      "detail": "lambda 1.0"
+    },
+    {
+      "section": "A:moa_s1",
+      "check": "driver: exit clean; final.pt sha256 before = after = now; only allowed data files opened, no test file",
+      "pass": true,
+      "detail": "opened ['bpe8192.json', 'calibration.u16', 'dev.u16', 'manifest.json'], 16263.5 s"
+    },
+    {
+      "section": "A:moa_s1",
+      "check": "C4: layer 3 total == direct bit-for-bit (7 E4 conditions, all 4 arrays)",
+      "pass": true,
+      "detail": "bad []"
+    }
+  ],
+  "n_pass": 16,
+  "n_fail": 0,
+  "data_files_opened": [
+    "bpe8192.json",
+    "calibration.u16",
+    "dev.u16",
+    "manifest.json"
+  ],
+  "time": "2026-12-07T15:11:56",
+  "runs": {
+    "moa_s1": {
+      "final_pt": "40cb6c46abc627a40253547de7cbc34c7660256569ba015b93611a2c2505537c",
+      "fit_pt": "836c7df06f4e3dd4c1c1b3743991abeccf5449942ba52d0f89f7bfd5840dc02a",
+      "prov_id": "19665900c83267711199c018",
+      "seed": 1,
+      "git": {
+        "sha": "0bf9fd0ae8e3044f5bd611c8edcaf097a7ad9cd3",
+        "dirty": false
+      },
+      "eval_config": {
+        "split": "dev",
+        "limit": null,
+        "smoke": false,
+        "stages": [
+          "all",
+          "dose",
+          "single"
+        ],
+        "T": 256,
+        "lambdas": [
+          1.0,
+          10.0,
+          100.0,
+          1000.0
+        ],
+        "fit": {
+          "steps": 300,
+          "lr": 0.05,
+          "batch_windows": 16,
+          "seed": 0
+        },
+        "bootstrap_B": 10000,
+        "signflip_n": 10000,
+        "sesoi": 0.005,
+        "e2_seeds_all_layer": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "e2_seeds_single_layer": [
+          0,
+          1,
+          2
+        ],
+        "dose_windows": 128,
+        "dose_deltas": [
+          -0.2,
+          -0.1,
+          0.1,
+          0.2
+        ]
+      },
+      "n_conditions": 296,
+      "lambda": 1.0,
+      "probe_nll": {
+        "native": 4.1322736740112305,
+        "layer_mean": 4.435938835144043,
+        "optimal_joint": 4.299341201782227,
+        "L0_layer_mean": 4.40041446685791,
+        "L0_optimal": 4.27178955078125,
+        "L1_layer_mean": 4.160366058349609,
+        "L1_optimal": 4.16031551361084,
+        "L2_layer_mean": 4.144867897033691,
+        "L2_optimal": 4.14469051361084,
+        "L3_layer_mean": 4.144433975219727,
+        "L3_optimal": 4.144357681274414
+      },
+      "drive_seconds": 16263.5,
+      "drive_files": [
+        "bpe8192.json",
+        "calibration.u16",
+        "dev.u16",
+        "manifest.json"
+      ]
+    }
+  },
+  "frozen_disk": {
+    "prereg": "317bdbd9c1eb16174f897bd92a0ff84c02b5cced65a3972985048e3da3679d41",
+    "tokenizer": "fa6dbdb3942df57486f41eb64b2d2f6ecfa29d21029fa9723f5c0d8b93bf6a00",
+    "calibration": "323ba9d82a0c822e15619261786ae40666d53c3f1c3186c3c7898f79cbeac58c",
+    "dev": "714a492c352bc78bd493d1709ba0a500046824ac4394eacedd41ba682af61fca",
+    "data_manifest": "b24d6237afe21cb47393860562b3feb50c3b2bf35127501ab4425b8bc34e6ac6"
+  },
+  "head": "0bf9fd0ae8e3044f5bd611c8edcaf097a7ad9cd3"
+}

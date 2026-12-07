@@ -1,0 +1,234 @@
+{
+  "checks": [
+    {
+      "section": "E:fwd",
+      "check": "own window construction = runner.all_windows (whole dev split)",
+      "pass": true,
+      "detail": "(1099, 257)"
+    },
+    {
+      "section": "E:fwd",
+      "check": "native NLL and 9 conditions recomputed on driver batches starting at windows 544 and 1088: float32 bit-identical to the saved arrays",
+      "pass": true,
+      "detail": "20/20 bit-identical"
+    },
+    {
+      "section": "E:fwd",
+      "check": "dNLL within 5e-5 of a float64 recomputation",
+      "pass": true,
+      "detail": "max |dNLL diff| 1.01e-05"
+    },
+    {
+      "section": "E:fwd",
+      "check": "stored KL = fp16 of the float32 driver formula, bit for bit",
+      "pass": true,
+      "detail": "18/18"
+    },
+    {
+      "section": "E:fwd",
+      "check": "stored KL vs float64 KL within 2e-3*KL + 5e-5 (harness tolerance, fp16 storage)",
+      "pass": true,
+      "detail": "max abs 1.91e-03; max rel where KL > 0.01: 6.33e-04"
+    }
+  ],
+  "n_pass": 5,
+  "n_fail": 0,
+  "data_files_opened": [
+    "dev.u16"
+  ],
+  "time": "2026-12-07T23:15:26",
+  "rows": [
+    {
+      "cond": "native",
+      "start": 544,
+      "bit": true,
+      "maxdiff": 1.0087966916439263e-05
+    },
+    {
+      "cond": "E1d_optimal_const",
+      "start": 544,
+      "bit": true,
+      "maxdiff": 9.628628175009646e-06,
+      "kl_bit": true,
+      "kl_tol": true,
+      "kl_maxabs": 0.0019117228496901006,
+      "kl_maxrel_above_1e2": 0.0005320202002207434
+    },
+    {
+      "cond": "E1e_token_table",
+      "start": 544,
+      "bit": true,
+      "maxdiff": 7.65795577839512e-06,
+      "kl_bit": true,
+      "kl_tol": true,
+      "kl_maxabs": 0.00024504156908911057,
+      "kl_maxrel_above_1e2": 0.0005156359372672145
+    },
+    {
+      "cond": "E3_gain_fixed",
+      "start": 544,
+      "bit": true,
+      "maxdiff": 8.54530971516887e-06,
+      "kl_bit": true,
+      "kl_tol": true,
+      "kl_maxabs": 0.000766388033451193,
+      "kl_maxrel_above_1e2": 0.0005060099197285875
+    },
+    {
+      "cond": "E3_comp_fixed",
+      "start": 544,
+      "bit": true,
+      "maxdiff": 4.961274340700705e-06,
+      "kl_bit": true,
+      "kl_tol": true,
+      "kl_maxabs": 0.00014466237948440597,
+      "kl_maxrel_above_1e2": 0.0005438252492600138
+    },
+    {
+      "cond": "E2_token_joint_s0",
+      "start": 544,
+      "bit": true,
+      "maxdiff": 6.162858200126076e-06,
+      "kl_bit": true,
+      "kl_tol": true,
+      "kl_maxabs": 0.0003219123330346907,
+      "kl_maxrel_above_1e2": 0.000524136634830836
+    },
+    {
+      "cond": "E2_token_joint_s4",
+      "start": 544,
+      "bit": true,
+      "maxdiff": 8.422244234029819e-06,
+      "kl_bit": true,
+      "kl_tol": true,
+      "kl_maxabs": 0.00032126023942602444,
+      "kl_maxrel_above_1e2": 0.0005125230155395575
+    },
+    {
+      "cond": "E4_L1_direct_E2across_s2",
+      "start": 544,
+      "bit": true,
+      "maxdiff": 8.866227126480553e-06,
+      "kl_bit": true,
+      "kl_tol": true,
+      "kl_maxabs": 0.0009231003542304883,
+      "kl_maxrel_above_1e2": 0.0005186432114105946
+    },
+    {
+      "cond": "E4_L2_total_E1d",
+      "start": 544,
+      "bit": true,
+      "maxdiff": 7.368232045876222e-06,
+      "kl_bit": true,
+      "kl_tol": true,
+      "kl_maxabs": 0.0001441460364777214,
+      "kl_maxrel_above_1e2": 0.0004936603488872526
+    },
+    {
+      "cond": "E4_L0_direct_E3comp",
+      "start": 544,
+      "bit": true,
+      "maxdiff": 5.744193504152173e-06,
+      "kl_bit": true,
+      "kl_tol": true,
+      "kl_maxabs": 7.402280033541597e-05,
+      "kl_maxrel_above_1e2": 0.0005883940678889908
+    },
+    {
+      "cond": "native",
+      "start": 1088,
+      "bit": true,
+      "maxdiff": 8.983043133209412e-06
+    },
+    {
+      "cond": "E1d_optimal_const",
+      "start": 1088,
+      "bit": true,
+      "maxdiff": 8.2139289820371e-06,
+      "kl_bit": true,
+      "kl_tol": true,
+      "kl_maxabs": 0.0006385863250994994,
+      "kl_maxrel_above_1e2": 0.0004913755033498254
+    },
+    {
+      "cond": "E1e_token_table",
+      "start": 1088,
+      "bit": true,
+      "maxdiff": 4.601006891868931e-06,
+      "kl_bit": true,
+      "kl_tol": true,
+      "kl_maxabs": 0.00022448407803199455,
+      "kl_maxrel_above_1e2": 0.0004876742336599458
+    },
+    {
+      "cond": "E3_gain_fixed",
+      "start": 1088,
+      "bit": true,
+      "maxdiff": 8.198028962180803e-06,
+      "kl_bit": true,
+      "kl_tol": true,
+      "kl_maxabs": 0.0006607969409606618,
+      "kl_maxrel_above_1e2": 0.0006332144685584752
+    },
+    {
+      "cond": "E3_comp_fixed",
+      "start": 1088,
+      "bit": true,
+      "maxdiff": 4.888570932816416e-06,
+      "kl_bit": true,
+      "kl_tol": true,
+      "kl_maxabs": 0.00010878257568602834,
+      "kl_maxrel_above_1e2": 0.0005254184640124881
+    },
+    {
+      "cond": "E2_token_joint_s0",
+      "start": 1088,
+      "bit": true,
+      "maxdiff": 7.601123648504071e-06,
+      "kl_bit": true,
+      "kl_tol": true,
+      "kl_maxabs": 0.0004797268014340439,
+      "kl_maxrel_above_1e2": 0.0005410533731952296
+    },
+    {
+      "cond": "E2_token_joint_s4",
+      "start": 1088,
+      "bit": true,
+      "maxdiff": 6.035271522774471e-06,
+      "kl_bit": true,
+      "kl_tol": true,
+      "kl_maxabs": 0.00047983844526400254,
+      "kl_maxrel_above_1e2": 0.0005404034510464622
+    },
+    {
+      "cond": "E4_L1_direct_E2across_s2",
+      "start": 1088,
+      "bit": true,
+      "maxdiff": 7.774863397674858e-06,
+      "kl_bit": true,
+      "kl_tol": true,
+      "kl_maxabs": 0.0007371946432073173,
+      "kl_maxrel_above_1e2": 0.0004779333020263663
+    },
+    {
+      "cond": "E4_L2_total_E1d",
+      "start": 1088,
+      "bit": true,
+      "maxdiff": 4.982617639533865e-06,
+      "kl_bit": true,
+      "kl_tol": true,
+      "kl_maxabs": 0.00010595691653708661,
+      "kl_maxrel_above_1e2": 0.0005553108613844794
+    },
+    {
+      "cond": "E4_L0_direct_E3comp",
+      "start": 1088,
+      "bit": true,
+      "maxdiff": 4.621164303220127e-06,
+      "kl_bit": true,
+      "kl_tol": true,
+      "kl_maxabs": 0.00019844363679377697,
+      "kl_maxrel_above_1e2": 0.0004969055127944049
+    }
+  ]
+}

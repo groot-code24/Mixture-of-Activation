@@ -1,0 +1,47 @@
+PASS [A] on-disk plan, tokenizer, calibration and dev split hashes = FROZEN.json: plan 317bdbd9c1eb, tok fa6dbdb3942d, cal 323ba9d82a0c, dev 714a492c352b
+PASS [A] dev split gives N_dev = 1,099 windows of 257 tokens: N_dev = 1099
+PASS [A:moa_s1] checkpoint: final.pt on disk = evaluation provenance = Phase 3 checkpoint validation: 40cb6c46abc627a4
+PASS [A:moa_s1] checkpoint is the main 30M-token MoA run of this seed (lr 0.002, clean training tree): seed 1, train git 2c3d62f
+PASS [A:moa_s1] fit artifact: fit.pt on disk = provenance; fitted on this checkpoint; not smoke; 300 steps: fit.pt 836c7df06f4e3dd4, fit git {'sha': '0bf9fd0ae8e3044f5bd611c8edcaf097a7ad9cd3', 'dirty': False}
+PASS [A:moa_s1] tokenizer / plan / dev / calibration hashes in provenance = FROZEN.json = disk: 
+PASS [A:moa_s1] code: evaluation git SHA = current HEAD, clean tracked tree at evaluation and now: eval 0bf9fd0, HEAD 0bf9fd0, tracked changes now: 0
+PASS [A:moa_s1] C1: stages = schedule (dose only for seed 1); split dev; no limit; not smoke: {'split': 'dev', 'limit': None, 'smoke': False, 'stages': ['all', 'dose', 'single'], 'T': 256, 'lambdas': [1.0, 10.0, 100.0, 1000.0], 'fit': {'steps': 300, 'lr': 0.05, 'batch_windows': 16, 'seed': 0}, 'bootstrap_B': 10000, 'signflip_n': 10000, 'sesoi': 0.005, 'e2_seeds_all_layer': [0, 1, 2, 3, 4], 'e2_seeds_single_layer': [0, 1, 2], 'dose_windows': 128, 'dose_deltas': [-0.2, -0.1, 0.1, 0.2]}
+PASS [A:moa_s1] condition set = plan list (own copy): npz and json, nothing missing or extra: 296 npz, 296 json, 296 expected; missing [], extra []
+PASS [A:moa_s1] every condition covers all 1099 dev windows (E3-dose: first 128, per the compute amendment): bad []
+PASS [A:moa_s1] C2: one prov_id across manifest and all condition JSONs: 19665900c83267711199c018
+PASS [A:moa_s1] native NLL array covers all windows: (1099, 256)
+PASS [A:moa_s1] N1: E1d fitted constants do not do worse than their layer-mean start on the fixed calibration probe (joint + each layer; stored flags = own comparison): {'native': 4.13227, 'layer_mean': 4.43594, 'optimal_joint': 4.29934, 'L0_layer_mean': 4.40041, 'L0_optimal': 4.27179, 'L1_layer_mean': 4.16037, 'L1_optimal': 4.16032, 'L2_layer_mean': 4.14487, 'L2_optimal': 4.14469, 'L3_layer_mean': 4.14443, 'L3_optimal': 4.14436}
+PASS [A:moa_s1] lambda = argmin dev NLL over {1, 10, 100, 1000}: lambda 1.0
+PASS [A:moa_s1] driver: exit clean; final.pt sha256 before = after = now; only allowed data files opened, no test file: opened ['bpe8192.json', 'calibration.u16', 'dev.u16', 'manifest.json'], 16263.5 s
+PASS [A:moa_s1] C4: layer 3 total == direct bit-for-bit (7 E4 conditions, all 4 arrays): bad []
+PASS [A:moa_s2] checkpoint: final.pt on disk = evaluation provenance = Phase 3 checkpoint validation: f7c93c04cf1e08b2
+PASS [A:moa_s2] checkpoint is the main 30M-token MoA run of this seed (lr 0.002, clean training tree): seed 2, train git 2c3d62f
+PASS [A:moa_s2] fit artifact: fit.pt on disk = provenance; fitted on this checkpoint; not smoke; 300 steps: fit.pt 220a0a5ed9db8ada, fit git {'sha': '0bf9fd0ae8e3044f5bd611c8edcaf097a7ad9cd3', 'dirty': False}
+PASS [A:moa_s2] tokenizer / plan / dev / calibration hashes in provenance = FROZEN.json = disk: 
+PASS [A:moa_s2] code: evaluation git SHA = current HEAD, clean tracked tree at evaluation and now: eval 0bf9fd0, HEAD 0bf9fd0, tracked changes now: 0
+PASS [A:moa_s2] C1: stages = schedule (dose only for seed 1); split dev; no limit; not smoke: {'split': 'dev', 'limit': None, 'smoke': False, 'stages': ['all', 'single'], 'T': 256, 'lambdas': [1.0, 10.0, 100.0, 1000.0], 'fit': {'steps': 300, 'lr': 0.05, 'batch_windows': 16, 'seed': 0}, 'bootstrap_B': 10000, 'signflip_n': 10000, 'sesoi': 0.005, 'e2_seeds_all_layer': [0, 1, 2, 3, 4], 'e2_seeds_single_layer': [0, 1, 2], 'dose_windows': 128, 'dose_deltas': [-0.2, -0.1, 0.1, 0.2]}
+PASS [A:moa_s2] condition set = plan list (own copy): npz and json, nothing missing or extra: 104 npz, 104 json, 104 expected; missing [], extra []
+PASS [A:moa_s2] every condition covers all 1099 dev windows (E3-dose: first 128, per the compute amendment): bad []
+PASS [A:moa_s2] C2: one prov_id across manifest and all condition JSONs: 8bbad47da4384c629db57185
+PASS [A:moa_s2] native NLL array covers all windows: (1099, 256)
+PASS [A:moa_s2] N1: E1d fitted constants do not do worse than their layer-mean start on the fixed calibration probe (joint + each layer; stored flags = own comparison): {'native': 4.11512, 'layer_mean': 4.37227, 'optimal_joint': 4.24843, 'L0_layer_mean': 4.33755, 'L0_optimal': 4.2265, 'L1_layer_mean': 4.13866, 'L1_optimal': 4.13817, 'L2_layer_mean': 4.12817, 'L2_optimal': 4.1279, 'L3_layer_mean': 4.12445, 'L3_optimal': 4.12436}
+PASS [A:moa_s2] lambda = argmin dev NLL over {1, 10, 100, 1000}: lambda 1.0
+PASS [A:moa_s2] driver: exit clean; final.pt sha256 before = after = now; only allowed data files opened, no test file: opened ['bpe8192.json', 'calibration.u16', 'dev.u16', 'manifest.json'], 15392.5 s
+PASS [A:moa_s2] C4: layer 3 total == direct bit-for-bit (7 E4 conditions, all 4 arrays): bad []
+PASS [A:moa_s3] checkpoint: final.pt on disk = evaluation provenance = Phase 3 checkpoint validation: b3567ef7d6d4802c
+PASS [A:moa_s3] checkpoint is the main 30M-token MoA run of this seed (lr 0.002, clean training tree): seed 3, train git 2c3d62f
+PASS [A:moa_s3] fit artifact: fit.pt on disk = provenance; fitted on this checkpoint; not smoke; 300 steps: fit.pt b39f3ad44c3af00c, fit git {'sha': '0bf9fd0ae8e3044f5bd611c8edcaf097a7ad9cd3', 'dirty': False}
+PASS [A:moa_s3] tokenizer / plan / dev / calibration hashes in provenance = FROZEN.json = disk: 
+PASS [A:moa_s3] code: evaluation git SHA = current HEAD, clean tracked tree at evaluation and now: eval 0bf9fd0, HEAD 0bf9fd0, tracked changes now: 0
+PASS [A:moa_s3] C1: stages = schedule (dose only for seed 1); split dev; no limit; not smoke: {'split': 'dev', 'limit': None, 'smoke': False, 'stages': ['all', 'single'], 'T': 256, 'lambdas': [1.0, 10.0, 100.0, 1000.0], 'fit': {'steps': 300, 'lr': 0.05, 'batch_windows': 16, 'seed': 0}, 'bootstrap_B': 10000, 'signflip_n': 10000, 'sesoi': 0.005, 'e2_seeds_all_layer': [0, 1, 2, 3, 4], 'e2_seeds_single_layer': [0, 1, 2], 'dose_windows': 128, 'dose_deltas': [-0.2, -0.1, 0.1, 0.2]}
+PASS [A:moa_s3] condition set = plan list (own copy): npz and json, nothing missing or extra: 104 npz, 104 json, 104 expected; missing [], extra []
+PASS [A:moa_s3] every condition covers all 1099 dev windows (E3-dose: first 128, per the compute amendment): bad []
+PASS [A:moa_s3] C2: one prov_id across manifest and all condition JSONs: 119d3cc86e08e3a8b7173a03
+PASS [A:moa_s3] native NLL array covers all windows: (1099, 256)
+FAIL [A:moa_s3] N1: E1d fitted constants do not do worse than their layer-mean start on the fixed calibration probe (joint + each layer; stored flags = own comparison): {'native': 4.1332, 'layer_mean': 4.34734, 'optimal_joint': 4.25159, 'L0_layer_mean': 4.30499, 'L0_optimal': 4.21976, 'L1_layer_mean': 4.16753, 'L1_optimal': 4.16635, 'L2_layer_mean': 4.14403, 'L2_optimal': 4.14403, 'L3_layer_mean': 4.14202, 'L3_optimal': 4.14179}
+PASS [A:moa_s3] lambda = argmin dev NLL over {1, 10, 100, 1000}: lambda 1.0
+PASS [A:moa_s3] driver: exit clean; final.pt sha256 before = after = now; only allowed data files opened, no test file: opened ['bpe8192.json', 'calibration.u16', 'dev.u16', 'manifest.json'], 15259.2 s
+PASS [A:moa_s3] C4: layer 3 total == direct bit-for-bit (7 E4 conditions, all 4 arrays): bad []
+PASS [C2] cross-seed: same git SHA (clean), same eval config except stages: 
+PASS [C2] cross-seed: distinct checkpoints, distinct fits, distinct prov_ids, distinct seeds: 
+== independent_inventory: 45 pass, 1 fail; data files opened ['bpe8192.json', 'calibration.u16', 'dev.u16', 'manifest.json']
