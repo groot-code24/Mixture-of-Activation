@@ -1,0 +1,171 @@
+# Final execution inventory (Phase 0)
+
+- **Date:** 2026-12-08, 19:05 +0530.
+- **Git HEAD:** `bc8fcda93471d2c0df18db56aca7129e148953f6`, branch `master`.
+- **Method:** read-only.
+  - Every hash below was computed during this phase by a script with an audit hook that refuses to open any test
+    file (`data/processed/wikitext103/test.*`, raw `test-0000*`).
+  - Test files were checked by `stat` only: existence and size. They were **not opened and not hashed**.
+- **Labels:** VALIDATION (dev), DIAGNOSTIC (calibration), and FROZEN (inputs). No test-derived output exists.
+
+## 1. Component summary
+
+| Component | Expected artifact | Actual artifact | Hash/status | Verification | Notes |
+|---|---|---|---|---|---|
+| Analysis plan | `prereg/analysis_plan.md`, sha `317bdbd9…` (FROZEN.json) | present, tracked | `317bdbd9c1eb16174f897bd92a0ff84c02b5cced65a3972985048e3da3679d41` | **MATCH**; last changed in freeze commit `32d2051` | immutable |
+| Freeze record | `prereg/FROZEN.json` | present, tracked | `b4769be324bcce67a61d45626689e23266d724c772a71fddb84b10c061d6d68b` | **MATCH** against the freeze record; unchanged since `32d2051` | `frozen_at` 2026-12-05T08:01:28+0530 |
+| Deviations | `prereg/deviations.md` (D1–D4) | present, tracked | `205ded89…` | last changed `336deeb` (Gate A, D2–D4); identical at HEAD and `0bf9fd0` | append-only; 4 entries |
+| Tokenizer | `bpe8192.json`, sha `fa6dbdb3…` | present (untracked; data dir ignored by policy) | `fa6dbdb3942df57486f41eb64b2d2f6ecfa29d21029fa9723f5c0d8b93bf6a00` | **MATCH** FROZEN.json and data manifest | vocab 8192 |
+| Train split | `train.u16`, sha `4e69e24d…`, 132,262,726 tokens | present | `4e69e24da1b5e26018eabf474f103f720d57db92e1b80ac45e806d554c2b21a5` | **MATCH** | |
+| Calibration split | `calibration.u16`, sha `323ba9d8…`, 2,476,069 tokens | present | `323ba9d82a0c822e15619261786ae40666d53c3f1c3186c3c7898f79cbeac58c` | **MATCH** | 9,672 windows |
+| Dev split | `dev.u16`, sha `714a492c…`, 281,390 tokens | present | `714a492c352bc78bd493d1709ba0a500046824ac4394eacedd41ba682af61fca` | **MATCH** | 1,099 windows |
+| Test split | `test.u16`, sha `7bcb996a…`, 321,623 tokens | present, 643,246 bytes (= 321,623 × 2) | **NOT HASHED (pre-Gate B)** | the size matches the frozen token count; the data manifest's recorded hash equals FROZEN.json | expected 1,256 windows: (321,623 − 1) // 256 |
+| Data manifest | `data/processed/wikitext103/manifest.json` | present | `b24d6237…` | its tokenizer, revision and split sha/tokens/articles **MATCH** FROZEN.json for all 4 splits | |
+| Checkpoint moa_s1 | `results/runs/moa_s1/final.pt` | present (untracked by policy) | `40cb6c46abc627a40253547de7cbc34c7660256569ba015b93611a2c2505537c` | **MATCH** the freeze record; equals `final_pt_sha256` in the dev manifest | 3,353,280 params; 1,831 steps |
+| Checkpoint moa_s2 | `results/runs/moa_s2/final.pt` | present | `f7c93c04cf1e08b29a6efa198df9d2e87c5c38c5d85819b9506a3d44765687bd` | **MATCH** | |
+| Checkpoint moa_s3 | `results/runs/moa_s3/final.pt` | present | `b3567ef7d6d4802cca5d6ddfe31ae7d46cbb07f7a42eae2ae8d7f9d6aabdc305` | **MATCH** | |
+| E1d / E1e fit moa_s1 | `results/qa/moa_s1/fit/fit.pt` | present (untracked) | `836c7df06f4e3dd4c1c1b3743991abeccf5449942ba52d0f89f7bfd5840dc02a` | **MATCH**; equals `fit_pt_sha256` in the dev manifest; fit provenance git `0bf9fd0`, clean | frozen; never refitted |
+| E1d / E1e fit moa_s2 | `results/qa/moa_s2/fit/fit.pt` | present | `220a0a5ed9db8adacf094ea8de982939414664c941e69b5ac4be821bb04d12d5` | **MATCH** | from the clean re-run (Option B) |
+| E1d / E1e fit moa_s3 | `results/qa/moa_s3/fit/fit.pt` | present | `b39f3ad44c3af00c04daf7576324939ae0422c3b1ec93eb6449493932aa728db` | **MATCH** | |
+| Training records | `results/runs/moa_s{1,2,3}/manifest.json`, `train_log.jsonl`, resolved configs | present, tracked (`c186f37`) | see §2 | training git `2c3d62f`, `dirty: False`; data hashes in the manifests = FROZEN | python 3.10.11, torch 2.11.0+cpu, 8 threads |
+| Canonical evaluation code | `src/**`, `scripts/run_qa.py`, `aggregate_qa.py`, `analyze_e5.py`, `exploratory_bh.py`, `describe_routing.py`, `contamination.py` | present, tracked, clean | see §2 | **CODE_OK**: `git diff --quiet 0bf9fd0 HEAD` over these paths and `prereg`. Every file in §2 that existed at `0bf9fd0` is byte-identical at HEAD. | `0bf9fd0` = validated code |
+| Model and training code | `src/moa_causal/models/*`, `train/trainer.py`, `scripts/train.py` | present | see §2 | identical between the training commit `2c3d62f` and `0bf9fd0` | `data/wikitext.py` was untracked at training time: see the source-of-truth audit, item 3 |
+| Dev evaluation outputs | `results/qa/moa_s*/dev/` (manifest, native NLL, 104 or 296 conditions) | present (untracked arrays) | dev manifests git `0bf9fd0`, clean, `matches_frozen` all true | Phase 4 checks plus the Phase A byte-identical regeneration | VALIDATION only |
+| Dev aggregate | `results/qa/aggregate_dev/*` (14 files) | present, tracked | see §2 | regenerated byte-identical in Phase A (`results/phaseA_regen_dev.log`) | VALIDATION only |
+| Convergence audit | `results/convergence_audit/*` | present, tracked (`800f722`) | see §2 | G < 0.005 for all seeds; checkpoint and fit hashes unchanged before/after | DIAGNOSTIC |
+| Test outputs | `results/qa/moa_s*/test/` | **absent** (expected before Gate B) | NOT RUN | `ls -d results/qa/moa_s*/test` gives none | |
+| Test aggregate | `results/qa/aggregate_test/` | absent | NOT RUN | | |
+| Contamination record | `results/data_checks/contamination.json` | present, tracked (`08b875d`) | `7e28fba4…` | test-vs-train 13-gram overlap 6.899%; dev 4.760% | read test **token ids** on 2026-12-05 (data-level only; see source-of-truth item 2) |
+| Q-B pilot models | `results/runs/{la,swiglu,gain,comp}_s1/` | **absent** | NOT RUN | queue `configs/train/pilot_qb.queue` exists (tracked); no arm has been trained | the plan orders Q-B **after** Q-A on test |
+| Efficiency benchmark (N3) | a frozen protocol | **no frozen protocol** | NOT RUN | the plan has only pre-freeze planning measurements (§9) | see the source-of-truth audit, item 5 |
+| Healing test H | implementation and outputs | **not implemented** | NOT RUN | no code in `src/` or `scripts/` | preregistered as exploratory (plan §5) |
+| OOD evaluation | implementation and outputs | **not implemented, no dataset specified** | NOT RUN | | listed by name only in plan §6 |
+| Test suite | `tests/**` | present, tracked, = `0bf9fd0` | 61 passed (`results/phaseA_pytest.log`) | | |
+| Environment | `requirements.lock.txt`, `pyproject.toml` | present, = `0bf9fd0` | python 3.10.11, torch 2.11.0+cpu, numpy 2.2.6 (re-checked now: same) | the training manifests record the same versions | CPU: AMD64 Family 23 Model 160 (as recorded by the platform); 4C/8T |
+
+### Working tree at the start of Phase 0
+
+- `git status --porcelain --untracked-files=no` is empty.
+- Untracked paths:
+  - `results/qa/moa_s{1,2,3}/` (dev arrays and fits, kept out of git by policy);
+  - the archive arrays under `results/qa_archive/moa_s2_gitdirty_20261207/`.
+
+## 2. Per-file record
+
+"Frozen by identity" means the file must stay byte-identical to `0bf9fd0` for the test runs; pre-launch check (1) in
+`results/pretest_freeze_record.md` §2 enforces this.
+
+| Path | SHA-256 | Last commit | Git status | Frozen? | Required for final analysis? |
+|---|---|---|---|---|---|
+| `prereg/analysis_plan.md` | `317bdbd9c1eb16174f897bd92a0ff84c02b5cced65a3972985048e3da3679d41` | 32d2051 | tracked, clean; =0bf9fd0 | FROZEN | yes |
+| `prereg/FROZEN.json` | `b4769be324bcce67a61d45626689e23266d724c772a71fddb84b10c061d6d68b` | 32d2051 | tracked, clean; =0bf9fd0 | FROZEN | yes |
+| `prereg/deviations.md` | `205ded89ae67730d57517650afcdb98761fc720dc270b3aa6ec2e5abbe360970` | 336deeb | tracked, clean; =0bf9fd0 | append-only log | yes |
+| `data/processed/wikitext103/bpe8192.json` | `fa6dbdb3942df57486f41eb64b2d2f6ecfa29d21029fa9723f5c0d8b93bf6a00` | — | untracked (not in git by policy) | FROZEN (data) | yes |
+| `data/processed/wikitext103/manifest.json` | `b24d6237afe21cb47393860562b3feb50c3b2bf35127501ab4425b8bc34e6ac6` | — | untracked (not in git by policy) | FROZEN (data) | yes |
+| `data/processed/wikitext103/train.u16` | `4e69e24da1b5e26018eabf474f103f720d57db92e1b80ac45e806d554c2b21a5` | — | untracked (not in git by policy) | FROZEN (data) | yes |
+| `data/processed/wikitext103/train.starts.npy` | `758924ae23ed5be56fb1bf6a6afa1fc2cba1aef8fa0b4209d4d87d2e77b31cd7` | — | untracked (not in git by policy) | FROZEN (data) | yes |
+| `data/processed/wikitext103/calibration.u16` | `323ba9d82a0c822e15619261786ae40666d53c3f1c3186c3c7898f79cbeac58c` | — | untracked (not in git by policy) | FROZEN (data) | yes |
+| `data/processed/wikitext103/calibration.starts.npy` | `81e2e4ca42acdbe499328ae75cf95cd13b08aaa172aa5c4e6d079413c9fe07a0` | — | untracked (not in git by policy) | FROZEN (data) | yes |
+| `data/processed/wikitext103/dev.u16` | `714a492c352bc78bd493d1709ba0a500046824ac4394eacedd41ba682af61fca` | — | untracked (not in git by policy) | FROZEN (data) | yes |
+| `data/processed/wikitext103/dev.starts.npy` | `af90adbcbddace597d58f7797027f335df90772e7523dd66490c1cbc7689d408` | — | untracked (not in git by policy) | FROZEN (data) | yes |
+| `results/runs/moa_s1/final.pt` | `40cb6c46abc627a40253547de7cbc34c7660256569ba015b93611a2c2505537c` | — | untracked (not in git by policy) | FROZEN (model/fit) | yes |
+| `results/runs/moa_s1/manifest.json` | `6527118bc04e53979a276b470a03d5e7d2c3daa458b860ba0818aca983752a90` | c186f37 | tracked, clean; =0bf9fd0 | training record | provenance only |
+| `results/runs/moa_s1/train_log.jsonl` | `cb5a79da021ebe720a27decf61ff083ddcae138b26f7bbece04f229aaa70bc00` | c186f37 | tracked, clean; =0bf9fd0 | training record | provenance only |
+| `configs/train/resolved/moa_s1.yaml` | `cfb74ca90826d1b269d36b91813bffaa9ca4551011a262491fb84a1dde4ddd4c` | c186f37 | tracked, clean; =0bf9fd0 | training record | provenance only |
+| `results/qa/moa_s1/fit/fit.pt` | `836c7df06f4e3dd4c1c1b3743991abeccf5449942ba52d0f89f7bfd5840dc02a` | — | untracked (not in git by policy) | FROZEN (model/fit) | yes |
+| `results/qa/moa_s1/dev/manifest.json` | `7b4b655dfe6a4a00fe21d852ba88edd0d38428835b61b6b4c4007f8fd61db798` | — | untracked (not in git by policy) | dev run record | provenance only |
+| `results/runs/moa_s2/final.pt` | `f7c93c04cf1e08b29a6efa198df9d2e87c5c38c5d85819b9506a3d44765687bd` | — | untracked (not in git by policy) | FROZEN (model/fit) | yes |
+| `results/runs/moa_s2/manifest.json` | `f0c96d4c208e3fdbb16cb52e9fb8d108289e099ba9c80613c9cd52e2650c8597` | c186f37 | tracked, clean; =0bf9fd0 | training record | provenance only |
+| `results/runs/moa_s2/train_log.jsonl` | `0d8207d4371af77aa96668e501b0939c3d889b3ebe4e30471dd7e1ff99fa8e4e` | c186f37 | tracked, clean; =0bf9fd0 | training record | provenance only |
+| `configs/train/resolved/moa_s2.yaml` | `0ac306517af5ad19d450786c4f4e90919793a8cb8fd719dad683cf3156b44f27` | c186f37 | tracked, clean; =0bf9fd0 | training record | provenance only |
+| `results/qa/moa_s2/fit/fit.pt` | `220a0a5ed9db8adacf094ea8de982939414664c941e69b5ac4be821bb04d12d5` | — | untracked (not in git by policy) | FROZEN (model/fit) | yes |
+| `results/qa/moa_s2/dev/manifest.json` | `1836f57fb3fca7cb1b332c1c75184e22f5e87bb71781c33b8cd1ea627868e550` | — | untracked (not in git by policy) | dev run record | provenance only |
+| `results/runs/moa_s3/final.pt` | `b3567ef7d6d4802cca5d6ddfe31ae7d46cbb07f7a42eae2ae8d7f9d6aabdc305` | — | untracked (not in git by policy) | FROZEN (model/fit) | yes |
+| `results/runs/moa_s3/manifest.json` | `fac7f5f83a694de83ac60d3f63a998a443fc4dc0ee9693e4e79d92a0f0be72a0` | c186f37 | tracked, clean; =0bf9fd0 | training record | provenance only |
+| `results/runs/moa_s3/train_log.jsonl` | `1eb51f697bb035c93ae0e9f152be60a4d22c05138827ff9a56303ecfb76eff67` | c186f37 | tracked, clean; =0bf9fd0 | training record | provenance only |
+| `configs/train/resolved/moa_s3.yaml` | `e31c9e340c3db0fdc119710a386fd8e0c8f746f7a7e07a75134a6f4b1714bbf5` | c186f37 | tracked, clean; =0bf9fd0 | training record | provenance only |
+| `results/qa/moa_s3/fit/fit.pt` | `b39f3ad44c3af00c04daf7576324939ae0422c3b1ec93eb6449493932aa728db` | — | untracked (not in git by policy) | FROZEN (model/fit) | yes |
+| `results/qa/moa_s3/dev/manifest.json` | `d439c42641f69b03201ff4de7f3ff43467c818fc4eca729b17538a94452c6ed3` | — | untracked (not in git by policy) | dev run record | provenance only |
+| `scripts/aggregate_qa.py` | `ea5dc5313c05be5e8a45cd275ee375cba29c1903e6a3723a6a60e8b65f60391f` | 336deeb | tracked, clean; =0bf9fd0 | frozen by identity with 0bf9fd0 | yes (canonical pipeline) |
+| `scripts/analyze_e5.py` | `11e9f5b2a63d6c0ab74ed97d1b654d428a5087bed28336a272702da4d97e34cf` | 336deeb | tracked, clean; =0bf9fd0 | frozen by identity with 0bf9fd0 | yes (canonical pipeline) |
+| `scripts/compare_rerun_determinism.py` | `afd83056e9cd5cdd13250c52e912a021ac8e60a894b4f29aa725a70f59feee6a` | 1b1ba65 | tracked, clean; added after 0bf9fd0 | verification tooling | verification |
+| `scripts/contamination.py` | `8befa33f278904feccb5bcbbfb0d4a98c69bce9a1d60cf3b37c0d77ae1ebecf9` | 32d2051 | tracked, clean; =0bf9fd0 | frozen by identity with 0bf9fd0 | yes (canonical pipeline) |
+| `scripts/convergence_audit_e1d.py` | `17d28ce6e81386345dcc0d0a3539f6c12bf5d415c37ffa693d3ce1757e1822c7` | 800f722 | tracked, clean; added after 0bf9fd0 | verification tooling | verification |
+| `scripts/describe_routing.py` | `cd0ed6a5f1c0beca5bfd38c401868609b9e0ec39c066821c09021ffc1fda0593` | 08b875d | tracked, clean; =0bf9fd0 | frozen by identity with 0bf9fd0 | yes (canonical pipeline) |
+| `scripts/eval_qb.py` | `3e5cbc3f6c13dd4006cf0f4c24e80148ff0a867a02afc03fc15f64ebd3438248` | 08b875d | tracked, clean; =0bf9fd0 | Q-B tooling | no (Q-B not run) |
+| `scripts/exploratory_bh.py` | `8f72d7991402065a725e0f9898c838d9acfe4ace0c17ca29fa93753c1a92fbc7` | 336deeb | tracked, clean; =0bf9fd0 | frozen by identity with 0bf9fd0 | yes (canonical pipeline) |
+| `scripts/independent_dev_check.py` | `b8c359ba725fda1bbdc6dbd364cbb3d344c845199c821a5b4539ce0b00b787b7` | 1b1ba65 | tracked, clean; added after 0bf9fd0 | verification tooling | verification |
+| `scripts/keep_awake.py` | `40204faa1a097165ba95a589701ccef04bce69be8e0df08406c927e7b00b91d2` | 2c3d62f | tracked, clean; =0bf9fd0 | other | no |
+| `scripts/make_figures.py` | `decf4adf4577fb8308424765e1d3368a72eea73b50f545fa79fb1aafe8097ad9` | 08b875d | tracked, clean; =0bf9fd0 | other | no |
+| `scripts/monitor_training.ps1` | `2d0db7a99846e13d59edeb572ae892534982f8143d11f42bda3b279f918afcec` | b22faf7 | tracked, clean; =0bf9fd0 | other | no |
+| `scripts/prepare_data.py` | `9dfa97596584cf5770754d5db74c6643449c76a460837f30e28c39b9deb5a90c` | 3c0d589 | tracked, clean; =0bf9fd0 | other | no |
+| `scripts/run_guarded_dev.py` | `984f79786d9f7edfb25a36e31a47b0e1c9de4136ac915a450e6b967052f588da` | 800f722 | tracked, clean; added after 0bf9fd0 | verification tooling | verification |
+| `scripts/run_qa.py` | `d00da60577081d1d3baf58b7e3611502ff160044912785dee781a72a40ba9a94` | 336deeb | tracked, clean; =0bf9fd0 | frozen by identity with 0bf9fd0 | yes (canonical pipeline) |
+| `scripts/run_queue.py` | `e6ccaa51043802962ac6e7fc84a5778cba268d9e18932eb9dd157c4358ec8c83` | 2c3d62f | tracked, clean; =0bf9fd0 | other | no |
+| `scripts/select_lr.py` | `58497999cfa3cab0f3806e7307c968b4aa977d010454a0855d9e688c8f3c37fb` | 2c3d62f | tracked, clean; =0bf9fd0 | other | no |
+| `scripts/train.py` | `8459ec86af99475c7175402da1f19ae7a8ea136fe47e176c3412e1d477c17a3f` | 3c0d589 | tracked, clean; =0bf9fd0 | other | no |
+| `scripts/validate_qa_pipeline.py` | `98818474bc25a9fcc6ef7fcc36beed0c56b48d00ce9210b82db1b4ac7aaf120f` | e7b245c | tracked, clean; =0bf9fd0 | verification tooling | verification |
+| `src/moa_causal/__init__.py` | `0c0034a2f79c277ec14856a84b9609db14b4ec38a97c2d9ea4f817f9ab4263aa` | 3c0d589 | tracked, clean; =0bf9fd0 | frozen by identity with 0bf9fd0 | yes (canonical pipeline) |
+| `src/moa_causal/analysis/__init__.py` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` | 32d2051 | tracked, clean; =0bf9fd0 | frozen by identity with 0bf9fd0 | yes (canonical pipeline) |
+| `src/moa_causal/analysis/categories.py` | `46091a1433168de4f35efdedff63a6068321f44da90df848878797f980538bf1` | 32d2051 | tracked, clean; =0bf9fd0 | frozen by identity with 0bf9fd0 | yes (canonical pipeline) |
+| `src/moa_causal/data/__init__.py` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` | f8e52ca | tracked, clean; =0bf9fd0 | frozen by identity with 0bf9fd0 | yes (canonical pipeline) |
+| `src/moa_causal/data/wikitext.py` | `744909ad627d03db07f62927aec75e96efe9fbe265f0db359f3ec1d648a84106` | f8e52ca | tracked, clean; =0bf9fd0 | frozen by identity with 0bf9fd0 | yes (canonical pipeline) |
+| `src/moa_causal/evaluation/__init__.py` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` | 3c0d589 | tracked, clean; =0bf9fd0 | frozen by identity with 0bf9fd0 | yes (canonical pipeline) |
+| `src/moa_causal/evaluation/provenance.py` | `e72408cd5f73a11abbfb71951bcb15bb9b42e0d26bfed7e776d8575d17bd701e` | 336deeb | tracked, clean; =0bf9fd0 | frozen by identity with 0bf9fd0 | yes (canonical pipeline) |
+| `src/moa_causal/evaluation/qa_conditions.py` | `2dc69f5e5c628ba87dbddd5ad7055d94baef982da30725d097a3ce22556781f7` | 336deeb | tracked, clean; =0bf9fd0 | frozen by identity with 0bf9fd0 | yes (canonical pipeline) |
+| `src/moa_causal/evaluation/runner.py` | `3389353407632dc5390da37ac6764c033982a174b06649666cf0276cfab25399` | 32d2051 | tracked, clean; =0bf9fd0 | frozen by identity with 0bf9fd0 | yes (canonical pipeline) |
+| `src/moa_causal/interventions/__init__.py` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` | 3c0d589 | tracked, clean; =0bf9fd0 | frozen by identity with 0bf9fd0 | yes (canonical pipeline) |
+| `src/moa_causal/interventions/gates.py` | `2a6695af0e6b06ff501a93b0736cd0630c47fe122e3fe5f0e3b88dbdc1c2b6de` | 3c0d589 | tracked, clean; =0bf9fd0 | frozen by identity with 0bf9fd0 | yes (canonical pipeline) |
+| `src/moa_causal/models/__init__.py` | `1ffa7735809275c07fa99bdec1b3afbc9e9222574dcb71fe6543a6650caa3151` | 3c0d589 | tracked, clean; =0bf9fd0 | frozen by identity with 0bf9fd0 | yes (canonical pipeline) |
+| `src/moa_causal/models/ffn.py` | `8aa0284f38df90619232a029c3389c1096ea0e99e71028c22bb3694274af66c8` | 3c0d589 | tracked, clean; =0bf9fd0 | frozen by identity with 0bf9fd0 | yes (canonical pipeline) |
+| `src/moa_causal/models/transformer.py` | `61cd5f12e1fb8420c67fd4f04c881403e1837fd6c923e387dc3269127a275682` | 3c0d589 | tracked, clean; =0bf9fd0 | frozen by identity with 0bf9fd0 | yes (canonical pipeline) |
+| `src/moa_causal/statistics/__init__.py` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` | 3c0d589 | tracked, clean; =0bf9fd0 | frozen by identity with 0bf9fd0 | yes (canonical pipeline) |
+| `src/moa_causal/statistics/inference.py` | `12744541952f9ab57617c04ec2859bbcd970900787a914ae0d39111a5355549a` | 336deeb | tracked, clean; =0bf9fd0 | frozen by identity with 0bf9fd0 | yes (canonical pipeline) |
+| `src/moa_causal/train/__init__.py` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` | 3c0d589 | tracked, clean; =0bf9fd0 | frozen by identity with 0bf9fd0 | yes (canonical pipeline) |
+| `src/moa_causal/train/trainer.py` | `4845e9a05b67d8980dce4ebbe13d53b3175222727bb30e869765b59f97672600` | 2c3d62f | tracked, clean; =0bf9fd0 | frozen by identity with 0bf9fd0 | yes (canonical pipeline) |
+| `src/moa_causal/utils/__init__.py` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` | 3c0d589 | tracked, clean; =0bf9fd0 | frozen by identity with 0bf9fd0 | yes (canonical pipeline) |
+| `src/moa_causal/utils/manifest.py` | `83300f38045c1bbf9b050a8f5f69bbdb80f102a70b3e9d6adbc716ea3acb2d49` | 3c0d589 | tracked, clean; =0bf9fd0 | frozen by identity with 0bf9fd0 | yes (canonical pipeline) |
+| `tests/conftest.py` | `f61396275df42575ccc54c8c14da7291771bb0ece9b0c092bac404f3647fb262` | 3c0d589 | tracked, clean; =0bf9fd0 | test suite | verification |
+| `tests/statistical/test_inference.py` | `64c2b095eaf10b0717893e1af9cf7f745434b9cacb85e0c2c2eee7d0c8971037` | 336deeb | tracked, clean; =0bf9fd0 | test suite | verification |
+| `tests/unit/test_data.py` | `e34d3565fe1e40adea6495553f596e277cffe9b5543b66ec24754546eeb6bd5b` | 32d2051 | tracked, clean; =0bf9fd0 | test suite | verification |
+| `tests/unit/test_interventions.py` | `260bfc92a2b48e1a3228c90144644d629dea4da137d07919ba710f6a11b2ed58` | 3c0d589 | tracked, clean; =0bf9fd0 | test suite | verification |
+| `tests/unit/test_models.py` | `ebd203845bbc1f16be80275273c6c129d99048be0a9ccf12a6dc55c3a9360347` | 3c0d589 | tracked, clean; =0bf9fd0 | test suite | verification |
+| `tests/unit/test_qa_pretest_fixes.py` | `af084452126012eb2d676e3000f34656d1182e751cdf828aecf945514e9faa03` | 336deeb | tracked, clean; =0bf9fd0 | test suite | verification |
+| `tests/unit/test_trainer.py` | `5c13037c1280d81279a7fcdd0636e5b4c4a9c7f19f15e1a6c31c89c6e8a5f318` | 2c3d62f | tracked, clean; =0bf9fd0 | test suite | verification |
+| `configs/train/base.yaml` | `124fd6bb86c6d0fabf85172a0e1676eb41ab57aff7fea32d3bf46fa14929d7e8` | 3c0d589 | tracked, clean; =0bf9fd0 | other | no |
+| `configs/train/main_qa.queue` | `9d611ffa8f0a6856525b1bb31f032cdfee0b816d49894c7222d52bb4dee3256a` | 2c3d62f | tracked, clean; =0bf9fd0 | other | no |
+| `configs/train/pilot_qb.queue` | `eabcc70453aee6a181bbdf806776a2b74cfb88a5d8bb7c02c5acbb2dd0407f31` | 2c3d62f | tracked, clean; =0bf9fd0 | other | no |
+| `pyproject.toml` | `3f8f4ba3a221f2902ab2d087adf580939f875af09094faab54021f2bbcfe1bd6` | 3c0d589 | tracked, clean; =0bf9fd0 | other | no |
+| `requirements.lock.txt` | `804187f412430f9291583939be9ca7d440de1171c78d874f3cd0c122cf235d3b` | 3c0d589 | tracked, clean; =0bf9fd0 | other | no |
+| `results/pretest_freeze_record.md` | `64dd91625de9c8950f3fa140f43ec13c8c09f6d45f3bb675aec172a305a16e87` | 1b1ba65 | tracked, clean; added after 0bf9fd0 | other | no |
+| `results/final_pretest_audit.md` | `a7f9dd4ecab28901ea55ae154141a83ecc77ff7ce08090e34e04fb4491bb93a4` | bc8fcda | tracked, clean; added after 0bf9fd0 | other | no |
+| `results/final_dev_validation_report.md` | `c9902f07532d7704493548ebab633b38f37785fcd2a458f475b9359f0ed61bcf` | 1b1ba65 | tracked, clean; added after 0bf9fd0 | other | no |
+| `results/data_checks/contamination.json` | `7e28fba4aee4a5a980efef6eff8a026831859b17dc4d84140ce0e3bd76c357de` | 08b875d | tracked, clean; =0bf9fd0 | other | no |
+| `results/qa/aggregate_dev/analysis_scope.json` | `83463cd0267cb3a8a14650f46b3194e4c3ec2ab130bfb12ae6d1d244a3809c12` | 1b1ba65 | tracked, clean; added after 0bf9fd0 | dev validation output | no (validation only) |
+| `results/qa/aggregate_dev/d1_contamination_robustness.csv` | `300f3296cae733975e080080cb9aaf81e077d71b0c0ce4296b0ed8edc82c12a9` | 800f722 | tracked, clean; added after 0bf9fd0 | dev validation output | no (validation only) |
+| `results/qa/aggregate_dev/d1_contamination_robustness_STUBBED_MASK_not_a_result.csv` | `26eed1ef2859d217f06fcba82d76c60bf30a3a6243f93732a5dcc186644b2070` | 1b1ba65 | tracked, clean; added after 0bf9fd0 | dev validation output | no (validation only) |
+| `results/qa/aggregate_dev/e2_seed_realizations.csv` | `80d5cf4453d4b09f58f120f9f30c655576ee4805b3bf85a5a122bf6912ded4ac` | 1b1ba65 | tracked, clean; added after 0bf9fd0 | dev validation output | no (validation only) |
+| `results/qa/aggregate_dev/e5_categories.csv` | `0f9d1ff29d56747d4d48c052cd0888bb63e624cbf809059b10c9b3ed6febaf82` | 1b1ba65 | tracked, clean; added after 0bf9fd0 | dev validation output | no (validation only) |
+| `results/qa/aggregate_dev/e5_category_counts.json` | `1bc4bd8bd1fe800b8dc51066e5e964ff484915a20c3239e4fc3d5198bf6b65ee` | 1b1ba65 | tracked, clean; added after 0bf9fd0 | dev validation output | no (validation only) |
+| `results/qa/aggregate_dev/exploratory_all.csv` | `8d0ee3d7a299e44fd7ed8206b525c65551c32ce06a085282e6f0cebf8b00e798` | 800f722 | tracked, clean; added after 0bf9fd0 | dev validation output | no (validation only) |
+| `results/qa/aggregate_dev/exploratory_all_validation.csv` | `8d0ee3d7a299e44fd7ed8206b525c65551c32ce06a085282e6f0cebf8b00e798` | 1b1ba65 | tracked, clean; added after 0bf9fd0 | dev validation output | no (validation only) |
+| `results/qa/aggregate_dev/exploratory_family.json` | `fd2e5ae978dd7d7682599b597c853a1debc9278bc108ae6a3c6c96a029f0f564` | 800f722 | tracked, clean; added after 0bf9fd0 | dev validation output | no (validation only) |
+| `results/qa/aggregate_dev/exploratory_qa.csv` | `7777022bc430f56f380cabf1ea9cc2ea77d826b1aa0189d2bb1b271efe2004dd` | 1b1ba65 | tracked, clean; added after 0bf9fd0 | dev validation output | no (validation only) |
+| `results/qa/aggregate_dev/primary.json` | `3353849a2e510eb1bc4d6b1fa8c27e4e871981510fbba42e373442f110c9405d` | 1b1ba65 | tracked, clean; added after 0bf9fd0 | dev validation output | no (validation only) |
+| `results/qa/aggregate_dev/routing_composition.csv` | `52b6a914e80eeeca7054287af5f9ec7c8780b5fb57571c59cf46a858605a72d4` | 800f722 | tracked, clean; added after 0bf9fd0 | dev validation output | no (validation only) |
+| `results/qa/aggregate_dev/routing_descriptives.csv` | `ab21cb9bf4c804d35b0612076e93756ec4b002cfc3624e64f03c005e0d2f51d3` | 800f722 | tracked, clean; added after 0bf9fd0 | dev validation output | no (validation only) |
+| `results/qa/aggregate_dev/secondary.csv` | `34417295562f6f7b2368db60934bbbb1bc4677f326a452c0a5a006dfa310660c` | 1b1ba65 | tracked, clean; added after 0bf9fd0 | dev validation output | no (validation only) |
+| `results/convergence_audit/PROTOCOL.md` | `13c307201d33cf61b9acad4b7ab635434402741a0eb260e3abfb0d65d82492a9` | 800f722 | tracked, clean; added after 0bf9fd0 | diagnostic output | no (diagnostic) |
+| `results/convergence_audit/e1d_moa_s1.json` | `24fa8d85b48f5943aad73641fdd8da3c9cc5befc8bb29f3369dc0bffb85138f2` | 800f722 | tracked, clean; added after 0bf9fd0 | diagnostic output | no (diagnostic) |
+| `results/convergence_audit/e1d_moa_s1.log` | `a63b052b0624b2c5b26f8cf504f4cf332eb9f33cc6f97264e82998709a99ac72` | 800f722 | tracked, clean; added after 0bf9fd0 | diagnostic output | no (diagnostic) |
+| `results/convergence_audit/e1d_moa_s2.json` | `d3b7393744a071466341fdb5fec132867ff56636572ed897447b1ca974e4d3bb` | 800f722 | tracked, clean; added after 0bf9fd0 | diagnostic output | no (diagnostic) |
+| `results/convergence_audit/e1d_moa_s2.log` | `b098be9893b6ea7662f0e837a1670f902142d0e3b8044b573564212fd5ea34b5` | 800f722 | tracked, clean; added after 0bf9fd0 | diagnostic output | no (diagnostic) |
+| `results/convergence_audit/e1d_moa_s3.json` | `d5b0aaaa1b1cd58f071de2a390fbfcef1772e1675ffe90f41a09995e97905eca` | 800f722 | tracked, clean; added after 0bf9fd0 | diagnostic output | no (diagnostic) |
+| `results/convergence_audit/e1d_moa_s3.log` | `9979f9d0b51faea27fc6360654d2e736ba5b96c34d854af045f52f0b3de5ccfb` | 800f722 | tracked, clean; added after 0bf9fd0 | diagnostic output | no (diagnostic) |
+| `data/processed/wikitext103/test.u16` | `NOT HASHED (pre-Gate B)` | — | exists, 643,246 bytes (stat only) | FROZEN (data) | yes (after Gate B) |
+| `data/processed/wikitext103/test.starts.npy` | `NOT HASHED (pre-Gate B)` | — | exists, 608 bytes (stat only) | FROZEN (data) | yes (after Gate B) |
+
+## 3. Reproducing this inventory
+
+The hashing script used for this phase was kept outside the repository (session scratchpad) and is not an artifact of
+the study. Every hash above can be re-checked with `sha256sum <path>`. Test files must not be hashed before Gate B.
