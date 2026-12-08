@@ -1,0 +1,11 @@
+[15:43:00] probe sanity: {'recomputed_optimal_joint': 4.299337077140215, 'stored': 4.299341201782227, 'abs_diff': 4.124642011937851e-06}
+[15:48:59] S NLL: {'native': 4.1472903956487635, 'layer_mean': 4.463457125920824, 'frozen_joint': 4.319214359551525}
+[15:58:51] step 100: S NLL 4.318649 (frozen 4.319214)
+[16:08:14] step 200: S NLL 4.318456 (frozen 4.319214)
+[16:17:17] step 300: S NLL 4.318248 (frozen 4.319214)
+[16:26:10] step 400: S NLL 4.318116 (frozen 4.319214)
+[16:28:51] layer 0: layer-mean 4.422093, frozen per-layer 4.284632, d -1.37e-01
+[16:31:31] layer 1: layer-mean 4.176130, frozen per-layer 4.176021, d -1.09e-04
+[16:34:11] layer 2: layer-mean 4.158561, frozen per-layer 4.158425, d -1.36e-04
+[16:36:52] layer 3: layer-mean 4.160420, frozen per-layer 4.160143, d -2.77e-04
+[16:36:52] G = +0.001099 (criterion G < 0.005: True); hashes unchanged True; opened ['calibration.u16']

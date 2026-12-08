@@ -147,3 +147,28 @@ Each run used `validate_qa_pipeline.py drive --tag <run>_dev -- --run <run> --sp
 - No test file was opened by any process: 27 records scanned, and every refusal control was refused before loading data.
 - Pre-test freeze record: `results/pretest_freeze_record.md`.
 - **Stopped at Gate B.**
+
+## Phase A: final pre-test audit (2026-12-08)
+
+The researcher issued a master prompt with Phases A–J. Phase A, the pre-test audit, is complete. Full report:
+`results/final_pretest_audit.md`.
+
+- **Hashes:** the plan, FROZEN.json, tokenizer, calibration, dev, and all 3 final.pt and fit.pt files were
+  re-hashed. All match. Code identity with `0bf9fd0` gives CODE_OK.
+- **Tests:** `pytest` gives 61 passed (`results/phaseA_pytest.log`).
+- **Dev regeneration under the test-refusing guard** (`scripts/run_guarded_dev.py`):
+  - aggregate_qa, analyze_e5, exploratory_bh and describe_routing all rc 0
+    (`results/phaseA_regen_dev.log`).
+  - All committed `aggregate_dev` files are byte-identical.
+  - New dev-only outputs include the real-mask D1 file (4.76% of windows excluded).
+- **E1d convergence audit:**
+  - The protocol `results/convergence_audit/PROTOCOL.md` was written before running.
+  - Calibration only.
+  - G = 0.00110 / 0.00107 / 0.00086 for s1 / s2 / s3, against a criterion of < 0.005. **Met for all seeds.**
+  - The frozen fit attains about 99% of the improvement.
+  - Checkpoint and fit hashes are unchanged.
+  - The curve had not fully plateaued, so G is a lower bound (limitation L1).
+- **N1:** it is restricted to the exploratory E4 E1d rows, and it does not replicate on the 1,209-window set S.
+  Every per-layer constant beats the layer-mean there; moa_s3 layer 2 has d = −6.3e-5. The check itself is unchanged.
+- No test file was opened, and no test outputs exist.
+- **Stopped at Gate B: explicit authorisation is required.**

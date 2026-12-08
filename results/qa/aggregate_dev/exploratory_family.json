@@ -1,0 +1,19 @@
+{
+  "alpha": 0.05,
+  "n_tests": 630,
+  "n_by_component": {
+    "Q-A": 420,
+    "E5": 210
+  },
+  "n_discoveries_global": 537,
+  "n_discoveries_separate": 538,
+  "n_classification_differs": 1,
+  "not_in_family": [
+    "PE-A (Holm across seeds)",
+    "S1-S3 (Holm per seed)",
+    "Q-B (no test declared)",
+    "OOD (not performed)",
+    "H (not performed)",
+    "D1 (CIs only)"
+  ]
+}
