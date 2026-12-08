@@ -151,6 +151,13 @@ as `continued_constants_DIAGNOSTIC_ONLY`. They are never evaluated on dev or tes
   - Expected counts were taken from code and frozen records, not from reading the test file: 1,256 windows (from the
     FROZEN count of 321,623 tokens), and 296 / 104 / 104 scheduled conditions.
   - The exact commands, pre-launch checks and post-run checks are in `results/pretest_freeze_record.md` §§2–5.
+  - **The test manifests will record the HEAD at launch** (≥ `800f722`), not `0bf9fd0`.
+    - This is expected. Commits after `0bf9fd0` add only records, audit scripts and dev outputs, and pre-launch check
+      (1) proves the executed code and prereg are identical to `0bf9fd0`.
+    - `check_fit` (`src/moa_causal/evaluation/provenance.py:87`) keys fit reuse on the `final.pt` hash only, so the
+      frozen fits are reused, not refitted.
+    - `aggregate_qa` requires one git SHA across the runs it aggregates. All three test runs must therefore be
+      launched from the same HEAD, with no commit between them.
 - **L4 — no provenance gaps were found.**
   - All dev runs and fits record a clean git state.
   - The earlier moa_s2 dirty-state incident is resolved and archived.
