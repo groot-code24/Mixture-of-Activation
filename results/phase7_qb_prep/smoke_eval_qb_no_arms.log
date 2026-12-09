@@ -1,0 +1,2 @@
+STOP: git: tracked tree is dirty: 'M scripts/eval_qb.py'; eval: arm la_s1 has no final.pt (missing arm); eval: arm swiglu_s1 has no final.pt (missing arm); eval: arm gain_s1 has no final.pt (missing arm); eval: arm comp_s1 has no final.pt (missing arm)
+rc=1

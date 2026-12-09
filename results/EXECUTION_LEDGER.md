@@ -235,3 +235,48 @@ The full record is in `results/phase5_gate_b_execution.md` (entries E1–E8) and
   committed result. Many of these files are CRLF on disk. Every SHA-256 in the audits refers to the on-disk bytes;
   a fresh clone's copies differ by line endings only. Checksum verification must use the on-disk originals.
 - **No frozen file and no result changed.**
+
+## L12 — Phase 1 preparation: D5 draft, provenance launcher, Q-B evaluator safeguards (R3 draft, R4, R5)
+
+- **Date:** 2026-12-09. **HEAD:** `08584b6`. **Authorisation:** researcher "yes" to three things: drafting D5 (not
+  finalising it), writing the provenance check script, and adding safeguards and tests to the Q-B evaluation script.
+  Not authorised: committing this code, finalising D5, training, test evaluation.
+- **Code:**
+  - new: `src/moa_causal/utils/qb_checks.py`, `scripts/qb_launch.py`, `tests/unit/test_qb_safeguards.py` (26 tests);
+  - modified: `scripts/eval_qb.py`;
+  - unchanged: trainer, train/queue scripts, models, configs, frozen files.
+  - Review: `results/phase7_qb_prep/CODE_REVIEW.md`. Hashes: `results/phase7_qb_prep/SHA256SUMS` (repository-root
+    paths).
+- **Validation:**
+  - pytest: 87 passed (61 + 26).
+  - Real-repository pre-flight: the only failure is the dirty tree from the uncommitted `eval_qb.py`.
+  - `eval_qb.py --splits dev` on the real repository: STOP, with the dirty tree and 4 missing arms named; nothing
+    written.
+  - Dev-only reference check: the new harness reproduces `results/qa/moa_s1/dev/native_nll.npy` bit for bit (1,099
+    windows, 4 threads).
+  - No test-split evaluation; test.u16 was only hashed.
+- **D5:** `results/D5_proposal_PE-B_intervals_DRAFT.md`, a draft and not adopted; `deviations.md` unchanged.
+  - Plan §6 states the window-cluster bootstrap within a model (lines 82–83) but a token bootstrap for PE-B
+    (lines 101–103).
+  - Dev illustration: window-cluster intervals are 1.17–1.28× wider than token-bootstrap intervals.
+  - Recommendation: window-cluster primary, token bootstrap as sensitivity.
+- **State:** the tracked tree is dirty (`scripts/eval_qb.py`, this ledger) until a commit is approved. Q-B cannot
+  launch before that commit; the pre-flight check enforces it.
+- **Next:** STOP for the researcher. Decisions: the D5 decision (R3), the commit of this code, and the Q-B training
+  approval (R7).
+
+## L13 — D5 adopted; Phase 1 code commit; Q-B training approved (R3, R7)
+
+- **Date:** 2026-12-09. **HEAD before commit:** `08584b6`. **Authorisation:** researcher "yes" to "recording D5 as
+  recommended, committing the Phase 1 code, and starting the Q-B training queue". Not authorised: Q-B test
+  evaluation (R8), H, OOD, the benchmark, publication.
+- **D5:** the §7 entry of `results/D5_proposal_PE-B_intervals_DRAFT.md` was appended to `prereg/deviations.md` with
+  the dates filled in. `deviations.md` SHA-256 `205ded89…` → `40b32d2e…` (append only; D1–D4 unchanged). The draft
+  is kept exactly as drafted (its hash in `results/phase7_qb_prep/SHA256SUMS` still verifies). `analysis_plan.md` and `FROZEN.json` unchanged.
+- **Pre-launch model check (in memory, nothing written):** la, swiglu, gain and comp (and moa) each built at the
+  frozen shape and ran 3 AdamW steps on random tokens with finite gradients. gain and comp had never been trained
+  before. This is not a throughput measurement.
+- **Commit:** the Phase 1 code, tests, D5 files, `results/phase7_qb_prep/` and this ledger, in one commit. Q-B
+  launches from that commit with `scripts/qb_launch.py run`; all four arms must train at that HEAD.
+- **During training:** no tracked file is edited, this ledger included. The outcome is recorded in the next entry
+  after the queue ends.

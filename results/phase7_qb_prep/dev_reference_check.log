@@ -1,0 +1,22 @@
+{
+  "windows": 1099,
+  "reference_checks": {
+    "native_nll_sha256": "c7d265fd3029bc320bec85ee7068f56a69d33e98ba6502f2650f38eb7444cf2f",
+    "qa_manifest_sha256": "7b4b655dfe6a4a00fe21d852ba88edd0d38428835b61b6b4c4007f8fd61db798",
+    "qa_git_sha": "0bf9fd0ae8e3044f5bd611c8edcaf097a7ad9cd3"
+  },
+  "failures": [],
+  "bit_identical": true,
+  "max_abs_diff": 0.0,
+  "mean_nll_recomputed": 4.093413533930313,
+  "mean_nll_accepted": 4.093413533930313,
+  "tolerance": 1e-05,
+  "threads": 4,
+  "seconds": 59.1,
+  "git": {
+    "sha": "08584b6646739423c60c51a15997aec54f64ca8d",
+    "dirty": true,
+    "status": "M scripts/eval_qb.py"
+  }
+}
+rc=0

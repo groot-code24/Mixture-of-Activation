@@ -1,0 +1,33 @@
+[
+  {
+    "run": "moa_s1",
+    "input_sha256": "e09c86fb88d3199c8dedae942d6e662055f49f324e0000be072d39fa2cb03b6c",
+    "windows": 1099,
+    "tokens": 281344,
+    "window_ci_width": 0.005814118938213569,
+    "token_ci_width": 0.004557441558735775,
+    "width_ratio": 1.2757418528097142,
+    "approx_within_window_corr": 0.002556277388023852
+  },
+  {
+    "run": "moa_s2",
+    "input_sha256": "7ea9786798a0466c8a3c8a7c51e1f369cfc17bb60d35c356a767eef33684ea2e",
+    "windows": 1099,
+    "tokens": 281344,
+    "window_ci_width": 0.0047033788470276505,
+    "token_ci_width": 0.004005874819249605,
+    "width_ratio": 1.1741202756577163,
+    "approx_within_window_corr": 0.0017415547923891126
+  },
+  {
+    "run": "moa_s3",
+    "input_sha256": "36e505b245155fa5c7d9b5f4650202aee1be9c1d45dc84a2569c87c9ae3f8b1f",
+    "windows": 1099,
+    "tokens": 281344,
+    "window_ci_width": 0.004935271554375384,
+    "token_ci_width": 0.00388382048793251,
+    "width_ratio": 1.2707259693669821,
+    "approx_within_window_corr": 0.0027139134104328666
+  }
+]
+rc=0

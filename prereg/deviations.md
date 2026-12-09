@@ -64,3 +64,17 @@ Each entry: date, what, why, which results are affected. Entries are additive; n
   earlier code used two families.
 * Approval: researcher, 2026-12-06 (Gate A). Decided before any test-split evaluation.
 * Affects: q-values of exploratory tests only.
+
+## D5 — 2026-12-09 — PE-B interval method (Q-B pilot)
+* What: PE-B intervals are window-cluster bootstrap 95% percentile intervals (B = 10,000, seed 0), the
+  resampling unit used for every Q-A quantity. Token-bootstrap intervals (B = 10,000, seed 1), the method
+  named in §6, are reported alongside as a sensitivity analysis. Point estimates are unchanged.
+* Why: §6 sets the window-cluster bootstrap as the within-model method (lines 82–83) but names a
+  token bootstrap in the PE-B sentence (lines 101–103); the two conflict for PE-B. Tokens within a
+  256-token window share article and context, so per-token loss differences are
+  correlated within windows; a token bootstrap treats them as independent and gives intervals that are too
+  narrow (dev illustration: about 15–25% narrower; results/D5_proposal_PE-B_intervals_DRAFT.md §4).
+  `scripts/eval_qb.py` as committed before Q-B already used the window-cluster method.
+* When: decided after the Q-A test results were known and before any Q-B arm was trained or evaluated.
+* Approval: researcher, 2026-12-09 (approved before any Q-B arm was trained; HEAD 08584b6).
+* Affects: PE-B interval presentation only. No hypothesis test is declared for Q-B; no Q-A result changes.
