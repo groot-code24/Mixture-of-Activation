@@ -1,0 +1,52 @@
+{
+  "eval_config_except_stages": "9ca87bc8c7779b1fa42f1ad886202a9bf5f6cabef548769fd7059c53dde235f2",
+  "git_sha": "11ba4c729e9eaa1e8e4325a03b9decfb4cf25132",
+  "prereg_sha256": "317bdbd9c1eb16174f897bd92a0ff84c02b5cced65a3972985048e3da3679d41",
+  "tokenizer_sha256": "fa6dbdb3942df57486f41eb64b2d2f6ecfa29d21029fa9723f5c0d8b93bf6a00",
+  "data_manifest_sha256": "b24d6237afe21cb47393860562b3feb50c3b2bf35127501ab4425b8bc34e6ac6",
+  "runs": [
+    "moa_s1",
+    "moa_s2",
+    "moa_s3"
+  ],
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "dose_runs": [
+    "moa_s1"
+  ],
+  "n_windows": {
+    "moa_s1": 1256,
+    "moa_s2": 1256,
+    "moa_s3": 1256
+  },
+  "dose_windows": 128,
+  "analyses": {
+    "PE-A": [
+      "moa_s1",
+      "moa_s2",
+      "moa_s3"
+    ],
+    "secondary": [
+      "moa_s1",
+      "moa_s2",
+      "moa_s3"
+    ],
+    "E1/E2/E3swap/E4": [
+      "moa_s1",
+      "moa_s2",
+      "moa_s3"
+    ],
+    "E3dose": [
+      "moa_s1"
+    ]
+  },
+  "n_exploratory_qa_tests": 420,
+  "provenance": {
+    "moa_s1": "cb6141abb671cba1d11eb1cc",
+    "moa_s2": "74721fcb7ed439808af00428",
+    "moa_s3": "945d9b181f51e9a050a34102"
+  }
+}

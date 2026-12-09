@@ -1,0 +1,50 @@
+{
+ "mine": {
+  "eos": 59,
+  "number": 9735,
+  "punct": 37642,
+  "word_initial": 196183,
+  "continuation": 74959,
+  "cap_mid": 33662,
+  "freq_q1": 65821,
+  "freq_q2": 61137,
+  "freq_q3": 64226,
+  "freq_q4": 63155,
+  "freq_q5": 67197,
+  "pos_0_16": 20096,
+  "pos_16_64": 60288,
+  "pos_64_256": 241152
+ },
+ "frozen": {
+  "eos": 59,
+  "number": 9735,
+  "punct": 37642,
+  "word_initial": 196183,
+  "continuation": 74959,
+  "cap_mid": 33662,
+  "freq_q1": 63472,
+  "freq_q2": 63173,
+  "freq_q3": 64395,
+  "freq_q4": 63273,
+  "freq_q5": 67223,
+  "pos_0_16": 20096,
+  "pos_16_64": 60288,
+  "pos_64_256": 241152
+ },
+ "equal": {
+  "eos": true,
+  "number": true,
+  "punct": true,
+  "word_initial": true,
+  "continuation": true,
+  "cap_mid": true,
+  "freq_q1": false,
+  "freq_q2": false,
+  "freq_q3": false,
+  "freq_q4": false,
+  "freq_q5": false,
+  "pos_0_16": true,
+  "pos_16_64": true,
+  "pos_64_256": true
+ }
+}

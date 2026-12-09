@@ -1,0 +1,13 @@
+{
+ "n_frozen": 630,
+ "n_comp": {
+  "Q-A": 420,
+  "E5": 210
+ },
+ "max_abs_q_diff_same_p": 9.90960785651751e-17,
+ "disc_frozen": 551,
+ "disc_mine_same_p": 551,
+ "n_mine": 630,
+ "disc_mine_own_p": 545,
+ "disc_mine_own_p_t": 545
+}

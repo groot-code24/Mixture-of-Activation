@@ -1,0 +1,14 @@
+[    0.0s] confirmatory
+[   21.3s] verdict Supported frozen verdict SUPPORTED frozen strong True
+[   21.3s] exploratory Q-A
+[  119.3s] moa_s1 non-dose done
+[  216.6s] moa_s2 non-dose done
+[  312.7s] moa_s3 non-dose done
+[  334.5s] exploratory merge: {'both': 420, 'left_only': 0, 'right_only': 0} mine 420 frozen 420
+[  334.5s] E5 categories
+[  334.7s] category counts equal: False {'freq_q1': (65821, 63472), 'freq_q2': (61137, 63173), 'freq_q3': (64226, 64395), 'freq_q4': (63155, 63273), 'freq_q5': (67197, 67223)}
+[  344.4s] moa_s1 E5 done
+[  353.6s] moa_s2 E5 done
+[  361.9s] moa_s3 E5 done
+[  362.0s] E5 merge {'both': 210, 'left_only': 0, 'right_only': 0}
+[  362.0s] done

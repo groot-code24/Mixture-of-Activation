@@ -1,0 +1,47 @@
+{
+  "endpoint": "PE-A: dNLL(E1d optimal constant, all layers)",
+  "sesoi": 0.005,
+  "per_seed": [
+    {
+      "run": "moa_s1",
+      "mean": 0.16800902801449394,
+      "ci_low": 0.16526826376754955,
+      "ci_high": 0.17071246506817103,
+      "p_signflip": 9.999000099990002e-05,
+      "d_z": 3.3648226140700945,
+      "n_windows": 1256,
+      "n_tokens": 321536,
+      "tost_equivalent": false,
+      "exceeds_sesoi": true,
+      "p_holm": 0.00029997000299970003
+    },
+    {
+      "run": "moa_s2",
+      "mean": 0.12877452401014342,
+      "ci_low": 0.1264115303660806,
+      "ci_high": 0.13110700727352695,
+      "p_signflip": 9.999000099990002e-05,
+      "d_z": 3.062766175119899,
+      "n_windows": 1256,
+      "n_tokens": 321536,
+      "tost_equivalent": false,
+      "exceeds_sesoi": true,
+      "p_holm": 0.00029997000299970003
+    },
+    {
+      "run": "moa_s3",
+      "mean": 0.1220973201704595,
+      "ci_low": 0.11982656972335773,
+      "ci_high": 0.12433840070580639,
+      "p_signflip": 9.999000099990002e-05,
+      "d_z": 2.971957023614761,
+      "n_windows": 1256,
+      "n_tokens": 321536,
+      "tost_equivalent": false,
+      "exceeds_sesoi": true,
+      "p_holm": 0.00029997000299970003
+    }
+  ],
+  "verdict": "SUPPORTED",
+  "strongly_supported": true
+}

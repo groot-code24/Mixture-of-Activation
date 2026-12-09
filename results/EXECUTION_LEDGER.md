@@ -69,3 +69,169 @@ pre-test audit. A new session must resume from this ledger and the actual artifa
 - **Run-time records:** the commit hash, the pre-launch checks and the driver status are recorded in the
   **untracked** `results/phase5_gate_b_execution.md`. A tracked file must not change while the drivers run. That
   record is merged into this ledger after the three runs finish.
+
+## L4 — Gate B test execution, provenance failure, and clean re-run
+
+The full record is in `results/phase5_gate_b_execution.md` (entries E1–E8) and `results/phase5_test_postrun_audit.md`.
+
+- **2026-12-08:**
+  - **19:12:** documentation commit `11ba4c7` (4 files), which is the launch HEAD.
+  - **19:12:34:** all pre-launch checks passed.
+  - **19:13 to 2026-12-09 03:51:** the frozen driver loop ran s1 → s2 → s3. All exit codes were 0 and all hashes
+    were unchanged.
+- **Post-run audit FAILED:** the moa_s2 and moa_s3 manifests had `dirty: True`. The cause was 1,436 untracked
+  `results/` files staged by a non-agent action between 21:47 and 22:02 on 2026-12-08. No code changed. The agent
+  stopped and reported.
+- **2026-12-09, about 06:00:** the researcher approved option 1.
+  - The index was unstaged; the staged list is saved in `results/phase5_staged_index_20261208.txt`.
+  - The dirty s2/s3 runs were moved to `results/qa_archive/moa_s{2,3}_test_gitdirty_20261209/`, with SHA256SUMS.
+  - The pre-launch checks were repeated and passed.
+  - The identical per-seed command was re-run: s2 06:03–08:33 and s3 08:33–12:30, both with exit code 0.
+- **Post-run audit (repeat): PASSED.**
+  - All three runs are clean at `11ba4c7`, with 1,256 windows and 296/104/104 conditions.
+  - The re-runs are bit-identical to the archived runs; only provenance fields and timestamps differ.
+  - Deviation to disclose: a provenance-only re-run of moa_s2 and moa_s3.
+- **Exposure:** the driver-printed native test NLLs and the last three moa_s1 log lines (E3-dose means) were seen
+  incidentally. Neither has been analysed.
+
+## L5 — Stage 0 (third master prompt): resume and integrity audit
+
+- **Date and time:** 2026-12-09, about 17:15–17:25 +0530.
+- **HEAD:** `11ba4c7`. The tree and the index are clean.
+- **Commands:** read-only.
+  - `git status`, `git diff`, branch and stash checks;
+  - SHA-256 of the plan, FROZEN.json, the freeze record, the tokenizer, all four splits (test hashed for the first
+    time, post-Gate-B), and 3 × final.pt and 3 × fit.pt;
+  - `sha256sum -c` of the two test archives;
+  - a manifest inventory;
+  - timing-only extraction from the driver logs.
+- **Output:** `results/phase6_resume_integrity_audit.md`.
+- **Validation:**
+  - All frozen hashes match.
+  - CODE_OK for both the committed code and the working tree.
+  - The accepted runs are clean; the archives verify and are excluded by the code path.
+- **Exit codes:** all 0.
+- **Discrepancies:** naming only, governance (fixed by this entry and L4), the measured evaluation cost (84–109 s
+  per condition, against the unsupported 78 s), and Q-B having no hypothesis test in the plan.
+- **Deviations:** none new.
+- **Next:** Stage 1 is **blocked pending explicit authorisation** of the four frozen aggregation commands.
+
+## L6 — Stage 1: frozen test aggregation
+
+- **Date and time:** 2026-12-09, 17:19–17:28 +0530.
+- **HEAD:** `11ba4c7`; CODE_OK.
+- **Authorisation:** the researcher replied "yes" on 2026-12-09.
+- **Commands:** the four freeze record §3 analysis commands, run sequentially with `--split test`. All exited 0.
+  Logs are in `results/phase6_stage1_*.log`.
+- **Inputs:** the 1,026 input files were hashed before the commands and verified unchanged afterwards
+  (`results/phase6_stage1_inputs.SHA256SUMS`).
+- **Outputs:** 12 files in `results/qa/aggregate_test/`, untracked; hashes are in the audit.
+- **Validation:**
+  - 3 seeds × 1,256 windows;
+  - Q-A exploratory 420 (268/76/76), E5 210, global BH family 630;
+  - D1 15 rows; routing 24 rows.
+- **Report:** `results/final_test_aggregation_audit.md`.
+- **Script verdict (independent verification pending):** PE-A `SUPPORTED`, with all three seeds Holm-p = 3e-4
+  and means of 0.168, 0.129 and 0.122, all above the SESOI.
+- **Deviations:** none new.
+- **Next:** Stage 2, independent statistical verification.
+
+## L7 — Stage 2: independent statistical verification
+
+- **Date:** 2026-12-09. **HEAD:** `11ba4c7`. Analysis only; no evaluation, no change to frozen files or Stage 1
+  outputs. Stage 1 inputs re-verified unchanged before and after.
+- **Authorisation:** the researcher replied "yes" to proceeding with Stage 2 on 2026-12-09.
+- **Code and outputs:** `results/phase6_stage2/` (independent scripts written from plan §6–7; imports nothing
+  from `moa_causal` or `scripts/`), hashes in `results/phase6_stage2.SHA256SUMS`. Untracked.
+- **Result:** PASSED. PE-A verdict **Supported** independently confirmed (means identical; CIs within bootstrap
+  noise; p at the 1/10,001 randomisation floor). S1–S3 confirmed in all seeds. All 420 Q-A exploratory and 210
+  E5 rows reproduce.
+- **Findings:**
+  - `strongly_supported` is a non-preregistered label; report the verdict as Supported.
+  - Frequency-quintile boundary rule is plan-compatible but unstated; 4 boundary tokens; results boundary-sensitive.
+  - Global BH: 551 discoveries from frozen p; 550 with independent p (one Monte-Carlo-fragile dose test); six
+    frozen discoveries borderline (q 0.040–0.050).
+  - Five further unstated implementation choices listed in the audit §6; none affects confirmatory results.
+- **Report:** `results/final_test_statistical_audit.md`.
+- **Deviations:** none new (disclosures only).
+- **Next:** Stage 3, D1 sensitivity report.
+
+## L8 — Stage 3: D1 contamination-sensitivity report (exploratory)
+
+- **Date:** 2026-12-09. **HEAD:** `11ba4c7`. **Authorisation:** researcher, 2026-12-09, Stage 3 only, existing
+  test outputs only.
+- **Commands:** `stage3_d1_verify.py` (rc 0, 168 s) and `stage3_s2_derived.py` (rc 0) in
+  `results/phase6_stage3/`; Stage 1 input checksums verified before and after. No model run, no evaluation job,
+  no frozen file modified. Outputs hashed in `results/phase6_stage3.SHA256SUMS`. Untracked.
+- **Mask:** no stored mask existed (built in memory by `analyze_e5.py`). Rebuilt independently (128-bit match)
+  and with the frozen function: identical at all 321,536 targets. Excluded 22,102 (6.8739%), same for all seeds;
+  19 windows fully excluded.
+- **Result:** frozen D1 output reproduces (means to 9e-17, CIs within 8.9e-5). PE-A clean − all: −0.00010,
+  −0.00048, +0.00006; all paired CIs contain 0. Direction, magnitude, uncertainty and interpretation of PE-A
+  unchanged. Secondary quantities fall slightly (1–2%) on clean tokens; descriptive only.
+- **Report:** `results/final_D1_sensitivity_report.md`.
+- **Deviations:** none new. Wording note: `final_pretest_audit.md` says "dev windows" for D1; it is target tokens.
+- **Next:** STOP for the researcher. Q-B, H, OOD and efficiency work need separate proposals and authorisation.
+
+## L9 — Stages 4–6: Q-B feasibility, H/OOD status, efficiency benchmark proposal (documentation only)
+
+- **Date:** 2026-12-09. **HEAD:** `11ba4c7`. **Authorisation:** researcher's "Stages 4–6 Completion Instructions",
+  documentation only.
+- **Executed:** nothing trained, evaluated or benchmarked. Only computation: building the five untrained model
+  skeletons in memory to count parameters.
+- **Reports:** `results/final_QB_feasibility_report.md`, `results/final_H_OOD_status_report.md`,
+  `results/efficiency_benchmark_proposal.md` (untracked).
+- **Findings:** Q-B arms untrained; queue, arms, tests and LR selection exist; ESTIMATE ≈ 17–20 h training.
+  Plan/implementation differences: PE-B "token-bootstrap" vs window-cluster in `eval_qb.py`; `eval_qb.py`
+  silently skips missing arms and has no provenance checks; the tracked ledger edit would make any new training
+  manifest dirty; R7 doc says 50M tokens (plan: 30M). H: definition only, undefined outcome/split/statistics, no
+  code. OOD: one word in plan §6. All existing throughput numbers preliminary; fused-kernel figure and 78 s
+  evaluation cost unverified.
+- **Deviations:** none new. **Next:** STOP; all experiments and benchmarks await explicit authorisation.
+
+## L10 — Stage 7 / Phase 0: repository finalization audit (master execution prompt, Phase 0 only)
+
+- **Date:** 2026-12-09, about 22:20 +0530. **HEAD:** `11ba4c7`. **Authorisation:** the master execution prompt
+  "Complete MoA-Causal Research Project", Phase 0 only: inspection, hashing, documentation and tests that do not
+  read the test split.
+- **Executed:** hash checks (frozen files, tokenizer, the 4 splits, data manifest, 3 × `final.pt`, 3 × `fit.pt`,
+  Stage 1/2/3 checksum files, the 3 archive checksum files); a file-by-file comparison of the archived s2/s3 test runs
+  with the accepted reruns; `pytest -q -p no:cacheprovider` (61 passed, 65.9 s; synthetic data only). Nothing
+  trained, evaluated or benchmarked; no test-split data read.
+- **Reports (untracked):** `results/stage7_repository_finalization_audit.md`, `results/stage7_QB_preexecution_checklist.md`,
+  `results/stage7_deviation_disclosure_matrix.md`, `results/research_completion_gap_analysis.md`.
+- **Findings:**
+  - All frozen and confirmatory hashes match.
+  - Archived and accepted s2/s3 test runs: 104/104 `.npz` identical per seed, as are `native_nll.npy` and
+    `native_gates_fp16.pt`; JSON sidecars differ only in `prov_id`.
+  - F1: `moa_s{2,3}_test_gitdirty_20261209.logs.SHA256SUMS` label `results/phase5_drive_moa_s{2,3}_test.log`, which
+    the clean reruns rewrote. The archived copies match (s2 `f11f974e…`, s3 `15b6f292…`). Check those files against
+    the archived copies.
+  - F2: the p-value wording must be raw 1/10,001 and Holm 3/10,001.
+  - Q-B blockers: dirty tracked tree (F3), training provenance gaps (F4), `eval_qb.py` safeguards (F5), D5 (F6).
+- **Deviations:** none new; D5 and a provenance-rerun disclosure entry are proposed, not adopted.
+- **Next:** STOP. Report Phase 0; await decisions R1–R11 (`results/research_completion_gap_analysis.md` §5).
+
+## L11 — R1: commit to clean the tracked tree (researcher-approved)
+
+- **Date:** 2026-12-09. **Parent HEAD:** `11ba4c7`. **Authorisation:** the researcher replied "Yes" to "commit the
+  ledger, the reports, the small logs and the summary tables from the test results, leaving out the large arrays and
+  checkpoints". This approves R1 only; R2–R11 remain open.
+- **Included:**
+  - this ledger;
+  - every untracked report under `results/` (Gate B, Stages 0–6, Phase 0);
+  - the phase5 and phase6 logs and hash records;
+  - the Stage 1/2/3 checksum lists;
+  - `results/qa/aggregate_test/` (12 CSV and JSON files);
+  - the Stage 2/3 verification scripts, logs and small CSV/JSON outputs;
+  - the archive checksum lists `results/qa_archive/*.SHA256SUMS`.
+- **Excluded** (kept on disk, unchanged):
+  - `results/qa/moa_s{1,2,3}/`: per-condition arrays, fits and per-run manifests;
+  - `results/phase6_stage3/out/d1_mask_independent.npy`;
+  - the archive contents under `results/qa_archive/*/`;
+  - checkpoints, which `.gitignore` already excludes.
+  This follows the earlier practice: `results/qa/aggregate_dev/` is committed and per-run folders are not.
+- **Line endings:** `.gitattributes` (`* text=auto eol=lf`) stores text files LF-normalised, as for every earlier
+  committed result. Many of these files are CRLF on disk. Every SHA-256 in the audits refers to the on-disk bytes;
+  a fresh clone's copies differ by line endings only. Checksum verification must use the on-disk originals.
+- **No frozen file and no result changed.**

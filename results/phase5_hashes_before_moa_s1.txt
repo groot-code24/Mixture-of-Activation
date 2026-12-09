@@ -1,0 +1,2 @@
+40cb6c46abc627a40253547de7cbc34c7660256569ba015b93611a2c2505537c *results/runs/moa_s1/final.pt
+836c7df06f4e3dd4c1c1b3743991abeccf5449942ba52d0f89f7bfd5840dc02a *results/qa/moa_s1/fit/fit.pt

@@ -1,0 +1,64 @@
+[  124.8s] train scanned: 132262726 tokens; test 13-gram keys 320209 found 21864
+[  153.3s] masks equal: True excluded 22102 22102
+[  158.2s] moa_s1 done
+[  163.2s] moa_s2 done
+[  168.3s] moa_s3 done
+{
+ "test_tokens": 321623,
+ "test_13grams": 321611,
+ "test_13gram_frac_seen": 0.06899017757477201,
+ "n_windows": 1256,
+ "scored_targets": 321536,
+ "excluded_targets": 22102,
+ "frac_excluded": 0.06873880374203821,
+ "targets_without_full_13gram": 11,
+ "frozen_excluded_targets": 22102,
+ "mask_elementwise_equal": true,
+ "mask_n_disagree": 0,
+ "frozen_test_13gram_frac_seen": 0.06899017757477201,
+ "per_window_excluded": {
+  "min": 0,
+  "median": 0.0,
+  "max": 256,
+  "windows_with_any": 501,
+  "windows_fully_excluded": 19
+ },
+ "excluded_by_position_bin": {
+  "0_16": 0.07170581210191083,
+  "16_64": 0.06842157643312102,
+  "64_256": 0.06857085987261147
+ },
+ "frozen_frac_excluded_values": [
+  0.068738803742038
+ ],
+ "frac_excluded_matches_frozen": true,
+ "max_abs_diff_mean_all": 9.020562075079397e-17,
+ "max_abs_diff_mean_clean": 9.020562075079397e-17,
+ "max_abs_diff_ci_clean": 8.873546679857847e-05,
+ "mean_all_matches_primary_json": {
+  "moa_s1": 0.0,
+  "moa_s2": 0.0,
+  "moa_s3": 0.0
+ }
+}
+                                     0                  5                  10
+run                              moa_s1             moa_s2             moa_s3
+condition             E1d_optimal_const  E1d_optimal_const  E1d_optimal_const
+mean_all                       0.168009           0.128775           0.122097
+ci_low_all                     0.165245           0.126466           0.119829
+ci_high_all                    0.170812           0.131089           0.124416
+mean_clean                     0.167913           0.128294           0.122157
+ci_low_clean                   0.165089           0.125904            0.11979
+ci_high_clean                  0.170753           0.130687           0.124559
+ci90_low_clean                  0.16556           0.126288           0.120156
+ci90_high_clean                0.170268           0.130306            0.12416
+diff_clean_minus_all          -0.000096           -0.00048           0.000059
+diff_ci_low                   -0.000819          -0.001033          -0.000433
+diff_ci_high                    0.00063           0.000083           0.000538
+mean_contaminated              0.169304           0.135279           0.121292
+ci_low_contam                  0.159201            0.12721           0.114745
+ci_high_contam                 0.179926           0.143323            0.12827
+n_tokens_clean                   299434             299434             299434
+n_tokens_contam                   22102              22102              22102
+[  168.4s] done
+rc=0
