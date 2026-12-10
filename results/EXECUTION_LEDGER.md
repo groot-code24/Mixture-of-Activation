@@ -589,3 +589,23 @@ The full record is in `results/phase5_gate_b_execution.md` (entries E1–E8) and
 - **Manuscript v0.3.1:** Appendix E source lists for Figures 1, 6 and 9 completed (Figure 6 panel B reads
   `exploratory_all.csv`, not `secondary.csv`); Appendix F note. No result or interpretation changed.
 - No experiment run; no test data read for new analysis.
+
+## L27 — Phase 7: reproducibility package (Part 5 of the 2026-12-11 master prompt)
+
+- **Date:** 2026-12-11. **Base:** `1574e1d`. Frozen hashes unchanged (317bdbd9 / b4769be3 / 1533c2f8).
+- **New:** `reproducibility/` with sections A–H (`01_`–`08_*.md`), the quick-start README (I),
+  `requirements-portable.txt` (the lock file without its machine path), `artifact_inventory.csv` (614 rows, 5,322
+  files) and two scripts: `verify_hashes.py` (recorded hashes vs files, allowing for CRLF/LF) and
+  `build_inventory.py`.
+- **Fresh-clone test** (local `git clone` of `1574e1d`, no data or untracked files): pytest 100 passed, 1 failed
+  (`test_real_qb_queue_resolves_to_moa_s1_settings`: `qb_checks.py` pins the CRLF hash of `pilot_qb.queue`; the test
+  file passes 40/40 after CRLF conversion of that file and `FROZEN.json` in the clone); manuscript numbers 80/80;
+  figures and tables regenerate identically except manifest source hashes; `verify_hashes.py` 0 mismatches.
+- **Fix:** `paper/scripts/validate_figures_tables.py` check group 1 failed 26/60 in the clone (CRLF source hashes); it
+  now accepts the CRLF or LF form and says which matched. 284/284 in both trees. No value changed.
+- **Disclosure:** `verify_hashes.py` hashed the 1,008 stored test-output arrays listed in
+  `results/phase6_stage1_inputs.SHA256SUMS` once (bytes only; all matched; no values read). Its default now skips them.
+- **New finding for disclosure:** a code comment in `src/moa_causal/data/wikitext.py` shows the article-header rule
+  was written with reference to a raw test-split line ("Constant k filter"), during data preparation before the
+  freeze. Not in the manuscript or `deviations.md`; recorded in `reproducibility/03_dataset.md` and `08_*.md`.
+- No experiment run; no test data read for analysis; no historical file edited.
