@@ -499,3 +499,33 @@ The full record is in `results/phase5_gate_b_execution.md` (entries E1–E8) and
 - **Committed with this entry:** `configs/train/resolved/swiglu_s{2,3}.yaml`; `results/runs/swiglu_s{2,3}/{DONE,
   manifest.json,train_log.jsonl}`; `results/qb_swiglu_rep/{provenance,console}/`; the incident note. The `.pt` files
   stay ignored.
+
+## L22 — SwiGLU replication: evaluator committed; dev comparison (exploratory, post hoc; D7)
+
+- **Commits (approved before training):** `77f99d9` training records and L21; `bf69642` Phase 4 literature review;
+  `97a1ac4` `eval_qb.py --profile swiglu_rep` (per-arm moa reference) with eight new tests. Full suite: 101 passed.
+- **Run:** `scripts/eval_qb.py --profile swiglu_rep --splits dev` at `97a1ac4`, clean tree, 4 threads,
+  2026-12-11 02:52–02:58 IST, exit 0. Console log `results/qb_swiglu_rep/eval_console/eval_rep_dev_20261211T025226.log`.
+- **Provenance (manifest `results/qb_swiglu_rep/rep_losses.manifest.json`):** frozen `FROZEN.json`, `analysis_plan.md`,
+  tokenizer and dev split hashes recorded; each arm's postflight record and final.pt hash checked; the moa_s2 and
+  moa_s3 dev reference arrays match the PROTOCOL hashes (`1e6027f1…`, `2be5f6b7…`), and the recomputed moa dev NLL is
+  bit-identical to them (max |diff| 0.0). The test split was not read.
+- **Result (dev, 1,099 windows, 281,344 tokens; Δ = swiglu_s<k> − moa_s<k>, mean per-token NLL):**
+
+  | k | swiglu NLL | moa NLL | Δ_k | window 95% CI (primary) | token 95% CI |
+  |---|---|---|---|---|---|
+  | 1 (pilot, reused) | 4.0379 | 4.0934 | −0.0555 | [−0.0616, −0.0496] | [−0.0593, −0.0518] |
+  | 2 | 4.0223 | 4.0836 | −0.0614 | [−0.0669, −0.0557] | [−0.0649, −0.0577] |
+  | 3 | 4.0290 | 4.0893 | −0.0603 | [−0.0662, −0.0545] | [−0.0641, −0.0565] |
+
+  Cross-seed (descriptive only): mean Δ −0.0591, range −0.0614 to −0.0555; 3 of 3 seeds Δ < 0, every window interval
+  excludes 0. swiglu NLL range 4.0223–4.0379; moa range 4.0836–4.0934.
+- **Interpretation limits:** dev only. The PROTOCOL's reporting rule applies to test, not dev. The intervals cover
+  evaluation noise for fixed model pairs, not training-seed variance; no test across seeds is run. Exploratory and
+  post hoc; it changes neither PE-A nor the P1 framing, and is not a superiority claim.
+- **Frozen hashes after the run (unchanged):** `analysis_plan.md` `317bdbd9…`, `FROZEN.json` `b4769be3…`,
+  `deviations.md` `1533c2f8…`.
+- **Next (needs separate approval):** commit this entry with `rep_losses.csv`, its manifest and the console log
+  (`rep_losses_arrays/` stays untracked, as for the pilot); then `eval_qb.py --profile swiglu_rep --splits dev test
+  --out results/qb_swiglu_rep/rep_losses_devtest` at the new clean HEAD. The evaluator refuses to overwrite, so the
+  dev outputs above stay as they are; the recomputed dev values must match them exactly.

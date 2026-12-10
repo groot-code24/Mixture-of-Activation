@@ -1,0 +1,5 @@
+  split        arm     ffn reference      nll       ppl                       source  diff_vs_moa  ci95_window_low  ci95_window_high  ci95_token_low  ci95_token_high  n_windows  n_tokens
+0   dev     moa_s2     moa    moa_s2  4.08363  59.36029  accepted Q-A native_nll.npy          NaN              NaN               NaN             NaN              NaN        NaN       NaN
+1   dev     moa_s3     moa    moa_s3  4.08934  59.70050  accepted Q-A native_nll.npy          NaN              NaN               NaN             NaN              NaN        NaN       NaN
+2   dev  swiglu_s2  swiglu    moa_s2  4.02227  55.82752                     computed     -0.06136         -0.06694          -0.05566        -0.06485         -0.05772     1099.0  281344.0
+3   dev  swiglu_s3  swiglu    moa_s3  4.02901  56.20526                     computed     -0.06033         -0.06615          -0.05450        -0.06409         -0.05653     1099.0  281344.0

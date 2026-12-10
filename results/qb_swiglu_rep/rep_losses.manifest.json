@@ -1,0 +1,123 @@
+{
+  "script": "scripts/eval_qb.py",
+  "command": [
+    "scripts/eval_qb.py",
+    "--profile",
+    "swiglu_rep",
+    "--splits",
+    "dev"
+  ],
+  "start": "2026-12-11T02:52:31+05:30",
+  "end": "2026-12-11T02:58:11+05:30",
+  "git": {
+    "sha": "97a1ac439c8777f1e7eedd4daf0ee7d9b6d7efa7",
+    "dirty": false,
+    "status": ""
+  },
+  "env": {
+    "versions": {
+      "python": "3.10.11",
+      "torch": "2.11.0+cpu",
+      "numpy": "2.2.6",
+      "scipy": "1.15.3",
+      "pandas": "2.3.3",
+      "pyarrow": "25.0.1",
+      "tokenizers": "0.23.3",
+      "huggingface_hub": "2.6.0",
+      "matplotlib": "3.10.9"
+    },
+    "python_executable": "D:\\cfamoa\\.venv\\Scripts\\python.exe",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "AMD64 Family 23 Model 160 Stepping 0, AuthenticAMD",
+    "cpu_count": 8,
+    "torch_threads": 4
+  },
+  "threads": 4,
+  "splits": [
+    "dev"
+  ],
+  "arms": [
+    "swiglu_s2",
+    "swiglu_s3"
+  ],
+  "partial_reason": null,
+  "frozen": {
+    "FROZEN.json": "b4769be324bcce67a61d45626689e23266d724c772a71fddb84b10c061d6d68b",
+    "analysis_plan.md": "317bdbd9c1eb16174f897bd92a0ff84c02b5cced65a3972985048e3da3679d41",
+    "tokenizer": "fa6dbdb3942df57486f41eb64b2d2f6ecfa29d21029fa9723f5c0d8b93bf6a00",
+    "split_dev": "714a492c352bc78bd493d1709ba0a500046824ac4394eacedd41ba682af61fca"
+  },
+  "arms_provenance": {
+    "swiglu_s2": {
+      "postflight_record_sha256": "2e9c6537d01c22bfb0fd59da43887288ca5919c11dc5dc53c0f96ce5f30e711a",
+      "final_pt_sha256": "81c11b798fe06a923a17ac90fb52305d877d8a15c36cbb0a39441daff4c11ff4",
+      "train_git_sha": "57d4c0f04fbe826ba5873bcbc48cf16b38af63b5",
+      "launch_sha": "57d4c0f04fbe826ba5873bcbc48cf16b38af63b5"
+    },
+    "swiglu_s3": {
+      "postflight_record_sha256": "8b03fcc191030b055b97332b3fa93071553126e6bebd8b18d733f72f6d704b67",
+      "final_pt_sha256": "7bcf33bbb77059182b9c991abfca63bad6a8c65c9407e93b96ab3a27f3a80d14",
+      "train_git_sha": "57d4c0f04fbe826ba5873bcbc48cf16b38af63b5",
+      "launch_sha": "57d4c0f04fbe826ba5873bcbc48cf16b38af63b5"
+    }
+  },
+  "reference": {
+    "moa_s2": {
+      "final_pt_sha256": "f7c93c04cf1e08b29a6efa198df9d2e87c5c38c5d85819b9506a3d44765687bd",
+      "per_split": {
+        "dev": {
+          "native_nll_sha256": "1e6027f1bf92f824ab49af37734f638b0cd4dcf899ca9934df6a8170f70bb376",
+          "qa_manifest_sha256": "1836f57fb3fca7cb1b332c1c75184e22f5e87bb71781c33b8cd1ea627868e550",
+          "qa_git_sha": "0bf9fd0ae8e3044f5bd611c8edcaf097a7ad9cd3"
+        }
+      },
+      "arms": [
+        "swiglu_s2"
+      ]
+    },
+    "moa_s3": {
+      "final_pt_sha256": "b3567ef7d6d4802cca5d6ddfe31ae7d46cbb07f7a42eae2ae8d7f9d6aabdc305",
+      "per_split": {
+        "dev": {
+          "native_nll_sha256": "2be5f6b7a5e7e64241f347569be47ceef82d765001dce7ca48d6243b6001c02a",
+          "qa_manifest_sha256": "d439c42641f69b03201ff4de7f3ff43467c818fc4eca729b17538a94452c6ed3",
+          "qa_git_sha": "0bf9fd0ae8e3044f5bd611c8edcaf097a7ad9cd3"
+        }
+      },
+      "arms": [
+        "swiglu_s3"
+      ]
+    }
+  },
+  "dev_consistency_check": {
+    "moa_s2": {
+      "max_abs_diff": 0.0,
+      "bit_identical": true,
+      "tolerance": 1e-05
+    },
+    "moa_s3": {
+      "max_abs_diff": 0.0,
+      "bit_identical": true,
+      "tolerance": 1e-05
+    }
+  },
+  "statistics": {
+    "B": 10000,
+    "seed_window_bootstrap": 0,
+    "seed_token_bootstrap": 1,
+    "interval": "95% percentile",
+    "difference": "arm minus its reference (column 'reference') per token",
+    "primary_interval": "per D5 decision (not set by this script)",
+    "hypothesis_tests": "none (PE-B declares no test)"
+  },
+  "outputs": {
+    "csv": {
+      "path": "rep_losses.csv",
+      "sha256": "d05de740204f2f9a8c3e3ec1896f1481ef2789b7d277c3df7f75e769c1cc642c"
+    },
+    "arrays": {
+      "swiglu_s2_dev_nll.npy": "57bea7139b2c2370ada3d3730d92344ddd39c6451a5fe0e0763da7aa7e36eec4",
+      "swiglu_s3_dev_nll.npy": "58db82be9b2fd982c3f4ce5496660203fe575ee422bab45a219a639b083cc3d5"
+    }
+  }
+}
