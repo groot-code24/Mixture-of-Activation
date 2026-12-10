@@ -529,3 +529,20 @@ The full record is in `results/phase5_gate_b_execution.md` (entries E1–E8) and
   (`rep_losses_arrays/` stays untracked, as for the pilot); then `eval_qb.py --profile swiglu_rep --splits dev test
   --out results/qb_swiglu_rep/rep_losses_devtest` at the new clean HEAD. The evaluator refuses to overwrite, so the
   dev outputs above stay as they are; the recomputed dev values must match them exactly.
+
+## L23 — SwiGLU replication: test comparison (approved; exploratory, post hoc; D7)
+
+- **Approval:** the researcher approved ("yes", 2026-12-11) committing L22 with the dev outputs (`ec896c5`) and running
+  the test comparison.
+- **Run:** `scripts/eval_qb.py --profile swiglu_rep --splits dev test --out results/qb_swiglu_rep/rep_losses_devtest`
+  at `ec896c5`, clean tree, exit 0. Console log `results/qb_swiglu_rep/eval_console/eval_rep_devtest_20261211T030028.log`.
+- **Checks:** reference test arrays match the PROTOCOL hashes (`5a104c33…`, `3680a84b…`); moa dev recompute
+  bit-identical; dev rows and arrays bit-identical to the L22 run. Frozen hashes after the run unchanged
+  (`317bdbd9…`, `b4769be3…`, `1533c2f8…`).
+- **Test Δ (swiglu − moa, window 95% CI):** seed 1 −0.0722 [−0.0784, −0.0661] (pilot, reused); seed 2 −0.0757
+  [−0.0818, −0.0696]; seed 3 −0.0819 [−0.0882, −0.0757]. Mean −0.0766; 3 of 3 below zero, every interval excludes 0.
+- **Reporting rule (fixed before training):** first row applies: "swiglu had lower test NLL than moa in each of three
+  paired training seeds at this scale". Exploratory and scale-specific; not a superiority claim; PE-A and the P1
+  framing unchanged. Report: `results/qb_swiglu_rep/REPLICATION_RESULTS.md`.
+- **To commit (pending approval):** this entry, the report, `rep_losses_devtest.csv`, its manifest and the console log.
+  `rep_losses_devtest_arrays/` stays untracked.
