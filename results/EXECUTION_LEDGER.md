@@ -381,3 +381,40 @@ The full record is in `results/phase5_gate_b_execution.md` (entries E1–E8) and
   - ledger entries L15 and L16.
 
   `results/qb/pilot_losses_arrays/*.npy` is not committed, by precedent; its hashes are in the manifest.
+
+## L17 — Phase 2: final independent scientific audit (PASS)
+
+- **Date:** 2026-12-10. **HEAD:** `3fa3808`, clean. Analysis only: no model run, and no frozen file or output
+  changed.
+- **New independent code:** `results/final_audit/phase2_independent_checks.py`. It imports numpy and scipy only. It
+  uses a Dirichlet window bootstrap, t intervals and TOST, its own sign-flip, Holm and BH. Status PASS, 0 failures,
+  28 s.
+- **Reproduced:**
+  - PE-A and S1–S3: means and d_z identical; intervals within 9e-5; p at the floor; verdict SUPPORTED;
+  - the denominators;
+  - BH on frozen p: 551 of 630;
+  - the D1 clean PE-A;
+  - run identities, and the timeline showing no test output fed into any selection or fit;
+  - the Q-B differences.
+
+  Every checksum set re-verifies (`results/final_audit/checksum_reverification.log`).
+- **Report:** `results/final_independent_scientific_audit.md`. Discrepancies A–H; none affects PE-A, S1–S3 or Q-B.
+- **Correction:** `results/final_QB_execution_report.md` gained a dated §7 addendum covering prior exposure (P4),
+  deviations and limitations. Sections 1–6 are unchanged.
+- **Hashes:** `results/final_audit/SHA256SUMS` (repository-root paths).
+- **Open disclosure items before the manuscript:** R6 (a deviations entry for the s2/s3 provenance reruns) and R9
+  (stale documents).
+
+## L18 — Phase 3: optional-experiments decision memo
+
+- **Date:** 2026-12-10. **HEAD:** `3fa3808`. A document only; nothing run.
+- **Memo:** `results/optional_experiments_decision_memo.md`. Classifications:
+  - H: future work;
+  - OOD: future work;
+  - efficiency benchmark: not justified for this paper;
+  - Q-B swiglu seeds 2–3 (outside the master list): useful but optional, as the only extension bearing on a reported
+    finding (P1).
+- **Descriptive context computed from accepted outputs:** moa test NLL is 4.1006 / 4.0783 / 4.0981 for s1–s3
+  (range 0.022); swiglu_s1 is 4.0284.
+- **Next:** STOP for the researcher. Decisions: the commit of Phase 2 and 3 documents; agreement with the
+  classifications; whether to run the swiglu seed replication; R6 and R9 before the manuscript.

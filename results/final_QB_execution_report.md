@@ -125,3 +125,30 @@ The ordering at 30M tokens differs. Nothing here identifies why, and no explanat
 | `results/qb/pilot_losses.manifest.json` | recorded in ledger L15 |
 | arm `final.pt` files | in `results/qb/provenance/<arm>.postflight.json` and the evaluation manifest |
 | frozen files after evaluation | `analysis_plan.md` `317bdbd9…`, `FROZEN.json` `b4769be3…`, `deviations.md` `40b32d2e…`, `aggregate_test/primary.json` `da02c6e5…`, moa_s1 test `native_nll.npy` `23f6dabf…` (unchanged) |
+
+## 7. Addendum (2026-12-10, Phase 2 audit): disclosures omitted above
+
+The Phase 2 audit (`results/final_independent_scientific_audit.md`) found that this report left out three items
+required by the master prompt (§5.4: "deviations, and limitations") and by the disclosure matrix
+(`results/stage7_deviation_disclosure_matrix.md`, P4). They are added here. Sections 1–6 are unchanged.
+
+- **Prior exposure (P4).** Before any Q-B arm was trained, the researcher and the agent had seen two things:
+  - the moa_s1 test NLL (Q-A, 2026-12-08);
+  - the 3M-token LR-sweep dev losses (2026-12-05).
+
+  Every Q-B setting was fixed beforehand and not changed afterwards: arms, seed, token budget, LR (sweep commit
+  `2c3d62f`), and the queue (`configs/train/pilot_qb.queue`, hash-checked by the launcher). The only Q-B decision
+  made after Q-A results were known is D5, the interval method. It changes no point estimate.
+- **Deviations affecting Q-B:**
+  - D5 (`prereg/deviations.md`): the window-cluster interval is primary and the token bootstrap is the
+    sensitivity analysis;
+  - the swiglu_s1 resume after the battery shutdown, which was verified bit-identical over 111 steps and so is an
+    operational event, not a deviation.
+- **Limitations:**
+  - One training seed per arm, so between-seed variance is unknown. The 3M-token sweep ordering (moa best) differs
+    from the 30M ordering (swiglu best), a reminder that orderings at this scale may not be stable.
+  - Single corpus (WikiText-103), small models (about 3.3M parameters) and a 30M-token budget on CPU.
+  - All arms share one LR (0.002), which the sweep selected for each swept arm; gain and comp inherit it by rule.
+    Each arm's optimum at 30M tokens is unknown.
+  - Q-B measures terminal loss only. It says nothing about why any arm is better, and nothing about Q-A's
+    mechanism.

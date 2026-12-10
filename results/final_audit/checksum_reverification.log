@@ -1,0 +1,36 @@
+== stage1 inputs (repo root)
+OK
+== stage2
+OK
+== stage3
+OK
+== results/qa_archive/moa_s2_gitdirty_20261207.SHA256SUMS
+OK
+== results/qa_archive/moa_s2_test_gitdirty_20261209.SHA256SUMS
+OK
+== results/qa_archive/moa_s2_test_gitdirty_20261209.logs.SHA256SUMS
+sha256sum: results/phase5_drive_moa_s2_test.log: No such file or directory
+results/phase5_drive_moa_s2_test.log: FAILED open or read
+sha256sum: results/phase5_hashes_before_moa_s2.txt: No such file or directory
+results/phase5_hashes_before_moa_s2.txt: FAILED open or read
+sha256sum: results/phase5_hashes_after_moa_s2.txt: No such file or directory
+results/phase5_hashes_after_moa_s2.txt: FAILED open or read
+sha256sum: WARNING: 3 listed files could not be read
+== results/qa_archive/moa_s3_test_gitdirty_20261209.SHA256SUMS
+OK
+== results/qa_archive/moa_s3_test_gitdirty_20261209.logs.SHA256SUMS
+sha256sum: results/phase5_drive_moa_s3_test.log: No such file or directory
+results/phase5_drive_moa_s3_test.log: FAILED open or read
+sha256sum: results/phase5_hashes_before_moa_s3.txt: No such file or directory
+results/phase5_hashes_before_moa_s3.txt: FAILED open or read
+sha256sum: results/phase5_hashes_after_moa_s3.txt: No such file or directory
+results/phase5_hashes_after_moa_s3.txt: FAILED open or read
+sha256sum: WARNING: 3 listed files could not be read
+== phase7_qb_prep (repo root)
+OK
+OK  results/qa_archive/moa_s2_test_gitdirty_20261209/phase5_drive_moa_s2_test.log (listed as results/phase5_drive_moa_s2_test.log)
+OK  results/qa_archive/moa_s2_test_gitdirty_20261209/phase5_hashes_before_moa_s2.txt (listed as results/phase5_hashes_before_moa_s2.txt)
+OK  results/qa_archive/moa_s2_test_gitdirty_20261209/phase5_hashes_after_moa_s2.txt (listed as results/phase5_hashes_after_moa_s2.txt)
+OK  results/qa_archive/moa_s3_test_gitdirty_20261209/phase5_drive_moa_s3_test.log (listed as results/phase5_drive_moa_s3_test.log)
+OK  results/qa_archive/moa_s3_test_gitdirty_20261209/phase5_hashes_before_moa_s3.txt (listed as results/phase5_hashes_before_moa_s3.txt)
+OK  results/qa_archive/moa_s3_test_gitdirty_20261209/phase5_hashes_after_moa_s3.txt (listed as results/phase5_hashes_after_moa_s3.txt)
