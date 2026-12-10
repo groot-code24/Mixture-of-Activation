@@ -1,6 +1,6 @@
 # MoA-Causal: An Inference-Time Intervention Analysis of Token-Adaptive Activation Routing in Transformer Feed-Forward Networks
 
-*Draft v0.3, 2026-12-11. Anonymous authors (double-blind draft). Not submitted.*
+*Draft v0.3.1, 2026-12-11. Anonymous authors (double-blind draft). Not submitted.*
 
 > **Draft status.** Every number in this draft is transcribed from a verified result file named in Appendix C.
 > v0.3 revises v0.2 (git commit `745c68b`); Appendix F lists the changes. No result or verdict changed; three
@@ -1009,15 +1009,15 @@ typed by hand.
 
 | Item | File (in `paper/`) | Source | Section |
 |---|---|---|---|
-| Figure 1. Design and interventions | `figures/fig01_design.png` | schematic of §4 and §8; no data | §4 |
+| Figure 1. Design and interventions | `figures/fig01_design.png` | schematic of §4 and §8; no data plotted (split sizes and counts in its labels are read from `prereg/FROZEN.json` and result files) | §4 |
 | Figure 2. bi-MoA FFN and gain/composition | `figures/fig02_moa_ffn.png` | schematic of §5.2; no data | §5.2 |
 | Figure 3. PE-A by seed | `figures/fig03_pea.png` | `results/qa/aggregate_test/primary.json` | §10.1 |
 | Figure 4. Constant and token-table gates | `figures/fig04_static_gates.png` | `results/qa/moa_s{1,2,3}/test/summary.csv` | §11.1 |
 | Figure 5. Gate shuffling | `figures/fig05_shuffling.png` | `results/qa/aggregate_test/exploratory_qa.csv`, `secondary.csv` | §11.2 |
-| Figure 6. Gain vs composition | `figures/fig06_gain_comp.png` | `results/qa/moa_s{1,2,3}/test/summary.csv`, `secondary.csv` | §10.2 |
+| Figure 6. Gain vs composition, and by layer | `figures/fig06_gain_comp.png` | `results/qa/moa_s{1,2,3}/test/summary.csv` (panel A); `results/qa/aggregate_test/exploratory_all.csv` (panel B, E4) | §10.2 |
 | Figure 7. D1 all vs clean tokens | `figures/fig07_d1.png` | `results/phase6_stage3/out/d1_independent.csv` | §14.1 |
 | Figure 8. Q-B and SwiGLU replication | `figures/fig08_qb.png` | `results/qb/pilot_losses.csv`, `results/qb_swiglu_rep/rep_losses_devtest.csv` | §12, §13 |
-| Figure 9. Routing descriptives | `figures/fig09_routing.png` | `results/qa/aggregate_test/routing_descriptives.csv` | §11.5 |
+| Figure 9. Routing descriptives and frequency quintiles | `figures/fig09_routing.png` | `results/qa/aggregate_test/routing_descriptives.csv` (panels A–C); `results/qa/aggregate_test/e5_categories.csv` (panel D) | §11.5 |
 | Table files | `tables/` | the same files; `paper/tables/INDEX.md` maps each file to the manuscript table it reproduces | — |
 
 ## Appendix F. Changes from v0.2 (commit `745c68b`)
@@ -1041,3 +1041,6 @@ decimal place. Changes:
 - §19 was rewritten to state what has and has not been verified.
 - Figure references 2–8 were added; Appendix E lists every figure's source. Appendix C, D and the Appendix A
   disclosures were updated.
+
+**v0.3.1 (Phase 6).** Appendix E now lists every source file each figure reads: Figure 6 panel B reads
+`exploratory_all.csv` (it had listed `secondary.csv`), and Figure 9 panel D reads `e5_categories.csv`. No other change.
