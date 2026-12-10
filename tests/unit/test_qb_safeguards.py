@@ -301,7 +301,10 @@ def test_eval_happy_path_reuses_reference_and_reports_both_intervals(tree, tmp_p
     n_dev = (T * 20) // T
     assert [c for c in calls if c[0] == "moa_s1"] == [("moa_s1", n_dev)]
     man = json.loads(res["manifest"].read_text())
-    assert man["dev_consistency_check"]["bit_identical"] is True
+    assert list(man["dev_consistency_check"]) == ["moa_s1"]
+    assert man["dev_consistency_check"]["moa_s1"]["bit_identical"] is True
+    assert man["reference"]["moa_s1"]["arms"] == list(tree.arms)
+    assert set(df.reference) == {"moa_s1"}
     assert man["statistics"]["hypothesis_tests"].startswith("none")
     assert set(man["outputs"]["arrays"]) == {f"{a}_{s}_nll.npy" for a in tree.arms for s in ("dev", "test")}
     ref_row = df[(df.arm == "moa_s1") & (df.split == "test")].iloc[0]
@@ -471,3 +474,140 @@ def test_real_rep_queue_resolves_to_paired_moa_settings():
         cfg = qc.resolve_spec(REPO, run_id, ov)
         assert qc.check_resolved(spec, run_id, cfg) == []
         assert qc.total_steps(cfg) == 1831
+
+
+# ============================================================================ evaluator: swiglu replication profile
+def add_rep_references(rep_tree):
+    """Accepted Q-A dev/test arrays for moa_s2 and moa_s3, as the Q-A harness leaves them; hashes into the spec."""
+    from moa_causal.data.wikitext import load_split
+    from moa_causal.evaluation.runner import all_windows
+
+    root = rep_tree.root
+    for k in (2, 3):
+        rd = root / f"results/runs/moa_s{k}"
+        rep_tree.extra_ref_nll_sha256[f"moa_s{k}"] = {}
+        for s in ("dev", "test"):
+            arr = eval_qb.per_token_nll(rd, all_windows(load_split(root / "data", s), T))
+            qd = root / f"results/qa/moa_s{k}" / s
+            qd.mkdir(parents=True)
+            np.save(qd / "native_nll.npy", arr)
+            rep_tree.extra_ref_nll_sha256[f"moa_s{k}"][s] = qc.sha256_file(qd / "native_nll.npy")
+            (qd / "manifest.json").write_text(json.dumps({
+                "git": {"sha": "qa", "dirty": False}, "config": {"split": s},
+                "provenance": {"train": {"final_pt_sha256": rep_tree.extra_ref_final_sha256[f"moa_s{k}"]}}}))
+    git(root, "add", "-A")
+    git(root, "commit", "-q", "-m", "rep refs")
+    return rep_tree
+
+
+@pytest.fixture
+def rep_eval_tree(rep_tree, tmp_path):
+    spec = add_rep_references(rep_tree)
+    train_all(spec, tmp_path)
+    return spec
+
+
+def run_rep_eval(spec, name="rep", **kw):
+    args = dict(splits=["dev"], arms=list(spec.arms), partial_reason=None, B=200, threads=1)
+    args.update(kw)
+    return eval_qb.evaluate(spec, args["splits"], args["arms"], args["partial_reason"],
+                            spec.root / "results/qb_swiglu_rep" / name, args["B"], args["threads"])
+
+
+def test_rep_eval_pairs_each_arm_with_its_own_moa_seed(rep_eval_tree, monkeypatch):
+    spec = rep_eval_tree
+    calls = []
+    real = eval_qb.per_token_nll
+    monkeypatch.setattr(eval_qb, "per_token_nll", lambda d, w, bs=32: calls.append((Path(d).name, w.shape[0]))
+                        or real(d, w, bs))
+    res = run_rep_eval(spec, splits=["dev", "test"])
+    import pandas as pd
+
+    df = pd.read_csv(res["csv"])
+    arm_rows = df[df.source == "computed"].set_index(["arm", "split"])
+    for k in (2, 3):
+        for s in ("dev", "test"):
+            row = arm_rows.loc[(f"swiglu_s{k}", s)]
+            assert row.reference == f"moa_s{k}"
+            ref = np.load(spec.root / f"results/qa/moa_s{k}/{s}/native_nll.npy").astype(np.float64)
+            x = np.load(spec.root / f"results/qb_swiglu_rep/rep_arrays/swiglu_s{k}_{s}_nll.npy").astype(np.float64)
+            assert row.diff_vs_moa == pytest.approx((x - ref).mean(), abs=1e-12)
+    assert set(df[df.source != "computed"].arm) == {"moa_s2", "moa_s3"}  # moa_s1 is not a reference here
+    # each paired reference is recomputed once, on dev only; moa_s1 is never touched
+    n_dev = (T * 20) // T
+    assert sorted(c for c in calls if c[0].startswith("moa")) == [("moa_s2", n_dev), ("moa_s3", n_dev)]
+    man = json.loads(res["manifest"].read_text())
+    assert set(man["dev_consistency_check"]) == {"moa_s2", "moa_s3"}
+    assert all(v["bit_identical"] for v in man["dev_consistency_check"].values())
+    assert man["reference"]["moa_s2"]["arms"] == ["swiglu_s2"] and man["reference"]["moa_s3"]["arms"] == ["swiglu_s3"]
+    assert man["reference"]["moa_s3"]["final_pt_sha256"] == spec.extra_ref_final_sha256["moa_s3"]
+
+
+def test_rep_eval_dev_only_opens_no_test_reference(rep_eval_tree):
+    res = run_rep_eval(rep_eval_tree, splits=["dev"])
+    man = json.loads(res["manifest"].read_text())
+    assert all(list(v["per_split"]) == ["dev"] for v in man["reference"].values())
+    assert set(man["outputs"]["arrays"]) == {"swiglu_s2_dev_nll.npy", "swiglu_s3_dev_nll.npy"}
+
+
+def test_rep_eval_fails_on_paired_reference_hash_mismatch(rep_eval_tree):
+    rep_eval_tree.extra_ref_nll_sha256["moa_s3"]["dev"] = "3" * 64
+    with pytest.raises(eval_qb.QBError, match="reference moa_s3 dev: native_nll.npy sha256"):
+        run_rep_eval(rep_eval_tree)
+    assert not (rep_eval_tree.root / "results/qb_swiglu_rep/rep.csv").exists()
+
+
+def test_rep_eval_fails_when_paired_reference_not_reproduced(rep_eval_tree):
+    spec = rep_eval_tree
+    p = spec.root / "results/qa/moa_s3/dev/native_nll.npy"
+    arr = np.load(p)
+    arr[0, 0] += 0.01
+    np.save(p, arr)
+    spec.extra_ref_nll_sha256["moa_s3"]["dev"] = qc.sha256_file(p)
+    git(spec.root, "commit", "-q", "-am", "perturbed")
+    with pytest.raises(eval_qb.QBError, match="dev consistency check failed for moa_s3"):
+        run_rep_eval(spec)
+
+
+def test_rep_eval_fails_on_undeclared_reference(rep_eval_tree):
+    rep_eval_tree.ref_for = dict(rep_eval_tree.ref_for, swiglu_s3="moa_s9")
+    with pytest.raises(eval_qb.QBError, match="moa_s9"):
+        run_rep_eval(rep_eval_tree)
+
+
+def test_rep_eval_fails_when_paired_moa_checkpoint_changed(rep_eval_tree):
+    rep_eval_tree.extra_ref_final_sha256["moa_s2"] = "4" * 64
+    with pytest.raises(eval_qb.QBError, match="moa_s2"):
+        run_rep_eval(rep_eval_tree)
+
+
+def test_eval_main_profiles_select_spec_and_output(monkeypatch):
+    seen = {}
+
+    def fake_evaluate(spec, splits, arms, partial_reason, out_stem, B, threads, **kw):
+        seen.update(spec=spec, splits=splits, arms=arms, out=out_stem)
+        return {"rows": []}
+
+    monkeypatch.setattr(eval_qb, "evaluate", fake_evaluate)
+    assert eval_qb.main(["--profile", "swiglu_rep", "--splits", "dev"]) == 0
+    assert seen["arms"] == ["swiglu_s2", "swiglu_s3"] and seen["splits"] == ["dev"]
+    assert seen["out"] == eval_qb.ROOT / "results/qb_swiglu_rep/rep_losses"
+    assert seen["spec"].ref_run_for("swiglu_s3") == "moa_s3"
+    assert eval_qb.main(["--splits", "dev"]) == 0
+    assert seen["arms"] == list(qc.QB_ARMS) and seen["out"] == eval_qb.ROOT / "results/qb/pilot_losses"
+    assert seen["spec"].ref_run_for("swiglu_s1") == "moa_s1"
+
+
+def test_real_rep_spec_reference_hashes_match_protocol_and_files():
+    """Read-only: the declared moa_s2/moa_s3 reference hashes are the ones committed in the protocol."""
+    spec = qc.swiglu_rep_spec()
+    protocol = (REPO / "results/qb_swiglu_rep/PROTOCOL.md").read_text(encoding="utf-8")
+    for run in ("moa_s2", "moa_s3"):
+        for s in ("dev", "test"):
+            h = spec.ref_nll_sha256_for(run)[s]
+            assert h in protocol
+            p = REPO / f"results/qa/{run}/{s}/native_nll.npy"
+            if p.exists():  # the arrays are not in git; check them when present
+                assert qc.sha256_file(p) == h
+    assert spec.ref_final_sha256_for("moa_s1") == qc.Spec().ref_final_sha256
+    assert spec.ref_final_sha256_for("moa_s9") is None and spec.ref_nll_sha256_for("moa_s9") == {}

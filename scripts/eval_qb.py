@@ -1,10 +1,17 @@
-"""Q-B pilot (prereg §6, PE-B): dev and test loss per training arm. Single seed, descriptive only.
+"""Q-B (prereg §6, PE-B): dev and test loss per training arm, against its moa reference. Descriptive only.
 
-    python scripts/eval_qb.py --splits dev test
+    python scripts/eval_qb.py --splits dev test                          # pilot: 4 arms vs moa_s1
+    python scripts/eval_qb.py --profile swiglu_rep --splits dev          # D7 replication: swiglu_s<k> vs moa_s<k>
+
+Profiles (as in `scripts/qb_launch.py`):
+- `pilot` (default): the preregistered Q-B pilot. Every arm is compared with moa_s1. Output `results/qb/pilot_losses`.
+- `swiglu_rep`: the exploratory, post hoc swiglu seed replication (prereg/deviations.md D7;
+  results/qb_swiglu_rep/PROTOCOL.md). Each swiglu_s<k> is compared with moa_s<k>, the moa run with the same seed and
+  data order. Output `results/qb_swiglu_rep/rep_losses`. The test split is evaluated only after separate approval.
 
 What it reports:
-- Per arm: mean per-token NLL and the difference from the moa_s1 reference, as arm − moa_s1; positive means the arm is
-  worse than MoA.
+- Per arm: mean per-token NLL and the difference from the arm's reference (column `reference`), as arm − reference;
+  positive means the arm is worse than MoA.
 - Two 95% intervals, in separate columns:
   - **window-cluster bootstrap:** resamples evaluation windows;
   - **token bootstrap:** resamples tokens independently, as worded in plan §6.
@@ -13,17 +20,18 @@ What it reports:
 - No hypothesis test and no p-value: PE-B declares none.
 
 Safeguards (master execution prompt §5.2; `results/stage7_QB_preexecution_checklist.md` C7 and C8):
-- **Missing arms:** every expected arm (la_s1, swiglu_s1, gain_s1, comp_s1) must be present and pass its
-  provenance checks, or the script stops. Nothing is skipped silently. A subset needs `--partial-reason`, which is
+- **Missing arms:** every expected arm of the profile (pilot: la_s1, swiglu_s1, gain_s1, comp_s1) must be present
+  and pass its provenance checks, or the script stops. Nothing is skipped silently. A subset needs `--partial-reason`, which is
   recorded.
 - **Clean inputs:** the tracked tree must be clean, and FROZEN.json, tokenizer and split hashes must match.
-- **Arm provenance:** each arm needs a passing `results/qb/provenance/<arm>.postflight.json`, with `final.pt`,
-  manifest and DONE unchanged since, a clean manifest, the plan's ffn, lr, tokens and seed, and FROZEN data hashes.
-- **Reference reuse:** the moa_s1 reference is the accepted Q-A array `results/qa/moa_s1/<split>/native_nll.npy`,
-  checked by hash, shape and its Q-A manifest. moa_s1 is not evaluated on test again (plan §10: once per model,
-  intervention and seed).
-- **Dev consistency check:** on dev only, this harness recomputes moa_s1 and must reproduce the accepted array. It
-  runs before any arm is evaluated.
+- **Arm provenance:** each arm needs a passing `<arm>.postflight.json` in the profile's provenance directory, with
+  `final.pt`, manifest and DONE unchanged since, a clean manifest, the expected ffn, lr, tokens and seed, and FROZEN
+  data hashes.
+- **Reference reuse:** each reference is the accepted Q-A array `results/qa/<ref>/<split>/native_nll.npy`, checked by
+  hash, shape and its Q-A manifest. No reference is evaluated on test again (plan §10: once per model, intervention
+  and seed).
+- **Dev consistency check:** on dev only, this harness recomputes every reference in use and must reproduce its
+  accepted array. It runs before any arm is evaluated.
 - **No overwrites:** outputs are never overwritten; the script stops if any exists.
 - **Manifest:** a manifest records the command, times, git state, environment, threads, seeds, every input hash and
   every output hash.
@@ -126,38 +134,45 @@ def evaluate(spec: qc.Spec, splits, arms, partial_reason, out_stem: Path, B: int
     torch.use_deterministic_algorithms(True)
     data_dir = spec.root / "data"
     T = spec.window_len
-    rows, ref_recs, arrays = [], {}, {}
+    rows, arrays = [], {}
+    refs = list(dict.fromkeys(spec.ref_run_for(a) for a in arms))  # each arm's reference, in arm order
+    ref_recs = {r: {} for r in refs}
 
-    # ---- dev consistency check: this harness must reproduce the accepted moa_s1 dev array
+    # ---- dev consistency check: this harness must reproduce every reference's accepted dev array
     dev_win = all_windows(load_split(data_dir, "dev"), T)
-    ref_dev, rr_dev, ff = qc.verify_reference(spec, "dev", dev_win.shape[0])
-    if ff:
-        raise QBError("; ".join(ff))
-    re_dev = per_token_nll(spec.runs / spec.ref_run, dev_win)
-    max_abs = float(np.abs(re_dev.astype(np.float64) - ref_dev.astype(np.float64)).max())
-    consistency = {"max_abs_diff": max_abs, "bit_identical": bool(np.array_equal(re_dev, ref_dev)),
-                   "tolerance": DEV_REF_TOL}
-    if max_abs > DEV_REF_TOL:
-        raise QBError(f"dev consistency check failed: max |recomputed − accepted| = {max_abs} > {DEV_REF_TOL}")
+    ref_arr, consistency = {}, {}
+    for r in refs:
+        ref_dev, rr_dev, ff = qc.verify_reference(spec, "dev", dev_win.shape[0], ref_run=r)
+        if ff:
+            raise QBError("; ".join(ff))
+        re_dev = per_token_nll(spec.runs / r, dev_win)
+        max_abs = float(np.abs(re_dev.astype(np.float64) - ref_dev.astype(np.float64)).max())
+        consistency[r] = {"max_abs_diff": max_abs, "bit_identical": bool(np.array_equal(re_dev, ref_dev)),
+                          "tolerance": DEV_REF_TOL}
+        if max_abs > DEV_REF_TOL:
+            raise QBError(f"dev consistency check failed for {r}: max |recomputed − accepted| = {max_abs} > "
+                          f"{DEV_REF_TOL}")
+        ref_arr[(r, "dev")], ref_recs[r]["dev"] = ref_dev, rr_dev
 
     for split in splits:
-        if split == "dev":
-            win, ref, rr = dev_win, ref_dev, rr_dev
-        else:
-            win = all_windows(load_split(data_dir, split), T)
-            ref, rr, ff = qc.verify_reference(spec, split, win.shape[0])
-            if ff:
-                raise QBError("; ".join(ff))
-        ref_recs[split] = rr
-        ref64 = ref.astype(np.float64)
-        rows.append({"split": split, "arm": spec.ref_run, "ffn": "moa", "nll": float(ref64.mean()),
-                     "ppl": float(np.exp(ref64.mean())), "source": "accepted Q-A native_nll.npy"})
+        win = dev_win if split == "dev" else all_windows(load_split(data_dir, split), T)
+        for r in refs:
+            if (r, split) not in ref_arr:
+                ref, rr, ff = qc.verify_reference(spec, split, win.shape[0], ref_run=r)
+                if ff:
+                    raise QBError("; ".join(ff))
+                ref_arr[(r, split)], ref_recs[r][split] = ref, rr
+            ref64 = ref_arr[(r, split)].astype(np.float64)
+            rows.append({"split": split, "arm": r, "ffn": "moa", "reference": r, "nll": float(ref64.mean()),
+                         "ppl": float(np.exp(ref64.mean())), "source": "accepted Q-A native_nll.npy"})
         for a in arms:
+            r = spec.ref_run_for(a)
             x = per_token_nll(spec.runs / a, win)
             arrays[(a, split)] = x
-            iv = intervals(x.astype(np.float64) - ref64, B, seed_window, seed_token)
-            rows.append({"split": split, "arm": a, "ffn": spec.arms[a], "nll": float(x.astype(np.float64).mean()),
-                         "ppl": float(np.exp(x.astype(np.float64).mean())), "source": "computed", **iv})
+            iv = intervals(x.astype(np.float64) - ref_arr[(r, split)].astype(np.float64), B, seed_window, seed_token)
+            rows.append({"split": split, "arm": a, "ffn": spec.arms[a], "reference": r,
+                         "nll": float(x.astype(np.float64).mean()), "ppl": float(np.exp(x.astype(np.float64).mean())),
+                         "source": "computed", **iv})
     # ---- write outputs (new files only)
     import pandas as pd
 
@@ -174,10 +189,12 @@ def evaluate(spec: qc.Spec, splits, arms, partial_reason, out_stem: Path, B: int
     man = {"script": "scripts/eval_qb.py", "command": argv or sys.argv, "start": t_start, "end": qc.now(),
            "git": g, "env": qc.env_record(), "threads": threads, "splits": splits, "arms": arms,
            "partial_reason": partial_reason, "frozen": frozen, "arms_provenance": arm_recs,
-           "reference": {"run": spec.ref_run, "final_pt_sha256": spec.ref_final_sha256, "per_split": ref_recs},
+           "reference": {r: {"final_pt_sha256": spec.ref_final_sha256_for(r), "per_split": ref_recs[r],
+                             "arms": [a for a in arms if spec.ref_run_for(a) == r]} for r in refs},
            "dev_consistency_check": consistency,
            "statistics": {"B": B, "seed_window_bootstrap": seed_window, "seed_token_bootstrap": seed_token,
-                          "interval": "95% percentile", "difference": "arm minus moa_s1 per token",
+                          "interval": "95% percentile",
+                          "difference": "arm minus its reference (column 'reference') per token",
                           "primary_interval": "per D5 decision (not set by this script)",
                           "hypothesis_tests": "none (PE-B declares no test)"},
            "outputs": {"csv": {"path": csv_p.name, "sha256": qc.sha256_file(csv_p)}, "arrays": arr_hashes}}
@@ -185,18 +202,26 @@ def evaluate(spec: qc.Spec, splits, arms, partial_reason, out_stem: Path, B: int
     return {"csv": csv_p, "manifest": man_p, "rows": rows}
 
 
+PROFILES = {"pilot": (qc.Spec, "results/qb/pilot_losses"),
+            "swiglu_rep": (qc.swiglu_rep_spec, "results/qb_swiglu_rep/rep_losses")}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--profile", choices=tuple(PROFILES), default="pilot")
     ap.add_argument("--splits", nargs="+", choices=["dev", "test"], required=True)
-    ap.add_argument("--arms", nargs="+", default=list(qc.QB_ARMS))
+    ap.add_argument("--arms", nargs="+", default=None, help="default: every arm of the profile")
     ap.add_argument("--partial-reason", default=None)
-    ap.add_argument("--out", default="results/qb/pilot_losses")
+    ap.add_argument("--out", default=None, help="default: the profile's output stem")
     ap.add_argument("--B", type=int, default=10_000)
     ap.add_argument("--threads", type=int, default=4, help="4 = the Q-A harness setting that produced the reference")
     a = ap.parse_args(argv)
-    spec = qc.Spec()
+    make_spec, default_out = PROFILES[a.profile]
+    spec = make_spec()
+    arms = a.arms if a.arms is not None else list(spec.arms)
     try:
-        res = evaluate(spec, a.splits, a.arms, a.partial_reason, ROOT / a.out, a.B, a.threads)
+        res = evaluate(spec, a.splits, arms, a.partial_reason, ROOT / (a.out or default_out), a.B, a.threads,
+                       argv=argv)
     except QBError as e:
         print("STOP:", e, flush=True)
         return 1

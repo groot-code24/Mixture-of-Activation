@@ -68,6 +68,7 @@ class Spec:
     arm_expected: dict = field(default_factory=dict)  # arm -> extra expected values, e.g. {"seed": 2}
     ref_for: dict = field(default_factory=dict)  # arm -> run whose config it must equal (default ref_run)
     extra_ref_final_sha256: dict = field(default_factory=dict)  # further reference runs that must be unchanged
+    extra_ref_nll_sha256: dict = field(default_factory=dict)  # run -> {split: sha256} of its accepted Q-A native_nll
     prov_rel: str = "results/qb/provenance"
 
     def expected_for(self, run_id: str) -> dict:
@@ -75,6 +76,14 @@ class Spec:
 
     def ref_run_for(self, run_id: str) -> str:
         return self.ref_for.get(run_id, self.ref_run)
+
+    def ref_final_sha256_for(self, ref_run: str):
+        """Expected final.pt hash of a reference run; None if the run is not a declared reference."""
+        return self.ref_final_sha256 if ref_run == self.ref_run else self.extra_ref_final_sha256.get(ref_run)
+
+    def ref_nll_sha256_for(self, ref_run: str) -> dict:
+        """Expected {split: sha256} of a reference run's accepted Q-A native_nll.npy ({} if undeclared)."""
+        return self.ref_nll_sha256 if ref_run == self.ref_run else self.extra_ref_nll_sha256.get(ref_run, {})
 
     @property
     def runs(self) -> Path:
@@ -108,6 +117,13 @@ def swiglu_rep_spec(**kw) -> Spec:
         extra_ref_final_sha256={
             "moa_s2": "f7c93c04cf1e08b29a6efa198df9d2e87c5c38c5d85819b9506a3d44765687bd",
             "moa_s3": "b3567ef7d6d4802cca5d6ddfe31ae7d46cbb07f7a42eae2ae8d7f9d6aabdc305",
+        },
+        # accepted Q-A native per-token NLL of each paired reference (results/qb_swiglu_rep/PROTOCOL.md table)
+        extra_ref_nll_sha256={
+            "moa_s2": {"dev": "1e6027f1bf92f824ab49af37734f638b0cd4dcf899ca9934df6a8170f70bb376",
+                       "test": "5a104c335da86157cd045071c590212771cb0d3f783142e9be54246665ab2097"},
+            "moa_s3": {"dev": "2be5f6b7a5e7e64241f347569be47ceef82d765001dce7ca48d6243b6001c02a",
+                       "test": "3680a84b1890860dc4d73c425e34a855ec144ba948e34d32d03c39acbf5aabec"},
         },
         prov_rel="results/qb_swiglu_rep/provenance",
         source_globs=SOURCE_GLOBS + (SWIGLU_REP_QUEUE,),
@@ -426,29 +442,38 @@ def verify_arm_for_eval(spec: Spec, run_id: str) -> tuple[dict, list[str]]:
             "train_git_sha": man.get("git", {}).get("sha"), "launch_sha": rec.get("launch_sha")}, f
 
 
-def verify_reference(spec: Spec, split: str, n_windows: int):
-    """The accepted Q-A native per-token NLL for the reference run, checked by hash, shape and Q-A manifest."""
+def verify_reference(spec: Spec, split: str, n_windows: int, ref_run: str | None = None):
+    """The accepted Q-A native per-token NLL of a reference run, checked by hash, shape and Q-A manifest.
+
+    ``ref_run`` defaults to ``spec.ref_run`` (moa_s1, the pilot). Any other reference must be declared in
+    ``spec.extra_ref_final_sha256`` and ``spec.extra_ref_nll_sha256``.
+    """
     import numpy as np
 
+    run = ref_run or spec.ref_run
+    tag = f"reference {run} {split}"
+    want_final, want_nll = spec.ref_final_sha256_for(run), spec.ref_nll_sha256_for(run).get(split)
+    if want_final is None or want_nll is None:
+        return None, {}, [f"{tag}: not a declared reference (final.pt or native_nll {split} hash missing from spec)"]
     f = []
     f += check_reference_untouched(spec)
-    qd = spec.root / "results" / "qa" / spec.ref_run / split
+    qd = spec.root / "results" / "qa" / run / split
     arr_p, man_p = qd / "native_nll.npy", qd / "manifest.json"
     if not arr_p.exists() or not man_p.exists():
-        return None, {}, f + [f"reference {split}: {arr_p.name} or manifest.json missing"]
+        return None, {}, f + [f"{tag}: {arr_p.name} or manifest.json missing"]
     h = sha256_file(arr_p)
-    if h != spec.ref_nll_sha256.get(split):
-        f.append(f"reference {split}: native_nll.npy sha256 {h} != {spec.ref_nll_sha256.get(split)}")
+    if h != want_nll:
+        f.append(f"{tag}: native_nll.npy sha256 {h} != {want_nll}")
     man = json.loads(man_p.read_text())
     prov = man.get("provenance", {})
-    if prov.get("train", {}).get("final_pt_sha256") != spec.ref_final_sha256:
-        f.append(f"reference {split}: Q-A manifest final_pt_sha256 differs from {spec.ref_run} final.pt")
+    if prov.get("train", {}).get("final_pt_sha256") != want_final:
+        f.append(f"{tag}: Q-A manifest final_pt_sha256 differs from {run} final.pt")
     if man.get("git", {}).get("dirty") is not False:
-        f.append(f"reference {split}: Q-A manifest git.dirty is {man.get('git', {}).get('dirty')!r}")
+        f.append(f"{tag}: Q-A manifest git.dirty is {man.get('git', {}).get('dirty')!r}")
     if man.get("config", {}).get("split") != split:
-        f.append(f"reference {split}: Q-A manifest split is {man.get('config', {}).get('split')!r}")
+        f.append(f"{tag}: Q-A manifest split is {man.get('config', {}).get('split')!r}")
     arr = np.load(arr_p)
     if arr.shape != (n_windows, spec.window_len):
-        f.append(f"reference {split}: shape {arr.shape} != {(n_windows, spec.window_len)}")
+        f.append(f"{tag}: shape {arr.shape} != {(n_windows, spec.window_len)}")
     return arr, {"native_nll_sha256": h, "qa_manifest_sha256": sha256_file(man_p),
                  "qa_git_sha": man.get("git", {}).get("sha")}, f
