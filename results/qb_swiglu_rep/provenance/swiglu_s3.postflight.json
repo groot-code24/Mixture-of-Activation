@@ -1,0 +1,14 @@
+{
+  "run_id": "swiglu_s3",
+  "checked_at": "2026-12-11T02:47:28+05:30",
+  "launch_sha": "57d4c0f04fbe826ba5873bcbc48cf16b38af63b5",
+  "expected_steps": 1831,
+  "DONE_sha256": "3b05e26d1bbecd8075f938561ccd8d71f0d4ea21813d8c6d2d4757a540bc9b3e",
+  "final.pt_sha256": "7bcf33bbb77059182b9c991abfca63bad6a8c65c9407e93b96ab3a27f3a80d14",
+  "manifest.json_sha256": "5025b2bfbaf72a60580a1db3ff3cf75a8b639760d1957b68f0bdfe10285f7d34",
+  "train_log.jsonl_sha256": "50aefb3d4716d18791497ba7aa261dc5ac0d5ad5e090a7264b13d522af05d761",
+  "checkpoint.pt_sha256": "c7cf8749297128180d7d437c41e5fa247629c9003166fd007e543d029346132f",
+  "final_dev_loss_trainer_128_windows": 3.9583175778388977,
+  "n_params": 3344064,
+  "failures": []
+}

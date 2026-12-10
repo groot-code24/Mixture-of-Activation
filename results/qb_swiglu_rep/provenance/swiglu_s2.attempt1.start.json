@@ -1,0 +1,21 @@
+{
+  "run_id": "swiglu_s2",
+  "attempt": 1,
+  "command": [
+    "D:\\cfamoa\\.venv\\Scripts\\python.exe",
+    "D:\\cfamoa\\scripts\\train.py",
+    "D:\\cfamoa\\configs\\train\\resolved\\swiglu_s2.yaml"
+  ],
+  "cwd": "D:\\cfamoa",
+  "start": "2026-12-10T19:49:34+05:30",
+  "git": {
+    "sha": "57d4c0f04fbe826ba5873bcbc48cf16b38af63b5",
+    "dirty": false,
+    "status": ""
+  },
+  "state_before": "absent",
+  "resolved_config_path": "D:\\cfamoa\\configs\\train\\resolved\\swiglu_s2.yaml",
+  "resolved_config_sha256": "921fa4cd3bf45199b3586f516a1ebb916f69df646da4624c551a7fa433eb5621",
+  "log": "D:\\cfamoa\\results\\qb_swiglu_rep\\provenance\\logs\\swiglu_s2.attempt1.log",
+  "expected_steps": 1831
+}

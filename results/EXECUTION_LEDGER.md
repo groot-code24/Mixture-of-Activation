@@ -458,3 +458,44 @@ The full record is in `results/phase5_gate_b_execution.md` (entries E1–E8) and
 - **Power at writing:** AC, battery 100%.
 - **Next:** pre-flight at the new HEAD, then `qb_launch.py --profile swiglu_rep run`. Nothing tracked changes
   and no commit is made until both arms finish.
+
+## L21 — SwiGLU seed replication trained and verified at `57d4c0f` (exploratory, post hoc; D7)
+
+- **Dates:** 2026-12-10 19:49 IST to 2026-12-11 02:47 IST. **HEAD throughout:** `57d4c0f`. The tracked tree was clean
+  at every gate and after every arm.
+- **Launch 1:** `launch_20261210T194929_378438300.json`.
+  - swiglu_s2 attempt 1: exit 0 in 192.48 min, ending 23:02 IST; postflight recorded with no failures.
+  - swiglu_s3 attempt 1 started at 23:02. A manual, user-initiated power-off and restart at 01:56 IST killed it
+    (User32 1074 from Explorer.EXE, reason "Other (Unplanned)"; Kernel-Power 109). It was not a battery event: the
+    power line was online. The last logged step was 1,587; the last checkpoint was step 1,500.
+  - So launch 1 has no `.end.json`, and s3 attempt 1 has no end record. The background shell exited 4.
+    Evidence: `results/qb_swiglu_rep/INCIDENT_20261211_user_shutdown.md`, written before the resume.
+- **Launch 2:** `launch_20261211T021550_825519200.json`, at the same HEAD on AC power, following the swiglu_s1
+  precedent (L14). It ended with `.end.json` status "complete".
+  - swiglu_s2: re-verified against its postflight record (unchanged).
+  - swiglu_s3 attempt 2: resumed from the step-1,500 checkpoint (`{"event":"resume","step":1500}`); exit 0 in
+    31.53 min.
+- **Resume check:** all 87 recomputed s3 steps (1,501–1,587) are bit-identical to the superseded pre-shutdown records
+  in lr, loss and gnorm. The interruption has no effect on the trained model. The pre-shutdown records are kept in
+  the append-only log.
+- **Postflight:** both arms have no failures. Each record lists 1,831 steps, the launch SHA `57d4c0f` and the data
+  hashes. Full SHA-256 values are in `results/qb_swiglu_rep/provenance/<arm>.postflight.json`.
+
+  | arm | paired with | final.pt | n_params | trainer dev loss (128 windows) |
+  |---|---|---|---|---|
+  | swiglu_s2 | moa_s2 | `81c11b79…` | 3,344,064 | 3.9403 |
+  | swiglu_s3 | moa_s3 | `7bcf33bb…` | 3,344,064 | 3.9583 |
+
+  The dev losses are the trainer's monitoring values on 128 dev windows. They are not the PROTOCOL's comparison
+  and no conclusion is drawn from them. The comparison comes only from `scripts/eval_qb.py --profile swiglu_rep`.
+- **Frozen and reference hashes after training (unchanged):** `analysis_plan.md` `317bdbd9…`, `FROZEN.json`
+  `b4769be3…`, `deviations.md` `1533c2f8…`, moa_s1–s3 `final.pt` `40cb6c46…` / `f7c93c04…` / `b3567ef7…`.
+- **Power:** this is the third power loss during training: moa_s1 at step 1,434 (resumed from 1,413), swiglu_s1 at
+  step 1,068 (L14, battery) and this manual power-off. Each resume was verified bit-identical.
+- **Wall time** is incidental and is not efficiency evidence.
+- **Not yet done:** evaluation. Neither arm has been evaluated on dev or test. Per the approval given before
+  training: commit these records, commit the evaluator change (per-arm moa reference), then run the dev split only.
+  The test split needs separate approval.
+- **Committed with this entry:** `configs/train/resolved/swiglu_s{2,3}.yaml`; `results/runs/swiglu_s{2,3}/{DONE,
+  manifest.json,train_log.jsonl}`; `results/qb_swiglu_rep/{provenance,console}/`; the incident note. The `.pt` files
+  stay ignored.
