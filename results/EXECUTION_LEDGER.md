@@ -329,3 +329,55 @@ The full record is in `results/phase5_gate_b_execution.md` (entries E1–E8) and
   - the incident note.
 
   The `.pt` files stay ignored. `eval_qb.py` refuses a dirty tree, so this commit must precede R8.
+
+## L15 — Q-B evaluation (R8): dev and test, all four arms
+
+- **Date:** 2026-12-10, 19:03–19:20 IST. **HEAD:** `ebc0050`, clean tree. **Authorisation:** researcher "yes" to
+  committing the Q-B training records and then running the Q-B evaluation on dev and test.
+- **Command:** `scripts/eval_qb.py --splits dev test` (B 10,000, 4 threads, full arm set).
+- **Outputs (untracked until a commit is approved):**
+  - `results/qb/pilot_losses.csv` `98e15afa…`;
+  - `pilot_losses.manifest.json` `29ceec51…`;
+  - `pilot_losses_arrays/` (8 arrays, hashes in the manifest);
+  - console log `results/qb/eval_console/eval_qb_dev_test.log` `1b2172d3…`.
+- **Checks:**
+  - Frozen, tokenizer and split hashes were recorded.
+  - Each arm's postflight record and final.pt were verified.
+  - The moa_s1 dev reference was recomputed bit-identical (max |Δ| 0.0).
+  - moa_s1 was not re-run on test; the accepted `native_nll.npy` was reused.
+  - No hypothesis tests.
+  - An independent recomputation matched all 8 means exactly, and the window intervals agree to within Monte Carlo
+    error.
+  - Frozen hashes after the run are unchanged.
+- **Test, Δ vs moa_s1 with D5 primary window-cluster 95% intervals:**
+
+  | arm | Δ | interval |
+  |---|---|---|
+  | la | +0.0399 | [+0.0366, +0.0432] |
+  | swiglu | −0.0722 | [−0.0784, −0.0661] |
+  | gain | −0.0013 | [−0.0045, +0.0020] |
+  | comp | +0.0090 | [+0.0061, +0.0121] |
+
+  Single seed; descriptive only; the intervals cover evaluation noise only.
+- **P1 (plan §8): moa does NOT beat swiglu** on dev (−0.0556) or test (−0.0722). The plan's pre-specified
+  consequence applies: Q-A is reported but framed as "dependence of a model that does not benefit". PE-A itself is
+  unchanged.
+- **Report:** `results/final_QB_execution_report.md`.
+- **Next:** STOP for the researcher: a commit of the evaluation outputs (excluding the .npy arrays, by precedent)
+  and confirmation of the P1 framing for the later phases.
+
+## L16 — Q-B results committed; P1 framing confirmed
+
+- **Date:** 2026-12-10. **Authorisation:** researcher "yes" to committing the Q-B evaluation results and report, and
+  confirming that the manuscript uses the plan §8 framing.
+- **Decision:** later phases and the manuscript present Q-A as the gate dependence of a model that does not benefit
+  from its gates relative to SwiGLU at this scale (single seed, descriptive Q-B). PE-A is unchanged. Q-A and Q-B
+  remain separate conclusions.
+- **Commit contents:**
+  - `results/final_QB_execution_report.md`;
+  - `results/qb/pilot_losses.csv`;
+  - `results/qb/pilot_losses.manifest.json`;
+  - `results/qb/eval_console/eval_qb_dev_test.log`;
+  - ledger entries L15 and L16.
+
+  `results/qb/pilot_losses_arrays/*.npy` is not committed, by precedent; its hashes are in the manifest.

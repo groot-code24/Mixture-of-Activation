@@ -1,0 +1,16 @@
+cmd: .venv/Scripts/python.exe scripts/eval_qb.py --splits dev test
+head: ebc0050caf9b0fbc79f98b14a7857273efbee429
+start: 2026-12-10T19:03:47+05:30
+  split        arm     ffn      nll       ppl                       source  diff_vs_moa  ci95_window_low  ci95_window_high  ci95_token_low  ci95_token_high  n_windows  n_tokens
+0   dev     moa_s1     moa  4.09341  59.94416  accepted Q-A native_nll.npy          NaN              NaN               NaN             NaN              NaN        NaN       NaN
+1   dev      la_s1      la  4.13223  62.31670                     computed      0.03882          0.03533           0.04231         0.03591          0.04170     1099.0  281344.0
+2   dev  swiglu_s1  swiglu  4.03787  56.70521                     computed     -0.05555         -0.06155          -0.04958        -0.05930         -0.05181     1099.0  281344.0
+3   dev    gain_s1    gain  4.08673  59.54512                     computed     -0.00668         -0.01012          -0.00330        -0.00963         -0.00376     1099.0  281344.0
+4   dev    comp_s1    comp  4.10027  60.35678                     computed      0.00686          0.00361           0.01006         0.00403          0.00965     1099.0  281344.0
+5  test     moa_s1     moa  4.10064  60.37876  accepted Q-A native_nll.npy          NaN              NaN               NaN             NaN              NaN        NaN       NaN
+6  test      la_s1      la  4.14057  62.83859                     computed      0.03993          0.03659           0.04323         0.03716          0.04273     1256.0  321536.0
+7  test  swiglu_s1  swiglu  4.02843  56.17260                     computed     -0.07221         -0.07835          -0.06613        -0.07579         -0.06865     1256.0  321536.0
+8  test    gain_s1    gain  4.09931  60.29887                     computed     -0.00132         -0.00449           0.00195        -0.00410          0.00145     1256.0  321536.0
+9  test    comp_s1    comp  4.10966  60.92630                     computed      0.00903          0.00608           0.01207         0.00631          0.01176     1256.0  321536.0
+end: 2026-12-10T19:20:42+05:30
+EXIT=0

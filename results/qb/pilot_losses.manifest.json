@@ -1,0 +1,125 @@
+{
+  "script": "scripts/eval_qb.py",
+  "command": [
+    "scripts/eval_qb.py",
+    "--splits",
+    "dev",
+    "test"
+  ],
+  "start": "2026-12-10T19:03:52+05:30",
+  "end": "2026-12-10T19:20:41+05:30",
+  "git": {
+    "sha": "ebc0050caf9b0fbc79f98b14a7857273efbee429",
+    "dirty": false,
+    "status": ""
+  },
+  "env": {
+    "versions": {
+      "python": "3.10.11",
+      "torch": "2.11.0+cpu",
+      "numpy": "2.2.6",
+      "scipy": "1.15.3",
+      "pandas": "2.3.3",
+      "pyarrow": "25.0.1",
+      "tokenizers": "0.23.3",
+      "huggingface_hub": "2.6.0",
+      "matplotlib": "3.10.9"
+    },
+    "python_executable": "D:\\cfamoa\\.venv\\Scripts\\python.exe",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "AMD64 Family 23 Model 160 Stepping 0, AuthenticAMD",
+    "cpu_count": 8,
+    "torch_threads": 4
+  },
+  "threads": 4,
+  "splits": [
+    "dev",
+    "test"
+  ],
+  "arms": [
+    "la_s1",
+    "swiglu_s1",
+    "gain_s1",
+    "comp_s1"
+  ],
+  "partial_reason": null,
+  "frozen": {
+    "FROZEN.json": "b4769be324bcce67a61d45626689e23266d724c772a71fddb84b10c061d6d68b",
+    "analysis_plan.md": "317bdbd9c1eb16174f897bd92a0ff84c02b5cced65a3972985048e3da3679d41",
+    "tokenizer": "fa6dbdb3942df57486f41eb64b2d2f6ecfa29d21029fa9723f5c0d8b93bf6a00",
+    "split_dev": "714a492c352bc78bd493d1709ba0a500046824ac4394eacedd41ba682af61fca",
+    "split_test": "7bcb996a3a18c795dd9c020e4461c415a3f338adde259b458360aeed63fbb358"
+  },
+  "arms_provenance": {
+    "la_s1": {
+      "postflight_record_sha256": "cd141f3c2144999326776a3dc69ae3531a09d49d471456ca9911689c8b7e3eb2",
+      "final_pt_sha256": "8c1f14c8416878136c23f7f43287199f93050cea10d5968be6b77447c7aeb84d",
+      "train_git_sha": "8410bfe7e3d9bbbe9468f7a4d5cd61bc6fe0e352",
+      "launch_sha": "8410bfe7e3d9bbbe9468f7a4d5cd61bc6fe0e352"
+    },
+    "swiglu_s1": {
+      "postflight_record_sha256": "9c4f7b0c9de61b49781e11058d6239bfd3ee4a3e35ce3faccddbc62ded186d07",
+      "final_pt_sha256": "a36c50244fefe088f18726831f7d80cf300b1ff43788ea374c770af4e2582771",
+      "train_git_sha": "8410bfe7e3d9bbbe9468f7a4d5cd61bc6fe0e352",
+      "launch_sha": "8410bfe7e3d9bbbe9468f7a4d5cd61bc6fe0e352"
+    },
+    "gain_s1": {
+      "postflight_record_sha256": "8c3e26e78b49efe780707162adf05d249e62649e46aacf5074b7822754a3d293",
+      "final_pt_sha256": "4f9552ddf0838342f62ac664cbd5a546ae1d3663900e8a188e761ad7f5ae7499",
+      "train_git_sha": "8410bfe7e3d9bbbe9468f7a4d5cd61bc6fe0e352",
+      "launch_sha": "8410bfe7e3d9bbbe9468f7a4d5cd61bc6fe0e352"
+    },
+    "comp_s1": {
+      "postflight_record_sha256": "baff1185738d7736a95435edeb08e6495c388a6641b90a443f31fadb020c8abb",
+      "final_pt_sha256": "e3392cc38036342de9bd7b76e670546d5d7fe9f7c14c95d23d6e9e4ca9257352",
+      "train_git_sha": "8410bfe7e3d9bbbe9468f7a4d5cd61bc6fe0e352",
+      "launch_sha": "8410bfe7e3d9bbbe9468f7a4d5cd61bc6fe0e352"
+    }
+  },
+  "reference": {
+    "run": "moa_s1",
+    "final_pt_sha256": "40cb6c46abc627a40253547de7cbc34c7660256569ba015b93611a2c2505537c",
+    "per_split": {
+      "dev": {
+        "native_nll_sha256": "c7d265fd3029bc320bec85ee7068f56a69d33e98ba6502f2650f38eb7444cf2f",
+        "qa_manifest_sha256": "7b4b655dfe6a4a00fe21d852ba88edd0d38428835b61b6b4c4007f8fd61db798",
+        "qa_git_sha": "0bf9fd0ae8e3044f5bd611c8edcaf097a7ad9cd3"
+      },
+      "test": {
+        "native_nll_sha256": "23f6dabf7a240049423e9355d5e448ffac345df619df2f051755932052ae436c",
+        "qa_manifest_sha256": "0aab3a98a104cd7dfcb508725737c964afad4a67d9ce6f7204a3833ea0ef177f",
+        "qa_git_sha": "11ba4c729e9eaa1e8e4325a03b9decfb4cf25132"
+      }
+    }
+  },
+  "dev_consistency_check": {
+    "max_abs_diff": 0.0,
+    "bit_identical": true,
+    "tolerance": 1e-05
+  },
+  "statistics": {
+    "B": 10000,
+    "seed_window_bootstrap": 0,
+    "seed_token_bootstrap": 1,
+    "interval": "95% percentile",
+    "difference": "arm minus moa_s1 per token",
+    "primary_interval": "per D5 decision (not set by this script)",
+    "hypothesis_tests": "none (PE-B declares no test)"
+  },
+  "outputs": {
+    "csv": {
+      "path": "pilot_losses.csv",
+      "sha256": "98e15afa689c74977899591ac7f2352ff997bad179e8e82d7ffa33311177eb80"
+    },
+    "arrays": {
+      "la_s1_dev_nll.npy": "8d0a1ef7ed0490a209acfbdadeae0f9812dbb16b31e80f3cfa6e2d8194a56c97",
+      "swiglu_s1_dev_nll.npy": "17e09ea5023d137412efa0e33d4e9a01e54aadb934c68e2bdb23a0ac6022667c",
+      "gain_s1_dev_nll.npy": "f2da0d15dcbb7655023671ee908a156d0d992cad1b88f5653739dba341da7eb7",
+      "comp_s1_dev_nll.npy": "8bb55b642bc187329c9ba18f30852eaf324d33dd2702103bd1b2a233e9261bb4",
+      "la_s1_test_nll.npy": "48d3a258b4bef56ecbde9123143b8863d76ba1c12a414be17fd663e270320b06",
+      "swiglu_s1_test_nll.npy": "25d151c11636249d0db036ab01172933aae3687e5d9034b0b30c019623b04943",
+      "gain_s1_test_nll.npy": "6cb857ee4e24c5eda816919b20aa17b8148da2fb077bb25a79264c1bc358b8b1",
+      "comp_s1_test_nll.npy": "38d865f16483ea3b7afb9600d6c64ee1abc674f331207f2b4b7cff4a85515bee"
+    }
+  }
+}
