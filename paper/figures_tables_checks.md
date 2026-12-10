@@ -6,65 +6,65 @@
 - 4 fig vs source: 107/107 pass
 - 5 tables vs manuscript: 30/30 pass
 
-- PASS [1 sources] paper/manuscript.md — `9645dc77f598`
+- PASS [1 sources] paper/manuscript.md — `9645dc77f598 (as on disk)`
 - PASS [1 sources] paper/manuscript.md is not data/array/checkpoint
-- PASS [1 sources] prereg/FROZEN.json — `b4769be324bc`
+- PASS [1 sources] prereg/FROZEN.json — `b4769be324bc (as on disk)`
 - PASS [1 sources] prereg/FROZEN.json is not data/array/checkpoint
-- PASS [1 sources] prereg/deviations.md — `1533c2f812b9`
+- PASS [1 sources] prereg/deviations.md — `1533c2f812b9 (as on disk)`
 - PASS [1 sources] prereg/deviations.md is not data/array/checkpoint
-- PASS [1 sources] results/convergence_audit/e1d_moa_s1.json — `24fa8d85b48f`
+- PASS [1 sources] results/convergence_audit/e1d_moa_s1.json — `24fa8d85b48f (as on disk)`
 - PASS [1 sources] results/convergence_audit/e1d_moa_s1.json is not data/array/checkpoint
-- PASS [1 sources] results/lr_selection.json — `0f20032804e6`
+- PASS [1 sources] results/lr_selection.json — `0f20032804e6 (as on disk)`
 - PASS [1 sources] results/lr_selection.json is not data/array/checkpoint
-- PASS [1 sources] results/phase6_stage3/out/d1_independent.csv — `630834206819`
+- PASS [1 sources] results/phase6_stage3/out/d1_independent.csv — `630834206819 (as on disk)`
 - PASS [1 sources] results/phase6_stage3/out/d1_independent.csv is not data/array/checkpoint
-- PASS [1 sources] results/phase6_stage3/out/d1_summary.json — `f7c8d24a5666`
+- PASS [1 sources] results/phase6_stage3/out/d1_summary.json — `f7c8d24a5666 (as on disk)`
 - PASS [1 sources] results/phase6_stage3/out/d1_summary.json is not data/array/checkpoint
-- PASS [1 sources] results/qa/aggregate_test/e5_categories.csv — `ad1257670f10`
+- PASS [1 sources] results/qa/aggregate_test/e5_categories.csv — `ad1257670f10 (as on disk)`
 - PASS [1 sources] results/qa/aggregate_test/e5_categories.csv is not data/array/checkpoint
-- PASS [1 sources] results/qa/aggregate_test/exploratory_all.csv — `35dd2594e693`
+- PASS [1 sources] results/qa/aggregate_test/exploratory_all.csv — `35dd2594e693 (as on disk)`
 - PASS [1 sources] results/qa/aggregate_test/exploratory_all.csv is not data/array/checkpoint
-- PASS [1 sources] results/qa/aggregate_test/exploratory_family.json — `52746f257f35`
+- PASS [1 sources] results/qa/aggregate_test/exploratory_family.json — `52746f257f35 (as on disk)`
 - PASS [1 sources] results/qa/aggregate_test/exploratory_family.json is not data/array/checkpoint
-- PASS [1 sources] results/qa/aggregate_test/exploratory_qa.csv — `0c9407c99005`
+- PASS [1 sources] results/qa/aggregate_test/exploratory_qa.csv — `0c9407c99005 (as on disk)`
 - PASS [1 sources] results/qa/aggregate_test/exploratory_qa.csv is not data/array/checkpoint
-- PASS [1 sources] results/qa/aggregate_test/primary.json — `da02c6e59a1b`
+- PASS [1 sources] results/qa/aggregate_test/primary.json — `da02c6e59a1b (as on disk)`
 - PASS [1 sources] results/qa/aggregate_test/primary.json is not data/array/checkpoint
-- PASS [1 sources] results/qa/aggregate_test/routing_descriptives.csv — `037bf57bcc27`
+- PASS [1 sources] results/qa/aggregate_test/routing_descriptives.csv — `037bf57bcc27 (as on disk)`
 - PASS [1 sources] results/qa/aggregate_test/routing_descriptives.csv is not data/array/checkpoint
-- PASS [1 sources] results/qa/aggregate_test/secondary.csv — `cd628f2d05d6`
+- PASS [1 sources] results/qa/aggregate_test/secondary.csv — `cd628f2d05d6 (as on disk)`
 - PASS [1 sources] results/qa/aggregate_test/secondary.csv is not data/array/checkpoint
-- PASS [1 sources] results/qa/moa_s1/test/summary.csv — `9e747afee72a`
+- PASS [1 sources] results/qa/moa_s1/test/summary.csv — `9e747afee72a (as on disk)`
 - PASS [1 sources] results/qa/moa_s1/test/summary.csv is not data/array/checkpoint
-- PASS [1 sources] results/qa/moa_s2/test/summary.csv — `fa36452f1279`
+- PASS [1 sources] results/qa/moa_s2/test/summary.csv — `fa36452f1279 (as on disk)`
 - PASS [1 sources] results/qa/moa_s2/test/summary.csv is not data/array/checkpoint
-- PASS [1 sources] results/qa/moa_s3/test/summary.csv — `4428b633f689`
+- PASS [1 sources] results/qa/moa_s3/test/summary.csv — `4428b633f689 (as on disk)`
 - PASS [1 sources] results/qa/moa_s3/test/summary.csv is not data/array/checkpoint
-- PASS [1 sources] results/qb/pilot_losses.csv — `98e15afa689c`
+- PASS [1 sources] results/qb/pilot_losses.csv — `98e15afa689c (as on disk)`
 - PASS [1 sources] results/qb/pilot_losses.csv is not data/array/checkpoint
-- PASS [1 sources] results/qb_swiglu_rep/rep_losses_devtest.csv — `62120d169897`
+- PASS [1 sources] results/qb_swiglu_rep/rep_losses_devtest.csv — `62120d169897 (as on disk)`
 - PASS [1 sources] results/qb_swiglu_rep/rep_losses_devtest.csv is not data/array/checkpoint
-- PASS [1 sources] results/runs/comp_s1/manifest.json — `0fd34c9687cf`
+- PASS [1 sources] results/runs/comp_s1/manifest.json — `0fd34c9687cf (as on disk)`
 - PASS [1 sources] results/runs/comp_s1/manifest.json is not data/array/checkpoint
-- PASS [1 sources] results/runs/gain_s1/manifest.json — `2ae164a5160c`
+- PASS [1 sources] results/runs/gain_s1/manifest.json — `2ae164a5160c (as on disk)`
 - PASS [1 sources] results/runs/gain_s1/manifest.json is not data/array/checkpoint
-- PASS [1 sources] results/runs/la_s1/manifest.json — `489bfa6310ad`
+- PASS [1 sources] results/runs/la_s1/manifest.json — `489bfa6310ad (as on disk)`
 - PASS [1 sources] results/runs/la_s1/manifest.json is not data/array/checkpoint
-- PASS [1 sources] results/runs/moa_s1/manifest.json — `6527118bc04e`
+- PASS [1 sources] results/runs/moa_s1/manifest.json — `6527118bc04e (as on disk)`
 - PASS [1 sources] results/runs/moa_s1/manifest.json is not data/array/checkpoint
-- PASS [1 sources] results/runs/moa_s2/manifest.json — `f0c96d4c208e`
+- PASS [1 sources] results/runs/moa_s2/manifest.json — `f0c96d4c208e (as on disk)`
 - PASS [1 sources] results/runs/moa_s2/manifest.json is not data/array/checkpoint
-- PASS [1 sources] results/runs/moa_s3/manifest.json — `fac7f5f83a69`
+- PASS [1 sources] results/runs/moa_s3/manifest.json — `fac7f5f83a69 (as on disk)`
 - PASS [1 sources] results/runs/moa_s3/manifest.json is not data/array/checkpoint
-- PASS [1 sources] results/runs/swiglu_s1/manifest.json — `d776b183a33b`
+- PASS [1 sources] results/runs/swiglu_s1/manifest.json — `d776b183a33b (as on disk)`
 - PASS [1 sources] results/runs/swiglu_s1/manifest.json is not data/array/checkpoint
-- PASS [1 sources] results/runs/swiglu_s2/manifest.json — `aba0de05cb2f`
+- PASS [1 sources] results/runs/swiglu_s2/manifest.json — `aba0de05cb2f (as on disk)`
 - PASS [1 sources] results/runs/swiglu_s2/manifest.json is not data/array/checkpoint
-- PASS [1 sources] results/runs/swiglu_s3/manifest.json — `5025b2bfbaf7`
+- PASS [1 sources] results/runs/swiglu_s3/manifest.json — `5025b2bfbaf7 (as on disk)`
 - PASS [1 sources] results/runs/swiglu_s3/manifest.json is not data/array/checkpoint
-- PASS [1 sources] src/moa_causal/statistics/inference.py — `12744541952f`
+- PASS [1 sources] src/moa_causal/statistics/inference.py — `12744541952f (as on disk)`
 - PASS [1 sources] src/moa_causal/statistics/inference.py is not data/array/checkpoint
-- PASS [1 sources] src/moa_causal/train/trainer.py — `4845e9a05b67`
+- PASS [1 sources] src/moa_causal/train/trainer.py — `4845e9a05b67 (as on disk)`
 - PASS [1 sources] src/moa_causal/train/trainer.py is not data/array/checkpoint
 - PASS [2 files] paper/figures/fig01_design.png — `254605 bytes`
 - PASS [2 files] paper/figures/fig02_moa_ffn.png — `157768 bytes`

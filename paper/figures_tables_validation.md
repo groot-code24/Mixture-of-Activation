@@ -38,6 +38,12 @@ Automated result: **284 checks, 0 failed** (full list in `paper/figures_tables_c
 
 `check_manuscript_numbers.py` (manuscript vs source, unchanged from v0.3): 80/80 PASS after v0.3.1.
 
+**Change made in Phase 7 (2026-12-11).** A test in a fresh clone showed that check group 1 failed for 26 sources:
+the manifests record the SHA-256 of the source bytes on the generating machine, where those files were CRLF, while a
+clone has LF (`reproducibility/07_hashes_and_line_endings.md`). Group 1 now accepts a source whose bytes match as
+they are, or in CRLF or LF form, and reports which form matched. All values are unchanged. Result after the change:
+284/284 in the original tree and in a fresh clone.
+
 Determinism: both generators were run twice; all 37 generated files compared by sha256
 were byte-identical between runs.
 

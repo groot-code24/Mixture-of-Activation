@@ -2,7 +2,8 @@
 
 Checks (all read-only):
   1. Every source file listed in paper/figures/MANIFEST.json and paper/tables/MANIFEST.json still has the SHA-256
-     recorded at generation, and no source is a data/, array or checkpoint file.
+     recorded at generation (as on disk, or in CRLF or LF form: a fresh clone has LF text files), and no source is
+     a data/, array or checkpoint file.
   2. Every figure PNG and data CSV listed in the manifest exists and is non-empty; every figure in manuscript
      Appendix E exists; every table listed in INDEX.md exists.
   3. Plotted values (figure data CSVs) match the values the manuscript prints, at the manuscript's precision.
@@ -63,10 +64,18 @@ def main() -> int:
     sources = dict(tabm["sources"])
     for v in figm.values():
         sources.update(v["sources"])
+    # The manifests record the SHA-256 of the source bytes on the generating machine, where many text files were
+    # CRLF on disk; git stores them LF (reproducibility/07_hashes_and_line_endings.md). A source passes if its bytes
+    # match as they are, or after converting its line endings to CRLF or LF; the detail says which form matched.
     for rel, h in sorted(sources.items()):
         p = ROOT / rel
-        ok = p.exists() and hashlib.sha256(p.read_bytes()).hexdigest() == h
-        chk("1 sources", rel, ok, h[:12])
+        how = None
+        if p.exists():
+            b = p.read_bytes()
+            lf = b.replace(b"\r\n", b"\n")
+            forms = {"as on disk": b, "CRLF form": lf.replace(b"\n", b"\r\n"), "LF form": lf}
+            how = next((k for k, v in forms.items() if hashlib.sha256(v).hexdigest() == h), None)
+        chk("1 sources", rel, how is not None, f"{h[:12]} ({how or 'no match'})")
         bad = rel.startswith("data/") or rel.endswith((".npy", ".npz", ".pt", ".pth"))
         chk("1 sources", f"{rel} is not data/array/checkpoint", not bad)
 
