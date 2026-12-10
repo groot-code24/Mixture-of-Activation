@@ -418,3 +418,18 @@ The full record is in `results/phase5_gate_b_execution.md` (entries E1–E8) and
   (range 0.022); swiglu_s1 is 4.0284.
 - **Next:** STOP for the researcher. Decisions: the commit of Phase 2 and 3 documents; agreement with the
   classifications; whether to run the swiglu seed replication; R6 and R9 before the manuscript.
+
+## L19 — Researcher decisions on Phases 2–3; R6 and R9 closed
+
+- **Date:** 2026-12-10. **Approval:** researcher, "Yes", in reply to the Phase 2/3 report, approving:
+  - the commit of the Phase 2 audit and Phase 3 memo, made as `2faa728`;
+  - the Phase 3 classifications as the plan of record: H future work, OOD future work, efficiency
+    benchmark not justified, all three not performed and reported as such;
+  - R6 and R9 as proposed;
+  - training swiglu seeds 2 and 3, preceded by a written protocol recorded as a post-hoc exploratory
+    extension.
+- **R6:** `prereg/deviations.md` D6 appended as a disclosure of the provenance-only reruns. Append only; D1–D5 unchanged.
+  SHA-256 `40b32d2e…` → `cdf200cc…`.
+- **R9:** new `docs/errata_2026-12-10_scale_defaults.md`. `docs/architecture/reimplementation_decisions.md`
+  and `configs/train/base.yaml` are not edited; the `base.yaml` hash is recorded in completed-run provenance.
+- **Frozen files unchanged:** `analysis_plan.md` `317bdbd9…`, `FROZEN.json` `b4769be3…`.

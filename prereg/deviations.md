@@ -78,3 +78,28 @@ Each entry: date, what, why, which results are affected. Entries are additive; n
 * When: decided after the Q-A test results were known and before any Q-B arm was trained or evaluated.
 * Approval: researcher, 2026-12-09 (approved before any Q-B arm was trained; HEAD 08584b6).
 * Affects: PE-B interval presentation only. No hypothesis test is declared for Q-B; no Q-A result changes.
+
+## D6 — 2026-12-10 — provenance-only reruns of moa_s2 (dev) and moa_s2/moa_s3 (test) (disclosure)
+* What: three Q-A evaluation runs were run a second time with the identical command, code and inputs,
+  because the first runs had recorded `dirty: True` in their provenance. No run had crashed.
+  * moa_s2 dev and calibration fit: first run 2026-12-07; rerun 2026-12-07 23:07 to 2026-12-08 03:24.
+    Cause: a tracked file (`results/qa_validation/drive_refusal.json`) was rewritten by a concurrently
+    running validation subprocess, so the driver read a dirty tree.
+  * moa_s2 and moa_s3 test: first runs 2026-12-08 19:13 to 2026-12-09 03:51 (launch HEAD `11ba4c7`);
+    reruns 2026-12-09 06:03 to 08:33 (s2) and 08:33 to 12:30 (s3). Cause: untracked `results/` files had
+    been staged in the editor during the run, so the drivers read a dirty index. No code changed.
+  * The first runs were moved, unmodified, to `results/qa_archive/moa_s2_gitdirty_20261207/`,
+    `results/qa_archive/moa_s2_test_gitdirty_20261209/` and `results/qa_archive/moa_s3_test_gitdirty_20261209/`,
+    each with a SHA-256 list. Nothing was deleted.
+  * The reruns are byte-identical to the archived first runs: all 416 dev arrays, and for each test seed all 104
+    condition `.npz` files, `native_nll.npy` and `native_gates_fp16.pt`. Sidecar files differ only in
+    provenance identifiers and timestamps. The accepted results are the reruns.
+* Why: §10 says test evaluation "runs exactly once per (model, intervention, seed); reruns only for crashes,
+  logged". These test reruns were not for crashes; they restored a clean provenance record, which the
+  aggregation code requires. The dev rerun is outside that sentence but is disclosed here with them.
+* When: the reruns happened on 2026-12-07/08 and 2026-12-09, approved by the researcher at the time (ledger L4;
+  `results/phase5_gate_b_execution.md`). This entry was added on 2026-12-10, after all results were known, as a
+  disclosure only. It changes no procedure.
+* Approval: researcher, 2026-12-10 (entry requested as decision R6).
+* Affects: nothing in any result, because the data are byte-identical. Incidental exposure during the first
+  test runs (driver-printed native test NLLs and the last moa_s1 log lines) is recorded in ledger L4.
