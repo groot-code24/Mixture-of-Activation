@@ -103,3 +103,16 @@ Each entry: date, what, why, which results are affected. Entries are additive; n
 * Approval: researcher, 2026-12-10 (entry requested as decision R6).
 * Affects: nothing in any result, because the data are byte-identical. Incidental exposure during the first
   test runs (driver-printed native test NLLs and the last moa_s1 log lines) is recorded in ledger L4.
+
+## D7 — 2026-12-10 — added exploratory swiglu seed replication (swiglu_s2, swiglu_s3)
+* What: two more swiglu runs, seeds 2 and 3, each configured identically to moa_s2 / moa_s3 except
+  `model.ffn` (lr 0.002, 30M tokens). They are compared descriptively with their paired moa seed using the Q-B
+  method (window-cluster bootstrap, D5). The protocol, the analysis and a reporting rule are fixed in
+  `results/qb_swiglu_rep/PROTOCOL.md` before training.
+* Why: the Q-B finding that moa does not beat swiglu (P1 false) rests on one swiglu model; the replication asks
+  whether it holds across training seeds. The plan's Q-B pilot (§4) is seed 1 only.
+* When: decided after all Q-A results and the Q-B seed-1 dev and test results were known. Post hoc;
+  exploratory; no hypothesis test is declared.
+* Approval: researcher, 2026-12-10 (ledger L19). Test-split evaluation needs separate approval.
+* Affects: adds exploratory descriptive results only. PE-A, S1–S3, the exploratory BH family, Q-B seed-1 results
+  and the P1 framing of Q-A are unchanged.

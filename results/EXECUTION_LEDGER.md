@@ -433,3 +433,28 @@ The full record is in `results/phase5_gate_b_execution.md` (entries E1–E8) and
 - **R9:** new `docs/errata_2026-12-10_scale_defaults.md`. `docs/architecture/reimplementation_decisions.md`
   and `configs/train/base.yaml` are not edited; the `base.yaml` hash is recorded in completed-run provenance.
 - **Frozen files unchanged:** `analysis_plan.md` `317bdbd9…`, `FROZEN.json` `b4769be3…`.
+
+## L20 — SwiGLU seed replication: protocol, D7, launcher profile (before training)
+
+- **Date:** 2026-12-10. **Base HEAD:** `9b318fc`.
+- **Protocol:** `results/qb_swiglu_rep/PROTOCOL.md`, written before either arm was trained. Its analysis and
+  reporting rule are fixed.
+- **Deviation:** `prereg/deviations.md` D7 appended, append only. SHA-256 `cdf200cc…` → `1533c2f8…`.
+- **Code:**
+  - `qb_checks.py`: per-arm expected values, a per-arm reference run, extra reference checkpoint hashes, a
+    configurable provenance directory and `swiglu_rep_spec()`. The pilot `Spec()` defaults are unchanged; a test
+    asserts this.
+  - `qb_launch.py`: a `--profile {pilot,swiglu_rep}` option.
+  - New queue `configs/train/swiglu_rep.queue`, `a166fd2f…`.
+- **Tests:** six new tests, covering:
+  - pass, and pairing with the moa seed;
+  - a wrong seed;
+  - a changed paired checkpoint;
+  - a separate provenance directory;
+  - unchanged pilot defaults;
+  - the real queue resolving to the moa_s2 and moa_s3 settings.
+
+  The full suite gives 93 passed.
+- **Power at writing:** AC, battery 100%.
+- **Next:** pre-flight at the new HEAD, then `qb_launch.py --profile swiglu_rep run`. Nothing tracked changes
+  and no commit is made until both arms finish.

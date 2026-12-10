@@ -64,6 +64,17 @@ class Spec:
     window_len: int = 256
     min_free_gb: float = 2.0
     source_globs: tuple = SOURCE_GLOBS
+    # Per-arm additions, used by the swiglu replication profile (prereg/deviations.md D7). Empty for the pilot.
+    arm_expected: dict = field(default_factory=dict)  # arm -> extra expected values, e.g. {"seed": 2}
+    ref_for: dict = field(default_factory=dict)  # arm -> run whose config it must equal (default ref_run)
+    extra_ref_final_sha256: dict = field(default_factory=dict)  # further reference runs that must be unchanged
+    prov_rel: str = "results/qb/provenance"
+
+    def expected_for(self, run_id: str) -> dict:
+        return {**self.expected, **self.arm_expected.get(run_id, {})}
+
+    def ref_run_for(self, run_id: str) -> str:
+        return self.ref_for.get(run_id, self.ref_run)
 
     @property
     def runs(self) -> Path:
@@ -71,11 +82,38 @@ class Spec:
 
     @property
     def prov_dir(self) -> Path:
-        return self.root / "results" / "qb" / "provenance"
+        return self.root / self.prov_rel
 
     @property
     def data_dir(self) -> Path:
         return self.root / "data" / "processed" / "wikitext103"
+
+
+SWIGLU_REP_QUEUE = "configs/train/swiglu_rep.queue"
+
+
+def swiglu_rep_spec(**kw) -> Spec:
+    """Post-hoc exploratory swiglu seed replication (prereg/deviations.md D7; results/qb_swiglu_rep/PROTOCOL.md).
+
+    swiglu_s<k> must equal moa_s<k> in every setting except model.ffn, so each new arm pairs with an existing moa
+    seed. moa_s1, moa_s2 and moa_s3 final.pt must all be unchanged. Records go to a separate provenance directory.
+    """
+    base = dict(
+        queue_rel=SWIGLU_REP_QUEUE,
+        queue_sha256="a166fd2f209fa4bae7a0cfb8defbfd2d68a3fd965bc56ee3ec94a01bf91c0f8c",
+        arms={"swiglu_s2": "swiglu", "swiglu_s3": "swiglu"},
+        expected={"lr": 0.002, "total_tokens": 30_000_000},
+        arm_expected={"swiglu_s2": {"seed": 2}, "swiglu_s3": {"seed": 3}},
+        ref_for={"swiglu_s2": "moa_s2", "swiglu_s3": "moa_s3"},
+        extra_ref_final_sha256={
+            "moa_s2": "f7c93c04cf1e08b29a6efa198df9d2e87c5c38c5d85819b9506a3d44765687bd",
+            "moa_s3": "b3567ef7d6d4802cca5d6ddfe31ae7d46cbb07f7a42eae2ae8d7f9d6aabdc305",
+        },
+        prov_rel="results/qb_swiglu_rep/provenance",
+        source_globs=SOURCE_GLOBS + (SWIGLU_REP_QUEUE,),
+    )
+    base.update(kw)
+    return Spec(**base)
 
 
 # ----------------------------------------------------------------------------------------------- basics
@@ -243,12 +281,13 @@ def check_resolved(spec: Spec, run_id: str, cfg: dict) -> list[str]:
         return [f"config {run_id}: not a Q-B arm"]
     if cfg.get("model", {}).get("ffn") != want_ffn:
         f.append(f"config {run_id}: model.ffn {cfg.get('model', {}).get('ffn')} != {want_ffn}")
-    for k, v in spec.expected.items():
+    for k, v in spec.expected_for(run_id).items():
         if cfg.get(k) != v:
             f.append(f"config {run_id}: {k} {cfg.get(k)!r} != {v!r}")
-    ref_man = spec.runs / spec.ref_run / "manifest.json"
+    ref_run = spec.ref_run_for(run_id)
+    ref_man = spec.runs / ref_run / "manifest.json"
     if not ref_man.exists():
-        return f + [f"config {run_id}: reference manifest {spec.ref_run} missing"]
+        return f + [f"config {run_id}: reference manifest {ref_run} missing"]
     ref = json.loads(ref_man.read_text())["config"]
     for k, v in cfg.items():
         if k == "run_id":
@@ -256,18 +295,23 @@ def check_resolved(spec: Spec, run_id: str, cfg: dict) -> list[str]:
         if k == "model":
             for mk, mv in v.items():
                 if mk != "ffn" and ref.get("model", {}).get(mk) != mv:
-                    f.append(f"config {run_id}: model.{mk} {mv!r} != {spec.ref_run} {ref.get('model', {}).get(mk)!r}")
+                    f.append(f"config {run_id}: model.{mk} {mv!r} != {ref_run} {ref.get('model', {}).get(mk)!r}")
         elif ref.get(k) != v:
-            f.append(f"config {run_id}: {k} {v!r} != {spec.ref_run} {ref.get(k)!r}")
+            f.append(f"config {run_id}: {k} {v!r} != {ref_run} {ref.get(k)!r}")
     return f
 
 
 def check_reference_untouched(spec: Spec) -> list[str]:
-    p = spec.runs / spec.ref_run / "final.pt"
-    if not p.exists():
-        return [f"reference: {spec.ref_run}/final.pt missing"]
-    h = sha256_file(p)
-    return [] if h == spec.ref_final_sha256 else [f"reference: {spec.ref_run}/final.pt sha256 {h} != {spec.ref_final_sha256}"]
+    f = []
+    for run, want in {spec.ref_run: spec.ref_final_sha256, **spec.extra_ref_final_sha256}.items():
+        p = spec.runs / run / "final.pt"
+        if not p.exists():
+            f.append(f"reference: {run}/final.pt missing")
+            continue
+        h = sha256_file(p)
+        if h != want:
+            f.append(f"reference: {run}/final.pt sha256 {h} != {want}")
+    return f
 
 
 # ----------------------------------------------------------------------------------------------- run directories
@@ -374,7 +418,7 @@ def verify_arm_for_eval(spec: Spec, run_id: str) -> tuple[dict, list[str]]:
     c = man.get("config", {})
     if c.get("model", {}).get("ffn") != spec.arms.get(run_id):
         f.append(f"eval: arm {run_id} ffn {c.get('model', {}).get('ffn')} != {spec.arms.get(run_id)}")
-    for k, v in spec.expected.items():
+    for k, v in spec.expected_for(run_id).items():
         if c.get(k) != v:
             f.append(f"eval: arm {run_id} {k} {c.get(k)!r} != {v!r}")
     f += check_manifest_data(man, spec, f"eval {run_id}")

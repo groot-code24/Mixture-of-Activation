@@ -3,6 +3,11 @@
     python scripts/qb_launch.py preflight          # every check; writes nothing; exit 1 on any failure
     python scripts/qb_launch.py run                # pre-flight, then train la_s1, swiglu_s1, gain_s1, comp_s1 in order
     python scripts/qb_launch.py postflight ARM     # re-verify a finished arm (read-only)
+    python scripts/qb_launch.py --profile swiglu_rep run   # swiglu_s2, swiglu_s3 (prereg/deviations.md D7)
+
+Profiles: `pilot` (default) is the Q-B pilot exactly as run at `8410bfe`. `swiglu_rep` is the post-hoc exploratory
+swiglu seed replication: each swiglu_s<k> must equal moa_s<k> except `model.ffn`; records go to
+`results/qb_swiglu_rep/provenance/` (see `qb_checks.swiglu_rep_spec`).
 
 Why this exists:
 - Master execution prompt §2.4 lists the provenance fields every new experiment must record.
@@ -209,13 +214,14 @@ def postflight_cmd(spec: qc.Spec, run_id: str) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--profile", choices=("pilot", "swiglu_rep"), default="pilot")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("preflight")
     sub.add_parser("run")
     p = sub.add_parser("postflight")
     p.add_argument("arm")
     a = ap.parse_args(argv)
-    spec = qc.Spec()
+    spec = qc.Spec() if a.profile == "pilot" else qc.swiglu_rep_spec()
     if a.cmd == "preflight":
         rec, f = preflight(spec)
         show = {k: v for k, v in rec.items() if k not in ("sources", "resolved")}

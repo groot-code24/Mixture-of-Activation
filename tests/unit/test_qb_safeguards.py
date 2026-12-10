@@ -398,3 +398,76 @@ def test_real_qb_queue_resolves_to_moa_s1_settings():
         cfg = qc.resolve_spec(REPO, run_id, ov)
         assert qc.check_resolved(spec, run_id, cfg) == []
         assert qc.total_steps(cfg) == 1831
+
+
+# ============================================================================ swiglu replication profile (D7)
+@pytest.fixture
+def rep_tree(tree):
+    """The synthetic tree plus moa_s2/moa_s3 references and the replication queue, committed."""
+    root = tree.root
+    refs = {}
+    for k in (2, 3):
+        cfg = qc.resolve_spec(root, f"moa_s{k}", ["model.ffn=moa", "lr=0.002", f"total_tokens={TOTAL_TOKENS}",
+                                                   f"seed={k}"])
+        d = root / f"results/runs/moa_s{k}"
+        save_model(d / "final.pt", "moa", seed=k, steps=qc.total_steps(cfg))
+        (d / "manifest.json").write_text(json.dumps({"config": cfg, "git": {"sha": "ref", "dirty": False}}))
+        refs[f"moa_s{k}"] = qc.sha256_file(d / "final.pt")
+    q = root / qc.SWIGLU_REP_QUEUE
+    q.write_text("# comment\n" + "".join(
+        f"swiglu_s{k} | model.ffn=swiglu lr=0.002 total_tokens={TOTAL_TOKENS} seed={k}\n" for k in (2, 3)))
+    git(root, "add", "-A")
+    git(root, "commit", "-q", "-m", "rep")
+    return qc.swiglu_rep_spec(root=root, frozen_json_sha256=tree.frozen_json_sha256, queue_sha256=qc.sha256_file(q),
+                              expected={"lr": 0.002, "total_tokens": TOTAL_TOKENS},
+                              ref_final_sha256=tree.ref_final_sha256, extra_ref_final_sha256=refs,
+                              ref_nll_sha256=tree.ref_nll_sha256, window_len=T, min_free_gb=0.0,
+                              source_globs=("src/**/*.py", qc.SWIGLU_REP_QUEUE))
+
+
+def test_rep_preflight_passes_and_pairs_each_arm_with_its_moa_seed(rep_tree):
+    rec, f = qb_launch.preflight(rep_tree)
+    assert f == []
+    assert list(rec["resolved"]) == ["swiglu_s2", "swiglu_s3"]
+    assert [rec["resolved"][a]["seed"] for a in rec["resolved"]] == [2, 3]
+
+
+def test_rep_preflight_fails_on_wrong_seed(rep_tree):
+    q = rep_tree.root / rep_tree.queue_rel
+    q.write_text(q.read_text().replace("seed=3", "seed=1"))
+    rep_tree.queue_sha256 = qc.sha256_file(q)
+    git(rep_tree.root, "commit", "-q", "-am", "x")
+    _, f = qb_launch.preflight(rep_tree)
+    assert any("swiglu_s3: seed 1 != 3" in x for x in f)
+    assert any("swiglu_s3: seed 1 != moa_s3 3" in x for x in f)
+
+
+def test_rep_preflight_fails_when_paired_moa_checkpoint_changed(rep_tree):
+    rep_tree.extra_ref_final_sha256["moa_s3"] = "2" * 64
+    _, f = qb_launch.preflight(rep_tree)
+    assert any("moa_s3/final.pt" in x for x in f)
+
+
+def test_rep_run_records_to_its_own_provenance_dir(rep_tree, tmp_path):
+    assert qb_launch.run(rep_tree, ["test"], train_cmd=fake_cmd(tmp_path)) == 0
+    assert rep_tree.prov_dir == rep_tree.root / "results/qb_swiglu_rep/provenance"
+    for a in ("swiglu_s2", "swiglu_s3"):
+        assert json.loads((rep_tree.prov_dir / f"{a}.postflight.json").read_text())["failures"] == []
+        assert not (rep_tree.root / "results/qb/provenance" / f"{a}.postflight.json").exists()
+
+
+def test_pilot_spec_unchanged_by_profile_fields():
+    s = qc.Spec()
+    assert s.arm_expected == {} and s.ref_for == {} and s.extra_ref_final_sha256 == {}
+    assert s.prov_rel == "results/qb/provenance" and s.expected_for("swiglu_s1") == s.expected
+    assert s.ref_run_for("swiglu_s1") == "moa_s1"
+
+
+def test_real_rep_queue_resolves_to_paired_moa_settings():
+    spec = qc.swiglu_rep_spec()
+    entries, f = qc.check_queue(spec)
+    assert f == []
+    for run_id, ov in entries:
+        cfg = qc.resolve_spec(REPO, run_id, ov)
+        assert qc.check_resolved(spec, run_id, cfg) == []
+        assert qc.total_steps(cfg) == 1831

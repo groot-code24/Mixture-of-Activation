@@ -1,0 +1,3 @@
+# SwiGLU seed replication (prereg/deviations.md D7; protocol results/qb_swiglu_rep/PROTOCOL.md). Order = execution order.
+swiglu_s2 | model.ffn=swiglu lr=0.002 total_tokens=30000000 seed=2
+swiglu_s3 | model.ffn=swiglu lr=0.002 total_tokens=30000000 seed=3
