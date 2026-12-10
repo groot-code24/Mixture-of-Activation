@@ -561,3 +561,17 @@ The full record is in `results/phase5_gate_b_execution.md` (entries E1–E8) and
   from v0.2 only in the `[PENDING]` markers and the D7 text.
 - **Next:** manuscript v0.3 (M1–M6), then Phases 6–9 and the external audit. Each commit needs the researcher's approval
   of its staged file list.
+
+## L25 — Manuscript v0.3 (Part 3 of the 2026-12-11 master prompt)
+
+- **Date:** 2026-12-11. **Base:** v0.2 committed as `745c68b`; L24 and the evidence files as `20ebfe4`. Frozen hashes
+  unchanged.
+- **Changes:** p-value wording per decision D-a; M2–M6 resolved; D7 made its own section (§13); limitations 16–25
+  added; §19 rewritten; Appendices E (figure sources) and F (change log) added. Full list in Appendix F.
+- **Corrections found by the new number check** (`paper/scripts/check_manuscript_numbers.py`, 80 checks, all pass):
+  Table 2 moa_s3 S2/S3 interval endpoints (copied in v0.2 from the independent recomputation; now from the frozen
+  `secondary.csv`; ≤ 4e-5); §12.1 dev swiglu Δ −0.0556 → −0.0555; §7 LR grid now states the preregistered 1e-3 edge
+  extension; Appendix D and the D1 source now cite the files that hold the values. No verdict or interpretation changed.
+- **Not verified:** the two † references (publisher hosts refused connections); the dataset licence (the card at
+  revision `b08601e0…` lists CC BY-SA 3.0 and GFDL in its metadata and CC BY-SA 4.0 in its text).
+- **QC report:** `paper/manuscript_v0.3_qc.md`. No experiment run; no test data read.
