@@ -546,3 +546,18 @@ The full record is in `results/phase5_gate_b_execution.md` (entries E1–E8) and
   framing unchanged. Report: `results/qb_swiglu_rep/REPLICATION_RESULTS.md`.
 - **To commit (pending approval):** this entry, the report, `rep_losses_devtest.csv`, its manifest and the console log.
   `rep_losses_devtest_arrays/` stays untracked.
+
+## L24 — Final-release initial audit (Part 2 of the 2026-12-11 master prompt); decisions R2, D-b, D-c
+
+- **Date:** 2026-12-11. **HEAD:** `be46859`, tracked tree clean. Frozen hashes unchanged (`317bdbd9…`, `b4769be3…`,
+  `1533c2f8…`). `pytest -q`: 101 passed.
+- **Report:** `results/final_release_initial_audit.md` (status PASS; manuscript issues M1–M8; integrity findings I1–I5).
+- **Decisions (researcher, 2026-12-11):**
+  - R2 closed: PE-A reported as raw p = 1/10,001 < 1e-4 and Holm p = 3/10,001 ≈ 3.0e-4; no p stated as 0.
+  - Manuscript v0.2 committed unchanged as the baseline; later versions committed to the same file.
+  - The 18 small per-run Q-A files (`summary.csv`, `manifest.json`, `log.txt` for moa_s1–s3 dev and test) are
+    committed so that the confirmatory provenance can be inspected. Arrays and checkpoints stay excluded.
+- **Disclosure:** manuscript v0.1 was revised in place into v0.2 while untracked; no copy of v0.1 exists. It differed
+  from v0.2 only in the `[PENDING]` markers and the D7 text.
+- **Next:** manuscript v0.3 (M1–M6), then Phases 6–9 and the external audit. Each commit needs the researcher's approval
+  of its staged file list.

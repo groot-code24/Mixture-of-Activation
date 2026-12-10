@@ -1,0 +1,153 @@
+{
+  "config": {
+    "run": "moa_s1",
+    "split": "test",
+    "limit": null,
+    "stages": [
+      "all",
+      "dose",
+      "single"
+    ]
+  },
+  "config_hash": "2bab870320aa00ea",
+  "git": {
+    "sha": "11ba4c729e9eaa1e8e4325a03b9decfb4cf25132",
+    "dirty": false
+  },
+  "versions": {
+    "python": "3.10.11",
+    "torch": "2.11.0+cpu",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "pandas": "2.3.3",
+    "pyarrow": "25.0.1",
+    "tokenizers": "0.23.3",
+    "huggingface_hub": "2.6.0",
+    "matplotlib": "3.10.9"
+  },
+  "host": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "AMD64 Family 23 Model 160 Stepping 0, AuthenticAMD",
+    "torch_threads": 4
+  },
+  "data": {
+    "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "tokenizer_sha256": "fa6dbdb3942df57486f41eb64b2d2f6ecfa29d21029fa9723f5c0d8b93bf6a00",
+    "splits": {
+      "train": "4e69e24da1b5e26018eabf474f103f720d57db92e1b80ac45e806d554c2b21a5",
+      "calibration": "323ba9d82a0c822e15619261786ae40666d53c3f1c3186c3c7898f79cbeac58c",
+      "dev": "714a492c352bc78bd493d1709ba0a500046824ac4394eacedd41ba682af61fca",
+      "test": "7bcb996a3a18c795dd9c020e4461c415a3f338adde259b458360aeed63fbb358"
+    }
+  },
+  "provenance": {
+    "train": {
+      "run": "moa_s1",
+      "final_pt_sha256": "40cb6c46abc627a40253547de7cbc34c7660256569ba015b93611a2c2505537c",
+      "train_manifest_sha256": "6527118bc04e53979a276b470a03d5e7d2c3daa458b860ba0818aca983752a90",
+      "train_config_hash": "582da042db737f1f",
+      "train_git": {
+        "sha": "2c3d62f19309fb8f201fac3e0d643ce898a0a124",
+        "dirty": false
+      },
+      "ffn": "moa",
+      "seed": 1,
+      "lr": 0.002,
+      "total_tokens": 30000000
+    },
+    "fit_pt_sha256": "836c7df06f4e3dd4c1c1b3743991abeccf5449942ba52d0f89f7bfd5840dc02a",
+    "static": {
+      "prereg_sha256": "317bdbd9c1eb16174f897bd92a0ff84c02b5cced65a3972985048e3da3679d41",
+      "tokenizer_sha256": "fa6dbdb3942df57486f41eb64b2d2f6ecfa29d21029fa9723f5c0d8b93bf6a00",
+      "data_manifest_sha256": "b24d6237afe21cb47393860562b3feb50c3b2bf35127501ab4425b8bc34e6ac6",
+      "split_sha256": {
+        "calibration": "323ba9d82a0c822e15619261786ae40666d53c3f1c3186c3c7898f79cbeac58c",
+        "dev": "714a492c352bc78bd493d1709ba0a500046824ac4394eacedd41ba682af61fca",
+        "test": "7bcb996a3a18c795dd9c020e4461c415a3f338adde259b458360aeed63fbb358"
+      },
+      "matches_frozen": {
+        "prereg": true,
+        "tokenizer": true,
+        "split_calibration": true,
+        "split_dev": true,
+        "split_test": true
+      }
+    },
+    "git": {
+      "sha": "11ba4c729e9eaa1e8e4325a03b9decfb4cf25132",
+      "dirty": false
+    },
+    "eval_config": {
+      "split": "test",
+      "limit": null,
+      "smoke": false,
+      "stages": [
+        "all",
+        "dose",
+        "single"
+      ],
+      "T": 256,
+      "lambdas": [
+        1.0,
+        10.0,
+        100.0,
+        1000.0
+      ],
+      "fit": {
+        "steps": 300,
+        "lr": 0.05,
+        "batch_windows": 16,
+        "seed": 0
+      },
+      "bootstrap_B": 10000,
+      "signflip_n": 10000,
+      "sesoi": 0.005,
+      "e2_seeds_all_layer": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "e2_seeds_single_layer": [
+        0,
+        1,
+        2
+      ],
+      "dose_windows": 128,
+      "dose_deltas": [
+        -0.2,
+        -0.1,
+        0.1,
+        0.2
+      ]
+    },
+    "eval_config_hash": "2a4a5bfa6489d0fd",
+    "prov_id": "cb6141abb671cba1d11eb1cc"
+  },
+  "prereg_sha256": "317bdbd9c1eb16174f897bd92a0ff84c02b5cced65a3972985048e3da3679d41",
+  "lambda": 1.0,
+  "probe_nll": {
+    "native": 4.1322736740112305,
+    "layer_mean": 4.435938835144043,
+    "optimal_joint": 4.299341201782227,
+    "L0_layer_mean": 4.40041446685791,
+    "L0_optimal": 4.27178955078125,
+    "L1_layer_mean": 4.160366058349609,
+    "L1_optimal": 4.16031551361084,
+    "L2_layer_mean": 4.144867897033691,
+    "L2_optimal": 4.14469051361084,
+    "L3_layer_mean": 4.144433975219727,
+    "L3_optimal": 4.144357681274414
+  },
+  "fit_improves_on_init": {
+    "joint": true,
+    "L0": true,
+    "L1": true,
+    "L2": true,
+    "L3": true
+  },
+  "started": "2026-12-08T19:14:43+0530",
+  "finished": "2026-12-08T22:31:54+0530",
+  "n_conditions": 296
+}

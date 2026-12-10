@@ -1,0 +1,149 @@
+{
+  "config": {
+    "run": "moa_s2",
+    "split": "dev",
+    "limit": null,
+    "stages": [
+      "all",
+      "single"
+    ]
+  },
+  "config_hash": "16a01f1b8cbe9108",
+  "git": {
+    "sha": "0bf9fd0ae8e3044f5bd611c8edcaf097a7ad9cd3",
+    "dirty": false
+  },
+  "versions": {
+    "python": "3.10.11",
+    "torch": "2.11.0+cpu",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "pandas": "2.3.3",
+    "pyarrow": "25.0.1",
+    "tokenizers": "0.23.3",
+    "huggingface_hub": "2.6.0",
+    "matplotlib": "3.10.9"
+  },
+  "host": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "AMD64 Family 23 Model 160 Stepping 0, AuthenticAMD",
+    "torch_threads": 4
+  },
+  "data": {
+    "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "tokenizer_sha256": "fa6dbdb3942df57486f41eb64b2d2f6ecfa29d21029fa9723f5c0d8b93bf6a00",
+    "splits": {
+      "train": "4e69e24da1b5e26018eabf474f103f720d57db92e1b80ac45e806d554c2b21a5",
+      "calibration": "323ba9d82a0c822e15619261786ae40666d53c3f1c3186c3c7898f79cbeac58c",
+      "dev": "714a492c352bc78bd493d1709ba0a500046824ac4394eacedd41ba682af61fca",
+      "test": "7bcb996a3a18c795dd9c020e4461c415a3f338adde259b458360aeed63fbb358"
+    }
+  },
+  "provenance": {
+    "train": {
+      "run": "moa_s2",
+      "final_pt_sha256": "f7c93c04cf1e08b29a6efa198df9d2e87c5c38c5d85819b9506a3d44765687bd",
+      "train_manifest_sha256": "f0c96d4c208e3fdbb16cb52e9fb8d108289e099ba9c80613c9cd52e2650c8597",
+      "train_config_hash": "c82f809218ca1e79",
+      "train_git": {
+        "sha": "2c3d62f19309fb8f201fac3e0d643ce898a0a124",
+        "dirty": false
+      },
+      "ffn": "moa",
+      "seed": 2,
+      "lr": 0.002,
+      "total_tokens": 30000000
+    },
+    "fit_pt_sha256": "220a0a5ed9db8adacf094ea8de982939414664c941e69b5ac4be821bb04d12d5",
+    "static": {
+      "prereg_sha256": "317bdbd9c1eb16174f897bd92a0ff84c02b5cced65a3972985048e3da3679d41",
+      "tokenizer_sha256": "fa6dbdb3942df57486f41eb64b2d2f6ecfa29d21029fa9723f5c0d8b93bf6a00",
+      "data_manifest_sha256": "b24d6237afe21cb47393860562b3feb50c3b2bf35127501ab4425b8bc34e6ac6",
+      "split_sha256": {
+        "calibration": "323ba9d82a0c822e15619261786ae40666d53c3f1c3186c3c7898f79cbeac58c",
+        "dev": "714a492c352bc78bd493d1709ba0a500046824ac4394eacedd41ba682af61fca"
+      },
+      "matches_frozen": {
+        "prereg": true,
+        "tokenizer": true,
+        "split_calibration": true,
+        "split_dev": true
+      }
+    },
+    "git": {
+      "sha": "0bf9fd0ae8e3044f5bd611c8edcaf097a7ad9cd3",
+      "dirty": false
+    },
+    "eval_config": {
+      "split": "dev",
+      "limit": null,
+      "smoke": false,
+      "stages": [
+        "all",
+        "single"
+      ],
+      "T": 256,
+      "lambdas": [
+        1.0,
+        10.0,
+        100.0,
+        1000.0
+      ],
+      "fit": {
+        "steps": 300,
+        "lr": 0.05,
+        "batch_windows": 16,
+        "seed": 0
+      },
+      "bootstrap_B": 10000,
+      "signflip_n": 10000,
+      "sesoi": 0.005,
+      "e2_seeds_all_layer": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "e2_seeds_single_layer": [
+        0,
+        1,
+        2
+      ],
+      "dose_windows": 128,
+      "dose_deltas": [
+        -0.2,
+        -0.1,
+        0.1,
+        0.2
+      ]
+    },
+    "eval_config_hash": "2ddb54f0b1e48967",
+    "prov_id": "8bbad47da4384c629db57185"
+  },
+  "prereg_sha256": "317bdbd9c1eb16174f897bd92a0ff84c02b5cced65a3972985048e3da3679d41",
+  "lambda": 1.0,
+  "probe_nll": {
+    "native": 4.115121364593506,
+    "layer_mean": 4.372272491455078,
+    "optimal_joint": 4.2484331130981445,
+    "L0_layer_mean": 4.337554931640625,
+    "L0_optimal": 4.226496696472168,
+    "L1_layer_mean": 4.138655185699463,
+    "L1_optimal": 4.138165473937988,
+    "L2_layer_mean": 4.128170967102051,
+    "L2_optimal": 4.127898216247559,
+    "L3_layer_mean": 4.124453544616699,
+    "L3_optimal": 4.1243577003479
+  },
+  "fit_improves_on_init": {
+    "joint": true,
+    "L0": true,
+    "L1": true,
+    "L2": true,
+    "L3": true
+  },
+  "started": "2026-12-08T00:53:03+0530",
+  "finished": "2026-12-08T03:24:33+0530",
+  "n_conditions": 104
+}

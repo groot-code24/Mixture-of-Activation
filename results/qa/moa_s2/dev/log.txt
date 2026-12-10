@@ -1,0 +1,25 @@
+[23:26:49] calibration stats: 2476032 tokens, native NLL 4.1232 (1122s)
+[23:34:10] lambda dev NLL {1.0: 4.10073709487915, 10.0: 4.10507345199585, 100.0: 4.136479377746582, 1000.0: 4.185757637023926} -> 1.0
+[23:50:34] E1d joint fit: (0, 4.458398342132568) -> (299, 4.1087493896484375)
+[00:07:03] E1d layer 0 fit: (0, 4.421850204467773) -> (299, 4.077622890472412)
+[00:21:59] E1d layer 1 fit: (0, 4.217660903930664) -> (299, 3.994668483734131)
+[00:35:34] E1d layer 2 fit: (0, 4.204347133636475) -> (299, 3.9839775562286377)
+[00:47:48] E1d layer 3 fit: (0, 4.207601070404053) -> (299, 3.984574317932129)
+[00:51:56] calibration probe NLL native/layer-mean/optimal: [4.115121364593506, 4.372272491455078, 4.2484331130981445]
+[00:51:56]   layer 0 probe NLL layer-mean/optimal: 4.33755 / 4.22650
+[00:51:56]   layer 1 probe NLL layer-mean/optimal: 4.13866 / 4.13817
+[00:51:56]   layer 2 probe NLL layer-mean/optimal: 4.12817 / 4.12790
+[00:51:56]   layer 3 probe NLL layer-mean/optimal: 4.12445 / 4.12436
+[00:51:56] E1d fit improves on its layer-mean start (calibration probe): {'joint': True, 'L0': True, 'L1': True, 'L2': True, 'L3': True}
+[00:53:03] dev: 1099 windows, native NLL 4.0836
+[00:53:04] provenance 8bbad47da4384c629db57185: final.pt f7c93c04cf1e, fit.pt 220a0a5ed9db, stages ['all', 'single']
+[01:11:54]   12 conds in 1130s: E1a_global_mean=+0.1917, E1b_layer_mean=+0.2741, E1c_freq_weighted=+0.2624, E1d_optimal_const=+0.1330, E1e_token_table=+0.0171, E3_gain_fixed=+0.2336, E3_comp_fixed=+0.0276, E3_swap_dominant=+0.3297, E2_across_joint_s0=+0.2922, E2_across_joint_s1=+0.2893, E2_across_joint_s2=+0.2910, E2_across_joint_s3=+0.2896
+[01:30:51]   12 conds in 1135s: E2_across_joint_s4=+0.2918, E2_across_indep_s0=+0.3159, E2_across_indep_s1=+0.3127, E2_across_indep_s2=+0.3160, E2_across_indep_s3=+0.3138, E2_across_indep_s4=+0.3150, E2_within_joint_s0=+0.2829, E2_within_joint_s1=+0.2812, E2_within_joint_s2=+0.2824, E2_within_joint_s3=+0.2825, E2_within_joint_s4=+0.2843, E2_within_indep_s0=+0.3058
+[01:49:42]   12 conds in 1129s: E2_within_indep_s1=+0.3050, E2_within_indep_s2=+0.3036, E2_within_indep_s3=+0.3062, E2_within_indep_s4=+0.3074, E2_position_joint_s0=+0.2841, E2_position_joint_s1=+0.2830, E2_position_joint_s2=+0.2852, E2_position_joint_s3=+0.2841, E2_position_joint_s4=+0.2858, E2_position_indep_s0=+0.3084, E2_position_indep_s1=+0.3079, E2_position_indep_s2=+0.3109
+[02:08:21]   12 conds in 1113s: E2_position_indep_s3=+0.3082, E2_position_indep_s4=+0.3097, E2_token_joint_s0=+0.0299, E2_token_joint_s1=+0.0303, E2_token_joint_s2=+0.0300, E2_token_joint_s3=+0.0302, E2_token_joint_s4=+0.0303, E2_token_indep_s0=+0.0318, E2_token_indep_s1=+0.0319, E2_token_indep_s2=+0.0321, E2_token_indep_s3=+0.0326, E2_token_indep_s4=+0.0322
+[02:26:58]   12 conds in 1115s: E4_L0_total_E1b=+0.2380, E4_L0_total_E1d=+0.1080, E4_L0_total_E3gain=+0.2120, E4_L0_total_E3comp=+0.0228, E4_L0_total_E2across_s0=+0.2455, E4_L0_total_E2across_s1=+0.2429, E4_L0_total_E2across_s2=+0.2448, E4_L0_direct_E1b=+0.2414, E4_L0_direct_E1d=+0.1081, E4_L0_direct_E3gain=+0.2154, E4_L0_direct_E3comp=+0.0228, E4_L0_direct_E2across_s0=+0.2432
+[02:45:05]   12 conds in 1087s: E4_L0_direct_E2across_s1=+0.2404, E4_L0_direct_E2across_s2=+0.2425, E4_L1_total_E1b=+0.0222, E4_L1_total_E1d=+0.0217, E4_L1_total_E3gain=+0.0198, E4_L1_total_E3comp=+0.0017, E4_L1_total_E2across_s0=+0.0422, E4_L1_total_E2across_s1=+0.0421, E4_L1_total_E2across_s2=+0.0426, E4_L1_direct_E1b=+0.0213, E4_L1_direct_E1d=+0.0209, E4_L1_direct_E3gain=+0.0194
+[02:59:49]   12 conds in 883s: E4_L1_direct_E3comp=+0.0016, E4_L1_direct_E2across_s0=+0.0405, E4_L1_direct_E2across_s1=+0.0403, E4_L1_direct_E2across_s2=+0.0408, E4_L2_total_E1b=+0.0103, E4_L2_total_E1d=+0.0100, E4_L2_total_E3gain=+0.0086, E4_L2_total_E3comp=+0.0014, E4_L2_total_E2across_s0=+0.0194, E4_L2_total_E2across_s1=+0.0194, E4_L2_total_E2across_s2=+0.0186, E4_L2_direct_E1b=+0.0102
+[03:14:28]   12 conds in 878s: E4_L2_direct_E1d=+0.0099, E4_L2_direct_E3gain=+0.0085, E4_L2_direct_E3comp=+0.0013, E4_L2_direct_E2across_s0=+0.0191, E4_L2_direct_E2across_s1=+0.0192, E4_L2_direct_E2across_s2=+0.0184, E4_L3_total_E1b=+0.0101, E4_L3_total_E1d=+0.0101, E4_L3_total_E3gain=+0.0098, E4_L3_total_E3comp=+0.0017, E4_L3_total_E2across_s0=+0.0210, E4_L3_total_E2across_s1=+0.0206
+[03:24:33]   8 conds in 605s: E4_L3_total_E2across_s2=+0.0206, E4_L3_direct_E1b=+0.0101, E4_L3_direct_E1d=+0.0101, E4_L3_direct_E3gain=+0.0098, E4_L3_direct_E3comp=+0.0017, E4_L3_direct_E2across_s0=+0.0210, E4_L3_direct_E2across_s1=+0.0206, E4_L3_direct_E2across_s2=+0.0206
+[03:24:33] done: 104 conditions
