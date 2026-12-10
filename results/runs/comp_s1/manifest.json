@@ -1,0 +1,74 @@
+{
+  "config": {
+    "run_id": "comp_s1",
+    "model": {
+      "vocab_size": 8192,
+      "d_model": 192,
+      "n_layers": 4,
+      "n_heads": 4,
+      "d_ff": 512,
+      "max_seq_len": 256,
+      "ffn": "comp"
+    },
+    "seed": 1,
+    "lr": 0.002,
+    "total_tokens": 30000000,
+    "micro_batch": 16,
+    "grad_accum": 4,
+    "seq_len": 256,
+    "warmup_frac": 0.02,
+    "final_lr_frac": 0.05,
+    "weight_decay": 0.1,
+    "grad_clip": 1.0,
+    "eval_every": 100,
+    "eval_windows": 128,
+    "ckpt_minutes": 15,
+    "threads": 8,
+    "data_dir": "data",
+    "out_dir": "results/runs",
+    "model_resolved": {
+      "vocab_size": 8192,
+      "d_model": 192,
+      "n_layers": 4,
+      "n_heads": 4,
+      "d_ff": 512,
+      "max_seq_len": 256,
+      "ffn": "comp",
+      "rope_theta": 10000.0,
+      "norm_eps": 1e-06
+    }
+  },
+  "config_hash": "f4ff139b115df82a",
+  "git": {
+    "sha": "8410bfe7e3d9bbbe9468f7a4d5cd61bc6fe0e352",
+    "dirty": false
+  },
+  "versions": {
+    "python": "3.10.11",
+    "torch": "2.11.0+cpu",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "pandas": "2.3.3",
+    "pyarrow": "25.0.1",
+    "tokenizers": "0.23.3",
+    "huggingface_hub": "2.6.0",
+    "matplotlib": "3.10.9"
+  },
+  "host": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "AMD64 Family 23 Model 160 Stepping 0, AuthenticAMD",
+    "torch_threads": 8
+  },
+  "data": {
+    "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "tokenizer_sha256": "fa6dbdb3942df57486f41eb64b2d2f6ecfa29d21029fa9723f5c0d8b93bf6a00",
+    "splits": {
+      "train": "4e69e24da1b5e26018eabf474f103f720d57db92e1b80ac45e806d554c2b21a5",
+      "calibration": "323ba9d82a0c822e15619261786ae40666d53c3f1c3186c3c7898f79cbeac58c",
+      "dev": "714a492c352bc78bd493d1709ba0a500046824ac4394eacedd41ba682af61fca",
+      "test": "7bcb996a3a18c795dd9c020e4461c415a3f338adde259b458360aeed63fbb358"
+    }
+  },
+  "n_params": 3353288,
+  "total_steps": 1831
+}

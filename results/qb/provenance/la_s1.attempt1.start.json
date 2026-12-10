@@ -1,0 +1,21 @@
+{
+  "run_id": "la_s1",
+  "attempt": 1,
+  "command": [
+    "D:\\cfamoa\\.venv\\Scripts\\python.exe",
+    "D:\\cfamoa\\scripts\\train.py",
+    "D:\\cfamoa\\configs\\train\\resolved\\la_s1.yaml"
+  ],
+  "cwd": "D:\\cfamoa",
+  "start": "2026-12-09T23:13:56+05:30",
+  "git": {
+    "sha": "8410bfe7e3d9bbbe9468f7a4d5cd61bc6fe0e352",
+    "dirty": false,
+    "status": ""
+  },
+  "state_before": "absent",
+  "resolved_config_path": "D:\\cfamoa\\configs\\train\\resolved\\la_s1.yaml",
+  "resolved_config_sha256": "176a935741de0b67cfae643408a486a78dc2608f896885c7f492594857263ede",
+  "log": "D:\\cfamoa\\results\\qb\\provenance\\logs\\la_s1.attempt1.log",
+  "expected_steps": 1831
+}

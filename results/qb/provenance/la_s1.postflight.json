@@ -1,0 +1,14 @@
+{
+  "run_id": "la_s1",
+  "checked_at": "2026-12-10T04:23:10+05:30",
+  "launch_sha": "8410bfe7e3d9bbbe9468f7a4d5cd61bc6fe0e352",
+  "expected_steps": 1831,
+  "DONE_sha256": "52241803c5fa4df9d72bdcf6037506b8c3c1698d10c546a2f27b7e87901f584c",
+  "final.pt_sha256": "8c1f14c8416878136c23f7f43287199f93050cea10d5968be6b77447c7aeb84d",
+  "manifest.json_sha256": "489bfa6310ad58cafc62308adff518c4c3b5e7670fd5c5f01b8ab2ab98c3e284",
+  "train_log.jsonl_sha256": "9bb5c333fb4be17c0b372f8d4c4a862c745e44152d5cd13fa4de0fa1dbd57855",
+  "checkpoint.pt_sha256": "55993eaf77c269f93ddc8130717aa73d3d741e62f168e2fca2d0a0e94520d612",
+  "final_dev_loss_trainer_128_windows": 4.085610568523407,
+  "n_params": 3344112,
+  "failures": []
+}

@@ -1,0 +1,21 @@
+{
+  "run_id": "comp_s1",
+  "attempt": 1,
+  "command": [
+    "D:\\cfamoa\\.venv\\Scripts\\python.exe",
+    "D:\\cfamoa\\scripts\\train.py",
+    "D:\\cfamoa\\configs\\train\\resolved\\comp_s1.yaml"
+  ],
+  "cwd": "D:\\cfamoa",
+  "start": "2026-12-10T12:15:12+05:30",
+  "git": {
+    "sha": "8410bfe7e3d9bbbe9468f7a4d5cd61bc6fe0e352",
+    "dirty": false,
+    "status": ""
+  },
+  "state_before": "absent",
+  "resolved_config_path": "D:\\cfamoa\\configs\\train\\resolved\\comp_s1.yaml",
+  "resolved_config_sha256": "c7a7257ec612a6b7e1e4f2cdaec742ec32e06679696e8c2377050a1ab5e9fd76",
+  "log": "D:\\cfamoa\\results\\qb\\provenance\\logs\\comp_s1.attempt1.log",
+  "expected_steps": 1831
+}

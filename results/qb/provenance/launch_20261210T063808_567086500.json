@@ -1,0 +1,239 @@
+{
+  "command": [
+    "D:\\cfamoa\\.venv\\Scripts\\python.exe",
+    "scripts/qb_launch.py",
+    "run"
+  ],
+  "cwd": "D:\\cfamoa",
+  "preflight": {
+    "at": "2026-12-10T06:38:08+05:30",
+    "git": {
+      "sha": "8410bfe7e3d9bbbe9468f7a4d5cd61bc6fe0e352",
+      "dirty": false,
+      "status": ""
+    },
+    "frozen": {
+      "FROZEN.json": "b4769be324bcce67a61d45626689e23266d724c772a71fddb84b10c061d6d68b",
+      "analysis_plan.md": "317bdbd9c1eb16174f897bd92a0ff84c02b5cced65a3972985048e3da3679d41",
+      "tokenizer": "fa6dbdb3942df57486f41eb64b2d2f6ecfa29d21029fa9723f5c0d8b93bf6a00",
+      "split_train": "4e69e24da1b5e26018eabf474f103f720d57db92e1b80ac45e806d554c2b21a5",
+      "split_calibration": "323ba9d82a0c822e15619261786ae40666d53c3f1c3186c3c7898f79cbeac58c",
+      "split_dev": "714a492c352bc78bd493d1709ba0a500046824ac4394eacedd41ba682af61fca",
+      "split_test": "7bcb996a3a18c795dd9c020e4461c415a3f338adde259b458360aeed63fbb358"
+    },
+    "queue": {
+      "path": "configs/train/pilot_qb.queue",
+      "sha256": "eabcc70453aee6a181bbdf806776a2b74cfb88a5d8bb7c02c5acbb2dd0407f31",
+      "entries": [
+        [
+          "la_s1",
+          [
+            "model.ffn=la",
+            "lr=0.002",
+            "total_tokens=30000000",
+            "seed=1"
+          ]
+        ],
+        [
+          "swiglu_s1",
+          [
+            "model.ffn=swiglu",
+            "lr=0.002",
+            "total_tokens=30000000",
+            "seed=1"
+          ]
+        ],
+        [
+          "gain_s1",
+          [
+            "model.ffn=gain",
+            "lr=0.002",
+            "total_tokens=30000000",
+            "seed=1"
+          ]
+        ],
+        [
+          "comp_s1",
+          [
+            "model.ffn=comp",
+            "lr=0.002",
+            "total_tokens=30000000",
+            "seed=1"
+          ]
+        ]
+      ]
+    },
+    "resolved": {
+      "la_s1": {
+        "run_id": "la_s1",
+        "model": {
+          "vocab_size": 8192,
+          "d_model": 192,
+          "n_layers": 4,
+          "n_heads": 4,
+          "d_ff": 512,
+          "max_seq_len": 256,
+          "ffn": "la"
+        },
+        "seed": 1,
+        "lr": 0.002,
+        "total_tokens": 30000000,
+        "micro_batch": 16,
+        "grad_accum": 4,
+        "seq_len": 256,
+        "warmup_frac": 0.02,
+        "final_lr_frac": 0.05,
+        "weight_decay": 0.1,
+        "grad_clip": 1.0,
+        "eval_every": 100,
+        "eval_windows": 128,
+        "ckpt_minutes": 15,
+        "threads": 8,
+        "data_dir": "data",
+        "out_dir": "results/runs"
+      },
+      "swiglu_s1": {
+        "run_id": "swiglu_s1",
+        "model": {
+          "vocab_size": 8192,
+          "d_model": 192,
+          "n_layers": 4,
+          "n_heads": 4,
+          "d_ff": 512,
+          "max_seq_len": 256,
+          "ffn": "swiglu"
+        },
+        "seed": 1,
+        "lr": 0.002,
+        "total_tokens": 30000000,
+        "micro_batch": 16,
+        "grad_accum": 4,
+        "seq_len": 256,
+        "warmup_frac": 0.02,
+        "final_lr_frac": 0.05,
+        "weight_decay": 0.1,
+        "grad_clip": 1.0,
+        "eval_every": 100,
+        "eval_windows": 128,
+        "ckpt_minutes": 15,
+        "threads": 8,
+        "data_dir": "data",
+        "out_dir": "results/runs"
+      },
+      "gain_s1": {
+        "run_id": "gain_s1",
+        "model": {
+          "vocab_size": 8192,
+          "d_model": 192,
+          "n_layers": 4,
+          "n_heads": 4,
+          "d_ff": 512,
+          "max_seq_len": 256,
+          "ffn": "gain"
+        },
+        "seed": 1,
+        "lr": 0.002,
+        "total_tokens": 30000000,
+        "micro_batch": 16,
+        "grad_accum": 4,
+        "seq_len": 256,
+        "warmup_frac": 0.02,
+        "final_lr_frac": 0.05,
+        "weight_decay": 0.1,
+        "grad_clip": 1.0,
+        "eval_every": 100,
+        "eval_windows": 128,
+        "ckpt_minutes": 15,
+        "threads": 8,
+        "data_dir": "data",
+        "out_dir": "results/runs"
+      },
+      "comp_s1": {
+        "run_id": "comp_s1",
+        "model": {
+          "vocab_size": 8192,
+          "d_model": 192,
+          "n_layers": 4,
+          "n_heads": 4,
+          "d_ff": 512,
+          "max_seq_len": 256,
+          "ffn": "comp"
+        },
+        "seed": 1,
+        "lr": 0.002,
+        "total_tokens": 30000000,
+        "micro_batch": 16,
+        "grad_accum": 4,
+        "seq_len": 256,
+        "warmup_frac": 0.02,
+        "final_lr_frac": 0.05,
+        "weight_decay": 0.1,
+        "grad_clip": 1.0,
+        "eval_every": 100,
+        "eval_windows": 128,
+        "ckpt_minutes": 15,
+        "threads": 8,
+        "data_dir": "data",
+        "out_dir": "results/runs"
+      }
+    },
+    "run_states": {
+      "la_s1": "done",
+      "swiglu_s1": "partial",
+      "gain_s1": "absent",
+      "comp_s1": "absent"
+    },
+    "free_gb": 120.49,
+    "sources": {
+      "src/moa_causal/__init__.py": "0c0034a2f79c277ec14856a84b9609db14b4ec38a97c2d9ea4f817f9ab4263aa",
+      "src/moa_causal/analysis/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/moa_causal/analysis/categories.py": "46091a1433168de4f35efdedff63a6068321f44da90df848878797f980538bf1",
+      "src/moa_causal/data/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/moa_causal/data/wikitext.py": "744909ad627d03db07f62927aec75e96efe9fbe265f0db359f3ec1d648a84106",
+      "src/moa_causal/evaluation/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/moa_causal/evaluation/provenance.py": "e72408cd5f73a11abbfb71951bcb15bb9b42e0d26bfed7e776d8575d17bd701e",
+      "src/moa_causal/evaluation/qa_conditions.py": "2dc69f5e5c628ba87dbddd5ad7055d94baef982da30725d097a3ce22556781f7",
+      "src/moa_causal/evaluation/runner.py": "3389353407632dc5390da37ac6764c033982a174b06649666cf0276cfab25399",
+      "src/moa_causal/interventions/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/moa_causal/interventions/gates.py": "2a6695af0e6b06ff501a93b0736cd0630c47fe122e3fe5f0e3b88dbdc1c2b6de",
+      "src/moa_causal/models/__init__.py": "1ffa7735809275c07fa99bdec1b3afbc9e9222574dcb71fe6543a6650caa3151",
+      "src/moa_causal/models/ffn.py": "8aa0284f38df90619232a029c3389c1096ea0e99e71028c22bb3694274af66c8",
+      "src/moa_causal/models/transformer.py": "61cd5f12e1fb8420c67fd4f04c881403e1837fd6c923e387dc3269127a275682",
+      "src/moa_causal/statistics/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/moa_causal/statistics/inference.py": "12744541952f9ab57617c04ec2859bbcd970900787a914ae0d39111a5355549a",
+      "src/moa_causal/train/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/moa_causal/train/trainer.py": "4845e9a05b67d8980dce4ebbe13d53b3175222727bb30e869765b59f97672600",
+      "src/moa_causal/utils/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/moa_causal/utils/manifest.py": "83300f38045c1bbf9b050a8f5f69bbdb80f102a70b3e9d6adbc716ea3acb2d49",
+      "src/moa_causal/utils/qb_checks.py": "38bcb31db4fe48aae6395e67ea790bcc45101ca2de05274366ad232140a829b4",
+      "scripts/train.py": "8459ec86af99475c7175402da1f19ae7a8ea136fe47e176c3412e1d477c17a3f",
+      "scripts/run_queue.py": "e6ccaa51043802962ac6e7fc84a5778cba268d9e18932eb9dd157c4358ec8c83",
+      "scripts/keep_awake.py": "40204faa1a097165ba95a589701ccef04bce69be8e0df08406c927e7b00b91d2",
+      "scripts/qb_launch.py": "92602a2e6e73329b074621c412e2b12572a4acc983fcb1ee0c8c3862327b7fd2",
+      "scripts/eval_qb.py": "a5078520680367389387f232cce01dde4450bea59b538fbbe2f055c86e41afce",
+      "configs/train/base.yaml": "124fd6bb86c6d0fabf85172a0e1676eb41ab57aff7fea32d3bf46fa14929d7e8",
+      "configs/train/pilot_qb.queue": "eabcc70453aee6a181bbdf806776a2b74cfb88a5d8bb7c02c5acbb2dd0407f31",
+      "pyproject.toml": "3f8f4ba3a221f2902ab2d087adf580939f875af09094faab54021f2bbcfe1bd6",
+      "requirements.lock.txt": "804187f412430f9291583939be9ca7d440de1171c78d874f3cd0c122cf235d3b"
+    },
+    "env": {
+      "versions": {
+        "python": "3.10.11",
+        "torch": "2.11.0+cpu",
+        "numpy": "2.2.6",
+        "scipy": "1.15.3",
+        "pandas": "2.3.3",
+        "pyarrow": "25.0.1",
+        "tokenizers": "0.23.3",
+        "huggingface_hub": "2.6.0",
+        "matplotlib": "3.10.9"
+      },
+      "python_executable": "D:\\cfamoa\\.venv\\Scripts\\python.exe",
+      "platform": "Windows-10-10.0.26300-SP0",
+      "processor": "AMD64 Family 23 Model 160 Stepping 0, AuthenticAMD",
+      "cpu_count": 8,
+      "torch_threads": 4
+    },
+    "failures": []
+  }
+}

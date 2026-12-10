@@ -1,0 +1,14 @@
+{
+  "run_id": "swiglu_s1",
+  "checked_at": "2026-12-10T08:02:48+05:30",
+  "launch_sha": "8410bfe7e3d9bbbe9468f7a4d5cd61bc6fe0e352",
+  "expected_steps": 1831,
+  "DONE_sha256": "b859955897d3bb2808720b4a15774b2460c5134b3225e568ad0011f441ae2ea9",
+  "final.pt_sha256": "a36c50244fefe088f18726831f7d80cf300b1ff43788ea374c770af4e2582771",
+  "manifest.json_sha256": "d776b183a33be6c0d4b37d7a43209ee0e7405b8d191929e560ade51bb7d7ca90",
+  "train_log.jsonl_sha256": "240e4e8a08f3e45506a6a6a29c3ef60d7cf626cee8dede254c323c2a159f810b",
+  "checkpoint.pt_sha256": "0fd5186033cdfcdbdd76436059ba18a3bb516c52c0e8701b3118e51ff1f3460f",
+  "final_dev_loss_trainer_128_windows": 3.972277283668518,
+  "n_params": 3344064,
+  "failures": []
+}

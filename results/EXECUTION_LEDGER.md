@@ -280,3 +280,52 @@ The full record is in `results/phase5_gate_b_execution.md` (entries E1–E8) and
   launches from that commit with `scripts/qb_launch.py run`; all four arms must train at that HEAD.
 - **During training:** no tracked file is edited, this ledger included. The outcome is recorded in the next entry
   after the queue ends.
+
+## L14 — Q-B training complete: four arms trained and verified at `8410bfe` (R7)
+
+- **Dates:** 2026-12-09 23:13 IST to 2026-12-10 16:54 IST. **HEAD throughout:** `8410bfe`. The tracked tree was clean
+  at every gate and after every arm.
+- **Launch 1:** `launch_20261209T231350_064998500.json`.
+  - la_s1 attempt 1: exit 0 in 309.24 min; postflight recorded with no failures.
+  - swiglu_s1 attempt 1 started at 04:23. A Windows critical-battery shutdown killed it at 06:03:58 (Kernel-Power
+    524 at 06:03:51, then User32 1074 and Kernel-Power 109). The machine was running on battery.
+  - So launch 1 has no `.end.json`, and swiglu attempt 1 has no end record. The last logged step was 1,068; the last
+    checkpoint was step 957. Evidence: `results/qb/INCIDENT_20261210_battery_shutdown.md`.
+- **Launch 2:** `launch_20261210T063808_567086500.json`, at the same HEAD on AC power. It ended with
+  `.end.json` status "complete".
+  - la_s1: re-verified against its postflight record (unchanged).
+  - swiglu_s1 attempt 2: resumed from the step-957 checkpoint (`{"event":"resume","step":957}`); exit 0 in 84.58 min.
+  - gain_s1 attempt 1: exit 0 in 252.38 min.
+  - comp_s1 attempt 1: exit 0 in 279.66 min.
+- **Resume check:** all 111 recomputed swiglu steps (958–1,068) are bit-identical to the superseded pre-shutdown
+  records in lr, loss and gnorm, as is the step-1,000 dev loss. The interruption has no effect on the trained model,
+  as with moa_s1's resume at step 1,413. The pre-shutdown records are kept in the append-only log.
+- **Postflight:** all four arms have no failures. Each record lists 1,831 steps, the launch SHA `8410bfe` and the
+  data hashes. The full SHA-256 of every output is in `results/qb/provenance/<arm>.postflight.json`.
+
+  | arm | final.pt | n_params | trainer dev loss (128 windows) |
+  |---|---|---|---|
+  | la_s1 | `8c1f14c8…` | 3,344,112 | 4.0856 |
+  | swiglu_s1 | `a36c5024…` | 3,344,064 | 3.9723 |
+  | gain_s1 | `4f9552dd…` | 3,345,648 | 4.0397 |
+  | comp_s1 | `e3392cc3…` | 3,353,288 | 4.0524 |
+
+  The dev losses are the trainer's monitoring values on 128 dev windows. They are not PE-B, and no conclusion is
+  drawn from them. PE-B comes only from `scripts/eval_qb.py` under D5. The 128-window value for moa_s1 (DONE) is
+  4.0443.
+- **Frozen and reference hashes after training (unchanged):**
+  - `analysis_plan.md` `317bdbd9…`, `FROZEN.json` `b4769be3…`, `deviations.md` `40b32d2e…` (D5);
+  - `aggregate_test/primary.json` `da02c6e5…`;
+  - moa_s1 test/dev `native_nll.npy` `23f6dabf…` / `c7d265fd…`;
+  - moa_s1–s3 `final.pt` `40cb6c46…` / `f7c93c04…` / `b3567ef7…`.
+
+  The launcher's gates also checked the tokenizer and split hashes.
+- **Wall time:** the throughput is incidental (8 threads, the laptop also in use) and is not efficiency evidence.
+- **Not yet done:** Q-B evaluation (R8). No arm has been evaluated on dev or test.
+- **To commit (pending approval):** this entry, following the tracked precedent of the moa runs:
+  - `configs/train/resolved/{la,swiglu,gain,comp}_s1.yaml`;
+  - `results/runs/<arm>/{DONE,manifest.json,train_log.jsonl}`;
+  - `results/qb/provenance/` (JSON and logs, 78 KB);
+  - the incident note.
+
+  The `.pt` files stay ignored. `eval_qb.py` refuses a dirty tree, so this commit must precede R8.

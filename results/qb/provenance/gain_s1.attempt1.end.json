@@ -1,0 +1,15 @@
+{
+  "run_id": "gain_s1",
+  "attempt": 1,
+  "pid": 12700,
+  "end": "2026-12-10T12:15:11+05:30",
+  "exit_status": 0,
+  "minutes": 252.38,
+  "git_after": {
+    "sha": "8410bfe7e3d9bbbe9468f7a4d5cd61bc6fe0e352",
+    "dirty": false,
+    "status": ""
+  },
+  "log_sha256": "52c8ae00efda40053c5cc0b1429023749b7dc4ed380c23b3d358bcc663b8aadc",
+  "failures_after": []
+}

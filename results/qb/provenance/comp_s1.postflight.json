@@ -1,0 +1,14 @@
+{
+  "run_id": "comp_s1",
+  "checked_at": "2026-12-10T16:54:52+05:30",
+  "launch_sha": "8410bfe7e3d9bbbe9468f7a4d5cd61bc6fe0e352",
+  "expected_steps": 1831,
+  "DONE_sha256": "72e871400c5b00d186e7ee07fe80aa4a17011804ca64772c11074a93a95e3fcb",
+  "final.pt_sha256": "e3392cc38036342de9bd7b76e670546d5d7fe9f7c14c95d23d6e9e4ca9257352",
+  "manifest.json_sha256": "0fd34c9687cf6872054c6ea7d348440b69144c64b39a380c858dfd52ffac31b7",
+  "train_log.jsonl_sha256": "65aceb7127dcb794b422cb9da3021a4f15cc05e75c987aa58fe0d0c12e8a8a52",
+  "checkpoint.pt_sha256": "2328b464bf025fb3d04ebd35e349b10a81c9c70c84582434b51021544c5507e9",
+  "final_dev_loss_trainer_128_windows": 4.052401840686798,
+  "n_params": 3353288,
+  "failures": []
+}

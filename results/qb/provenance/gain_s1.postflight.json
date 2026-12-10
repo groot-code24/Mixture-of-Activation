@@ -1,0 +1,14 @@
+{
+  "run_id": "gain_s1",
+  "checked_at": "2026-12-10T12:15:11+05:30",
+  "launch_sha": "8410bfe7e3d9bbbe9468f7a4d5cd61bc6fe0e352",
+  "expected_steps": 1831,
+  "DONE_sha256": "f286ab770f3dc28d68bbc1136eeb0d47bf29a570d6b2ca280fec5a638cc03b9f",
+  "final.pt_sha256": "4f9552ddf0838342f62ac664cbd5a546ae1d3663900e8a188e761ad7f5ae7499",
+  "manifest.json_sha256": "2ae164a5160c7667ab9e4fe4f83795857482a538cf5ad03cd079a5d8543b16bd",
+  "train_log.jsonl_sha256": "93f327c25d3780178d1bb5c0940b3f998b126d3f721ac9647efbd644cd7e9603",
+  "checkpoint.pt_sha256": "e229d746abd9863c6c8af67f748e7987b618ab21d4f430b4c090897e0974bb15",
+  "final_dev_loss_trainer_128_windows": 4.0397332310676575,
+  "n_params": 3345648,
+  "failures": []
+}

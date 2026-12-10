@@ -1,0 +1,21 @@
+{
+  "run_id": "gain_s1",
+  "attempt": 1,
+  "command": [
+    "D:\\cfamoa\\.venv\\Scripts\\python.exe",
+    "D:\\cfamoa\\scripts\\train.py",
+    "D:\\cfamoa\\configs\\train\\resolved\\gain_s1.yaml"
+  ],
+  "cwd": "D:\\cfamoa",
+  "start": "2026-12-10T08:02:48+05:30",
+  "git": {
+    "sha": "8410bfe7e3d9bbbe9468f7a4d5cd61bc6fe0e352",
+    "dirty": false,
+    "status": ""
+  },
+  "state_before": "absent",
+  "resolved_config_path": "D:\\cfamoa\\configs\\train\\resolved\\gain_s1.yaml",
+  "resolved_config_sha256": "b37a690e42fe0025dc86c7dac4913547d1283021800084cf6f7de36fad07a202",
+  "log": "D:\\cfamoa\\results\\qb\\provenance\\logs\\gain_s1.attempt1.log",
+  "expected_steps": 1831
+}

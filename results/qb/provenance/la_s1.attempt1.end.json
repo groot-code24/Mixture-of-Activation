@@ -1,0 +1,15 @@
+{
+  "run_id": "la_s1",
+  "attempt": 1,
+  "pid": 12472,
+  "end": "2026-12-10T04:23:10+05:30",
+  "exit_status": 0,
+  "minutes": 309.24,
+  "git_after": {
+    "sha": "8410bfe7e3d9bbbe9468f7a4d5cd61bc6fe0e352",
+    "dirty": false,
+    "status": ""
+  },
+  "log_sha256": "872ad6ab84b41f6ea7ac37fb4ee466efc5ca7281e23c065c2f559612c8a882fe",
+  "failures_after": []
+}

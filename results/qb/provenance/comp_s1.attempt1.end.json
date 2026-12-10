@@ -1,0 +1,15 @@
+{
+  "run_id": "comp_s1",
+  "attempt": 1,
+  "pid": 356,
+  "end": "2026-12-10T16:54:52+05:30",
+  "exit_status": 0,
+  "minutes": 279.66,
+  "git_after": {
+    "sha": "8410bfe7e3d9bbbe9468f7a4d5cd61bc6fe0e352",
+    "dirty": false,
+    "status": ""
+  },
+  "log_sha256": "03ec49f2b45b0e2e9799c626e93bb9a6bd07ca26fc5ca58a6c97cdb1e63ab4e1",
+  "failures_after": []
+}
