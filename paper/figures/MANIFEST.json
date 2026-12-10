@@ -1,0 +1,95 @@
+{
+  "generator": "paper/scripts/make_figures.py",
+  "figures": {
+    "fig01_design": {
+      "png": "paper/figures/fig01_design.png",
+      "data": null,
+      "sources": {
+        "prereg/FROZEN.json": "b4769be324bcce67a61d45626689e23266d724c772a71fddb84b10c061d6d68b",
+        "results/qa/aggregate_test/primary.json": "da02c6e59a1b55fd1ac3ecf985f2ef0e6719c7d86d75f90305a39d39d056412e",
+        "results/qa/aggregate_test/exploratory_family.json": "52746f257f353650ec453f8a1e117085b12d76d59fcc509b397f4e70097d3b79",
+        "results/runs/moa_s1/manifest.json": "6527118bc04e53979a276b470a03d5e7d2c3daa458b860ba0818aca983752a90"
+      },
+      "note": "Schematic; no data plotted. Split sizes, windows, steps, tokens and test count read from the sources.",
+      "n_values": 0
+    },
+    "fig02_moa_ffn": {
+      "png": "paper/figures/fig02_moa_ffn.png",
+      "data": null,
+      "sources": {},
+      "note": "Schematic of manuscript \u00a75.2; no data.",
+      "n_values": 0
+    },
+    "fig03_pea": {
+      "png": "paper/figures/fig03_pea.png",
+      "data": "paper/figures/data/fig03_pea.csv",
+      "sources": {
+        "results/qa/aggregate_test/primary.json": "da02c6e59a1b55fd1ac3ecf985f2ef0e6719c7d86d75f90305a39d39d056412e"
+      },
+      "note": "Means and window-cluster 95% CIs exactly as in primary.json.",
+      "n_values": 3
+    },
+    "fig04_static_gates": {
+      "png": "paper/figures/fig04_static_gates.png",
+      "data": "paper/figures/data/fig04_static_gates.csv",
+      "sources": {
+        "results/qa/moa_s1/test/summary.csv": "9e747afee72a26a3a4d1fa4a224924e2c00e60835f5b3d839c0ee2f8e21f1f64",
+        "results/qa/moa_s2/test/summary.csv": "fa36452f1279f3d089f17e345b1751d8aa9de90ce153378d3f943a091a940fcf",
+        "results/qa/moa_s3/test/summary.csv": "4428b633f689ea4c3b027eb941fce70376fb13007a873334585f6b380b59c345"
+      },
+      "note": "E1a-E1d exploratory except E1d (= PE-A, confirmatory); E1e = S1 (secondary).",
+      "n_values": 15
+    },
+    "fig05_shuffling": {
+      "png": "paper/figures/fig05_shuffling.png",
+      "data": "paper/figures/data/fig05_shuffling.csv",
+      "sources": {
+        "results/qa/aggregate_test/exploratory_qa.csv": "0c9407c990057db6edd7fb6c1375036c7d0990668bf023ccbd1bdcc4ad6e5765",
+        "results/qa/aggregate_test/secondary.csv": "cd628f2d05d6e6ee8e226bf12639e2e4db2d9c697306352ae634f8aea813517c"
+      },
+      "note": "Exploratory except the token-matched joint shuffle (S3, secondary). joint = one permutation for all layers; indep = each layer separately.",
+      "n_values": 24
+    },
+    "fig06_gain_comp": {
+      "png": "paper/figures/fig06_gain_comp.png",
+      "data": "paper/figures/data/fig06_gain_comp.csv",
+      "sources": {
+        "results/qa/moa_s1/test/summary.csv": "9e747afee72a26a3a4d1fa4a224924e2c00e60835f5b3d839c0ee2f8e21f1f64",
+        "results/qa/moa_s2/test/summary.csv": "fa36452f1279f3d089f17e345b1751d8aa9de90ce153378d3f943a091a940fcf",
+        "results/qa/moa_s3/test/summary.csv": "4428b633f689ea4c3b027eb941fce70376fb13007a873334585f6b380b59c345",
+        "results/qa/aggregate_test/exploratory_all.csv": "35dd2594e693b9327129a8703b62f75bea0b4594671fb1e2249862f84752d914"
+      },
+      "note": "Panel A: E3-gain and E3-comp means (S2 = their paired difference, secondary). Panel B: exploratory E4.",
+      "n_values": 45
+    },
+    "fig07_d1": {
+      "png": "paper/figures/fig07_d1.png",
+      "data": "paper/figures/data/fig07_d1.csv",
+      "sources": {
+        "results/phase6_stage3/out/d1_independent.csv": "63083420681932a44e1e7561a0a7e42ef8ab77e539fb3d81058698f08cf37752"
+      },
+      "note": "D1 exploratory robustness. Clean = test targets whose preceding 13-gram does not occur in train (22,102 of 321,536 targets excluded). Values from the Stage 3 recomputation (as manuscript Table 7).",
+      "n_values": 9
+    },
+    "fig08_qb": {
+      "png": "paper/figures/fig08_qb.png",
+      "data": "paper/figures/data/fig08_qb.csv",
+      "sources": {
+        "results/qb/pilot_losses.csv": "98e15afa689c74977899591ac7f2352ff997bad179e8e82d7ffa33311177eb80",
+        "results/qb_swiglu_rep/rep_losses_devtest.csv": "62120d169897966b03decef55316c918d601d59fa628342afeca38c43a92d8c8"
+      },
+      "note": "Q-B pilot (descriptive) and D7 (exploratory, post hoc).",
+      "n_values": 10
+    },
+    "fig09_routing": {
+      "png": "paper/figures/fig09_routing.png",
+      "data": "paper/figures/data/fig09_routing.csv",
+      "sources": {
+        "results/qa/aggregate_test/routing_descriptives.csv": "037bf57bcc276af2a1b92f013e15cc68492f5b12eac1f47c584b250f048af728",
+        "results/qa/aggregate_test/e5_categories.csv": "ad1257670f100796a106ce16bacf3897ad62245d4d4be3c30012b4611a1d188f"
+      },
+      "note": "Descriptive; no inference.",
+      "n_values": 87
+    }
+  }
+}

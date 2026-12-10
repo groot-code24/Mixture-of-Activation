@@ -1,0 +1,10 @@
+setting,value,source
+Optimiser,"AdamW, betas (0.9, 0.95), eps 1e-8",trainer.py
+Weight decay,0.1 on 2-D non-gating weights only,manifest; trainer.py (R5)
+Learning rate,0.002 (all arms),manifest
+Schedule,"linear warm-up 2% of steps, cosine decay to lr × 0.05",manifest
+Tokens per step,"16,384 (16 × 4 accumulation × 256)",manifest
+Token budget,"30,000,000 = 1,831 steps",manifest
+Gradient clip,1.0,manifest
+"Precision, determinism",fp32; deterministic algorithms on; 8 threads,manifest; trainer.py
+"LR sweep (3M tokens, seed 0)","moa: 0.001 → 5.820, 0.002 → 5.705, 0.004 → 6.358, 0.008 → 6.371; la: 0.001 → 5.817, 0.002 → 5.769, 0.004 → 6.244, 0.008 → 6.405; swiglu: 0.001 → 5.969, 0.002 → 5.896, 0.004 → 6.171, 0.008 → 6.301; chosen 0.002 for all",lr_selection.json

@@ -1,0 +1,292 @@
+284 checks, 0 failed
+
+- 1 sources: 60/60 pass
+- 2 files: 44/44 pass
+- 3 fig vs manuscript: 43/43 pass
+- 4 fig vs source: 107/107 pass
+- 5 tables vs manuscript: 30/30 pass
+
+- PASS [1 sources] paper/manuscript.md — `9645dc77f598`
+- PASS [1 sources] paper/manuscript.md is not data/array/checkpoint
+- PASS [1 sources] prereg/FROZEN.json — `b4769be324bc`
+- PASS [1 sources] prereg/FROZEN.json is not data/array/checkpoint
+- PASS [1 sources] prereg/deviations.md — `1533c2f812b9`
+- PASS [1 sources] prereg/deviations.md is not data/array/checkpoint
+- PASS [1 sources] results/convergence_audit/e1d_moa_s1.json — `24fa8d85b48f`
+- PASS [1 sources] results/convergence_audit/e1d_moa_s1.json is not data/array/checkpoint
+- PASS [1 sources] results/lr_selection.json — `0f20032804e6`
+- PASS [1 sources] results/lr_selection.json is not data/array/checkpoint
+- PASS [1 sources] results/phase6_stage3/out/d1_independent.csv — `630834206819`
+- PASS [1 sources] results/phase6_stage3/out/d1_independent.csv is not data/array/checkpoint
+- PASS [1 sources] results/phase6_stage3/out/d1_summary.json — `f7c8d24a5666`
+- PASS [1 sources] results/phase6_stage3/out/d1_summary.json is not data/array/checkpoint
+- PASS [1 sources] results/qa/aggregate_test/e5_categories.csv — `ad1257670f10`
+- PASS [1 sources] results/qa/aggregate_test/e5_categories.csv is not data/array/checkpoint
+- PASS [1 sources] results/qa/aggregate_test/exploratory_all.csv — `35dd2594e693`
+- PASS [1 sources] results/qa/aggregate_test/exploratory_all.csv is not data/array/checkpoint
+- PASS [1 sources] results/qa/aggregate_test/exploratory_family.json — `52746f257f35`
+- PASS [1 sources] results/qa/aggregate_test/exploratory_family.json is not data/array/checkpoint
+- PASS [1 sources] results/qa/aggregate_test/exploratory_qa.csv — `0c9407c99005`
+- PASS [1 sources] results/qa/aggregate_test/exploratory_qa.csv is not data/array/checkpoint
+- PASS [1 sources] results/qa/aggregate_test/primary.json — `da02c6e59a1b`
+- PASS [1 sources] results/qa/aggregate_test/primary.json is not data/array/checkpoint
+- PASS [1 sources] results/qa/aggregate_test/routing_descriptives.csv — `037bf57bcc27`
+- PASS [1 sources] results/qa/aggregate_test/routing_descriptives.csv is not data/array/checkpoint
+- PASS [1 sources] results/qa/aggregate_test/secondary.csv — `cd628f2d05d6`
+- PASS [1 sources] results/qa/aggregate_test/secondary.csv is not data/array/checkpoint
+- PASS [1 sources] results/qa/moa_s1/test/summary.csv — `9e747afee72a`
+- PASS [1 sources] results/qa/moa_s1/test/summary.csv is not data/array/checkpoint
+- PASS [1 sources] results/qa/moa_s2/test/summary.csv — `fa36452f1279`
+- PASS [1 sources] results/qa/moa_s2/test/summary.csv is not data/array/checkpoint
+- PASS [1 sources] results/qa/moa_s3/test/summary.csv — `4428b633f689`
+- PASS [1 sources] results/qa/moa_s3/test/summary.csv is not data/array/checkpoint
+- PASS [1 sources] results/qb/pilot_losses.csv — `98e15afa689c`
+- PASS [1 sources] results/qb/pilot_losses.csv is not data/array/checkpoint
+- PASS [1 sources] results/qb_swiglu_rep/rep_losses_devtest.csv — `62120d169897`
+- PASS [1 sources] results/qb_swiglu_rep/rep_losses_devtest.csv is not data/array/checkpoint
+- PASS [1 sources] results/runs/comp_s1/manifest.json — `0fd34c9687cf`
+- PASS [1 sources] results/runs/comp_s1/manifest.json is not data/array/checkpoint
+- PASS [1 sources] results/runs/gain_s1/manifest.json — `2ae164a5160c`
+- PASS [1 sources] results/runs/gain_s1/manifest.json is not data/array/checkpoint
+- PASS [1 sources] results/runs/la_s1/manifest.json — `489bfa6310ad`
+- PASS [1 sources] results/runs/la_s1/manifest.json is not data/array/checkpoint
+- PASS [1 sources] results/runs/moa_s1/manifest.json — `6527118bc04e`
+- PASS [1 sources] results/runs/moa_s1/manifest.json is not data/array/checkpoint
+- PASS [1 sources] results/runs/moa_s2/manifest.json — `f0c96d4c208e`
+- PASS [1 sources] results/runs/moa_s2/manifest.json is not data/array/checkpoint
+- PASS [1 sources] results/runs/moa_s3/manifest.json — `fac7f5f83a69`
+- PASS [1 sources] results/runs/moa_s3/manifest.json is not data/array/checkpoint
+- PASS [1 sources] results/runs/swiglu_s1/manifest.json — `d776b183a33b`
+- PASS [1 sources] results/runs/swiglu_s1/manifest.json is not data/array/checkpoint
+- PASS [1 sources] results/runs/swiglu_s2/manifest.json — `aba0de05cb2f`
+- PASS [1 sources] results/runs/swiglu_s2/manifest.json is not data/array/checkpoint
+- PASS [1 sources] results/runs/swiglu_s3/manifest.json — `5025b2bfbaf7`
+- PASS [1 sources] results/runs/swiglu_s3/manifest.json is not data/array/checkpoint
+- PASS [1 sources] src/moa_causal/statistics/inference.py — `12744541952f`
+- PASS [1 sources] src/moa_causal/statistics/inference.py is not data/array/checkpoint
+- PASS [1 sources] src/moa_causal/train/trainer.py — `4845e9a05b67`
+- PASS [1 sources] src/moa_causal/train/trainer.py is not data/array/checkpoint
+- PASS [2 files] paper/figures/fig01_design.png — `254605 bytes`
+- PASS [2 files] paper/figures/fig02_moa_ffn.png — `157768 bytes`
+- PASS [2 files] paper/figures/fig03_pea.png — `70072 bytes`
+- PASS [2 files] paper/figures/data/fig03_pea.csv — `3 rows`
+- PASS [2 files] paper/figures/fig04_static_gates.png — `115792 bytes`
+- PASS [2 files] paper/figures/data/fig04_static_gates.csv — `15 rows`
+- PASS [2 files] paper/figures/fig05_shuffling.png — `163679 bytes`
+- PASS [2 files] paper/figures/data/fig05_shuffling.csv — `24 rows`
+- PASS [2 files] paper/figures/fig06_gain_comp.png — `184250 bytes`
+- PASS [2 files] paper/figures/data/fig06_gain_comp.csv — `45 rows`
+- PASS [2 files] paper/figures/fig07_d1.png — `78686 bytes`
+- PASS [2 files] paper/figures/data/fig07_d1.csv — `9 rows`
+- PASS [2 files] paper/figures/fig08_qb.png — `114776 bytes`
+- PASS [2 files] paper/figures/data/fig08_qb.csv — `10 rows`
+- PASS [2 files] paper/figures/fig09_routing.png — `267088 bytes`
+- PASS [2 files] paper/figures/data/fig09_routing.csv — `87 rows`
+- PASS [2 files] manuscript Appendix E lists figures/fig01_design.png
+- PASS [2 files] manuscript Appendix E lists figures/fig02_moa_ffn.png
+- PASS [2 files] manuscript Appendix E lists figures/fig03_pea.png
+- PASS [2 files] manuscript Appendix E lists figures/fig04_static_gates.png
+- PASS [2 files] manuscript Appendix E lists figures/fig05_shuffling.png
+- PASS [2 files] manuscript Appendix E lists figures/fig06_gain_comp.png
+- PASS [2 files] manuscript Appendix E lists figures/fig07_d1.png
+- PASS [2 files] manuscript Appendix E lists figures/fig08_qb.png
+- PASS [2 files] manuscript Appendix E lists figures/fig09_routing.png
+- PASS [2 files] tables/tab01_model_config.md and .csv
+- PASS [2 files] tables/tab02_splits.md and .csv
+- PASS [2 files] tables/tab03_training.md and .csv
+- PASS [2 files] tables/tab04_pea.md and .csv
+- PASS [2 files] tables/tab05_secondary.md and .csv
+- PASS [2 files] tables/tab06_d1.md and .csv
+- PASS [2 files] tables/tab07_qb.md and .csv
+- PASS [2 files] tables/tab08_statistics.md and .csv
+- PASS [2 files] tables/tab09_deviations_limitations.md and .csv
+- PASS [2 files] manuscript cites paper/tables/INDEX.md and it exists
+- PASS [2 files] Figure 1 cited in manuscript text
+- PASS [2 files] Figure 2 cited in manuscript text
+- PASS [2 files] Figure 3 cited in manuscript text
+- PASS [2 files] Figure 4 cited in manuscript text
+- PASS [2 files] Figure 5 cited in manuscript text
+- PASS [2 files] Figure 6 cited in manuscript text
+- PASS [2 files] Figure 7 cited in manuscript text
+- PASS [2 files] Figure 8 cited in manuscript text
+- PASS [2 files] Figure 9 cited in manuscript text
+- PASS [3 fig vs manuscript] fig03 moa_s1 — `| 0.16801 | [0.16527, 0.17071] |`
+- PASS [4 fig vs source] fig03 moa_s1
+- PASS [3 fig vs manuscript] fig03 moa_s2 — `| 0.12877 | [0.12641, 0.13111] |`
+- PASS [4 fig vs source] fig03 moa_s2
+- PASS [3 fig vs manuscript] fig03 moa_s3 — `| 0.12210 | [0.11983, 0.12434] |`
+- PASS [4 fig vs source] fig03 moa_s3
+- PASS [3 fig vs manuscript] fig04 moa_s1 = Table 3 row
+- PASS [3 fig vs manuscript] fig04 moa_s2 = Table 3 row
+- PASS [3 fig vs manuscript] fig04 moa_s3 = Table 3 row
+- PASS [4 fig vs source] fig04 moa_s1 E1a_global_mean
+- PASS [4 fig vs source] fig04 moa_s2 E1a_global_mean
+- PASS [4 fig vs source] fig04 moa_s3 E1a_global_mean
+- PASS [4 fig vs source] fig04 moa_s1 E1b_layer_mean
+- PASS [4 fig vs source] fig04 moa_s2 E1b_layer_mean
+- PASS [4 fig vs source] fig04 moa_s3 E1b_layer_mean
+- PASS [4 fig vs source] fig04 moa_s1 E1c_freq_weighted
+- PASS [4 fig vs source] fig04 moa_s2 E1c_freq_weighted
+- PASS [4 fig vs source] fig04 moa_s3 E1c_freq_weighted
+- PASS [4 fig vs source] fig04 moa_s1 E1d_optimal_const
+- PASS [4 fig vs source] fig04 moa_s2 E1d_optimal_const
+- PASS [4 fig vs source] fig04 moa_s3 E1d_optimal_const
+- PASS [4 fig vs source] fig04 moa_s1 E1e_token_table
+- PASS [4 fig vs source] fig04 moa_s2 E1e_token_table
+- PASS [4 fig vs source] fig04 moa_s3 E1e_token_table
+- PASS [3 fig vs manuscript] fig04 E1e = Table 2 S1 — `0.01614, 0.01667, 0.01631`
+- PASS [4 fig vs source] fig05 moa_s1 E2_across_indep_avg5
+- PASS [4 fig vs source] fig05 moa_s2 E2_across_indep_avg5
+- PASS [4 fig vs source] fig05 moa_s3 E2_across_indep_avg5
+- PASS [4 fig vs source] fig05 moa_s1 E2_across_joint_avg5
+- PASS [4 fig vs source] fig05 moa_s2 E2_across_joint_avg5
+- PASS [4 fig vs source] fig05 moa_s3 E2_across_joint_avg5
+- PASS [4 fig vs source] fig05 moa_s1 E2_position_indep_avg5
+- PASS [4 fig vs source] fig05 moa_s2 E2_position_indep_avg5
+- PASS [4 fig vs source] fig05 moa_s3 E2_position_indep_avg5
+- PASS [4 fig vs source] fig05 moa_s1 E2_position_joint_avg5
+- PASS [4 fig vs source] fig05 moa_s2 E2_position_joint_avg5
+- PASS [4 fig vs source] fig05 moa_s3 E2_position_joint_avg5
+- PASS [4 fig vs source] fig05 moa_s1 E2_within_indep_avg5
+- PASS [4 fig vs source] fig05 moa_s2 E2_within_indep_avg5
+- PASS [4 fig vs source] fig05 moa_s3 E2_within_indep_avg5
+- PASS [4 fig vs source] fig05 moa_s1 E2_within_joint_avg5
+- PASS [4 fig vs source] fig05 moa_s2 E2_within_joint_avg5
+- PASS [4 fig vs source] fig05 moa_s3 E2_within_joint_avg5
+- PASS [4 fig vs source] fig05 moa_s1 E2_token_indep_avg5
+- PASS [4 fig vs source] fig05 moa_s2 E2_token_indep_avg5
+- PASS [4 fig vs source] fig05 moa_s3 E2_token_indep_avg5
+- PASS [4 fig vs source] fig05 moa_s1 S3_token_matched_shuffle_dNLL_avg5
+- PASS [4 fig vs source] fig05 moa_s2 S3_token_matched_shuffle_dNLL_avg5
+- PASS [4 fig vs source] fig05 moa_s3 S3_token_matched_shuffle_dNLL_avg5
+- PASS [3 fig vs manuscript] fig05 across/joint (§11.2) — `0.373, 0.288, 0.272`
+- PASS [3 fig vs manuscript] fig05 indep (§11.2) — `0.401, 0.313, 0.299`
+- PASS [3 fig vs manuscript] fig05 within (§11.2) — `0.363, 0.280, 0.263`
+- PASS [3 fig vs manuscript] fig05 position (§11.2) — `0.369, 0.285, 0.269`
+- PASS [3 fig vs manuscript] fig06 moa_s1 E1d = Table 4 row — `| moa_s1 | E1d per-layer fit | 0.136 | 0.030 | 0.011 | 0.012 |`
+- PASS [3 fig vs manuscript] fig06 moa_s1 E3gain = Table 4 row — `| moa_s1 | E3-gain | 0.255 | 0.029 | 0.010 | 0.011 |`
+- PASS [3 fig vs manuscript] fig06 moa_s2 E1d = Table 4 row — `| moa_s2 | E1d per-layer fit | 0.108 | 0.021 | 0.009 | 0.009 |`
+- PASS [3 fig vs manuscript] fig06 moa_s2 E3gain = Table 4 row — `| moa_s2 | E3-gain | 0.201 | 0.019 | 0.008 | 0.009 |`
+- PASS [3 fig vs manuscript] fig06 moa_s3 E1d = Table 4 row — `| moa_s3 | E1d per-layer fit | 0.084 | 0.035 | 0.010 | 0.011 |`
+- PASS [3 fig vs manuscript] fig06 moa_s3 E3gain = Table 4 row — `| moa_s3 | E3-gain | 0.157 | 0.033 | 0.009 | 0.011 |`
+- PASS [3 fig vs manuscript] fig06 E3-gain (§10.2)
+- PASS [3 fig vs manuscript] fig06 E3-comp (§10.2)
+- PASS [4 fig vs source] fig06 moa_s1 E3_gain_fixed
+- PASS [4 fig vs source] fig06 moa_s2 E3_gain_fixed
+- PASS [4 fig vs source] fig06 moa_s3 E3_gain_fixed
+- PASS [4 fig vs source] fig06 moa_s1 E3_comp_fixed
+- PASS [4 fig vs source] fig06 moa_s2 E3_comp_fixed
+- PASS [4 fig vs source] fig06 moa_s3 E3_comp_fixed
+- PASS [4 fig vs source] fig06 moa_s1 E1d_optimal_const
+- PASS [4 fig vs source] fig06 moa_s2 E1d_optimal_const
+- PASS [4 fig vs source] fig06 moa_s3 E1d_optimal_const
+- PASS [4 fig vs source] fig06 moa_s1 E4_L0_total_E1d
+- PASS [4 fig vs source] fig06 moa_s1 E4_L1_total_E1d
+- PASS [4 fig vs source] fig06 moa_s1 E4_L2_total_E1d
+- PASS [4 fig vs source] fig06 moa_s1 E4_L3_total_E1d
+- PASS [4 fig vs source] fig06 moa_s2 E4_L0_total_E1d
+- PASS [4 fig vs source] fig06 moa_s2 E4_L1_total_E1d
+- PASS [4 fig vs source] fig06 moa_s2 E4_L2_total_E1d
+- PASS [4 fig vs source] fig06 moa_s2 E4_L3_total_E1d
+- PASS [4 fig vs source] fig06 moa_s3 E4_L0_total_E1d
+- PASS [4 fig vs source] fig06 moa_s3 E4_L1_total_E1d
+- PASS [4 fig vs source] fig06 moa_s3 E4_L2_total_E1d
+- PASS [4 fig vs source] fig06 moa_s3 E4_L3_total_E1d
+- PASS [4 fig vs source] fig06 moa_s1 E4_L0_total_E3gain
+- PASS [4 fig vs source] fig06 moa_s1 E4_L1_total_E3gain
+- PASS [4 fig vs source] fig06 moa_s1 E4_L2_total_E3gain
+- PASS [4 fig vs source] fig06 moa_s1 E4_L3_total_E3gain
+- PASS [4 fig vs source] fig06 moa_s2 E4_L0_total_E3gain
+- PASS [4 fig vs source] fig06 moa_s2 E4_L1_total_E3gain
+- PASS [4 fig vs source] fig06 moa_s2 E4_L2_total_E3gain
+- PASS [4 fig vs source] fig06 moa_s2 E4_L3_total_E3gain
+- PASS [4 fig vs source] fig06 moa_s3 E4_L0_total_E3gain
+- PASS [4 fig vs source] fig06 moa_s3 E4_L1_total_E3gain
+- PASS [4 fig vs source] fig06 moa_s3 E4_L2_total_E3gain
+- PASS [4 fig vs source] fig06 moa_s3 E4_L3_total_E3gain
+- PASS [4 fig vs source] fig06 moa_s1 E4_L0_total_E3comp
+- PASS [4 fig vs source] fig06 moa_s1 E4_L1_total_E3comp
+- PASS [4 fig vs source] fig06 moa_s1 E4_L2_total_E3comp
+- PASS [4 fig vs source] fig06 moa_s1 E4_L3_total_E3comp
+- PASS [4 fig vs source] fig06 moa_s2 E4_L0_total_E3comp
+- PASS [4 fig vs source] fig06 moa_s2 E4_L1_total_E3comp
+- PASS [4 fig vs source] fig06 moa_s2 E4_L2_total_E3comp
+- PASS [4 fig vs source] fig06 moa_s2 E4_L3_total_E3comp
+- PASS [4 fig vs source] fig06 moa_s3 E4_L0_total_E3comp
+- PASS [4 fig vs source] fig06 moa_s3 E4_L1_total_E3comp
+- PASS [4 fig vs source] fig06 moa_s3 E4_L2_total_E3comp
+- PASS [4 fig vs source] fig06 moa_s3 E4_L3_total_E3comp
+- PASS [4 fig vs source] fig07 moa_s1 PE-A all tokens
+- PASS [3 fig vs manuscript] fig07 moa_s1 PE-A all tokens (Table 7) — `0.16801 [0.16524, 0.17081]`
+- PASS [4 fig vs source] fig07 moa_s1 PE-A clean tokens
+- PASS [3 fig vs manuscript] fig07 moa_s1 PE-A clean tokens (Table 7) — `0.16791 [0.16509, 0.17075]`
+- PASS [4 fig vs source] fig07 moa_s1 clean minus all
+- PASS [3 fig vs manuscript] fig07 moa_s1 clean minus all (Table 7) — `−0.00010 [−0.00082, +0.00063]`
+- PASS [4 fig vs source] fig07 moa_s2 PE-A all tokens
+- PASS [3 fig vs manuscript] fig07 moa_s2 PE-A all tokens (Table 7) — `0.12877 [0.12647, 0.13109]`
+- PASS [4 fig vs source] fig07 moa_s2 PE-A clean tokens
+- PASS [3 fig vs manuscript] fig07 moa_s2 PE-A clean tokens (Table 7) — `0.12829 [0.12590, 0.13069]`
+- PASS [4 fig vs source] fig07 moa_s2 clean minus all
+- PASS [3 fig vs manuscript] fig07 moa_s2 clean minus all (Table 7) — `−0.00048 [−0.00103, +0.00008]`
+- PASS [4 fig vs source] fig07 moa_s3 PE-A all tokens
+- PASS [3 fig vs manuscript] fig07 moa_s3 PE-A all tokens (Table 7) — `0.12210 [0.11983, 0.12442]`
+- PASS [4 fig vs source] fig07 moa_s3 PE-A clean tokens
+- PASS [3 fig vs manuscript] fig07 moa_s3 PE-A clean tokens (Table 7) — `0.12216 [0.11979, 0.12456]`
+- PASS [4 fig vs source] fig07 moa_s3 clean minus all
+- PASS [3 fig vs manuscript] fig07 moa_s3 clean minus all (Table 7) — `+0.00006 [−0.00043, +0.00054]`
+- PASS [4 fig vs source] fig08 Q-B test la_s1 − moa_s1
+- PASS [3 fig vs manuscript] fig08 Q-B test la_s1 − moa_s1 (Table 5/6) — `| +0.03993 | [+0.03659, +0.04323] |`
+- PASS [4 fig vs source] fig08 Q-B test comp_s1 − moa_s1
+- PASS [3 fig vs manuscript] fig08 Q-B test comp_s1 − moa_s1 (Table 5/6) — `| +0.00903 | [+0.00608, +0.01207] |`
+- PASS [4 fig vs source] fig08 Q-B test gain_s1 − moa_s1
+- PASS [3 fig vs manuscript] fig08 Q-B test gain_s1 − moa_s1 (Table 5/6) — `| −0.00132 | [−0.00449, +0.00195] |`
+- PASS [4 fig vs source] fig08 Q-B test swiglu_s1 − moa_s1
+- PASS [3 fig vs manuscript] fig08 Q-B test swiglu_s1 − moa_s1 (Table 5/6) — `| −0.07221 | [−0.07835, −0.06613] |`
+- PASS [4 fig vs source] fig08 D7 test swiglu_s1 − moa_s1
+- PASS [3 fig vs manuscript] fig08 D7 test swiglu_s1 − moa_s1 (Table 5/6) — `−0.0722 | [−0.0784, −0.0661]`
+- PASS [4 fig vs source] fig08 D7 dev swiglu_s1 − moa_s1
+- PASS [3 fig vs manuscript] fig08 D7 dev swiglu_s1 − moa_s1 (Table 5/6) — `−0.0555 | [−0.0616, −0.0496]`
+- PASS [4 fig vs source] fig08 D7 test swiglu_s2 − moa_s2
+- PASS [3 fig vs manuscript] fig08 D7 test swiglu_s2 − moa_s2 (Table 5/6) — `−0.0757 | [−0.0818, −0.0696]`
+- PASS [4 fig vs source] fig08 D7 dev swiglu_s2 − moa_s2
+- PASS [3 fig vs manuscript] fig08 D7 dev swiglu_s2 − moa_s2 (Table 5/6) — `−0.0614 | [−0.0669, −0.0557]`
+- PASS [4 fig vs source] fig08 D7 test swiglu_s3 − moa_s3
+- PASS [3 fig vs manuscript] fig08 D7 test swiglu_s3 − moa_s3 (Table 5/6) — `−0.0819 | [−0.0882, −0.0757]`
+- PASS [4 fig vs source] fig08 D7 dev swiglu_s3 − moa_s3
+- PASS [3 fig vs manuscript] fig08 D7 dev swiglu_s3 − moa_s3 (Table 5/6) — `−0.0603 | [−0.0662, −0.0545]`
+- PASS [4 fig vs source] fig09 all 87 values — `87/87`
+- PASS [3 fig vs manuscript] fig09 r2_token_table L0 range (§11.5) — `97–98%`
+- PASS [3 fig vs manuscript] fig09 r2_token_table L3 range (§11.5) — `55–61%`
+- PASS [3 fig vs manuscript] fig09 gain_cv L0 range (§11.5) — `0.52–0.72`
+- PASS [3 fig vs manuscript] fig09 gain_cv L3 range (§11.5) — `0.12–0.16`
+- PASS [3 fig vs manuscript] fig09 composition entropy range (§11.5) — `0.793–0.904`
+- PASS [5 tables vs manuscript] tab04_pea row in Table 1 — `| moa_s1 | 4.1006 | 0.16801 | [0.16527, 0.17071] | 3.36 | 1/`
+- PASS [5 tables vs manuscript] tab04_pea row in Table 1 — `| moa_s2 | 4.0783 | 0.12877 | [0.12641, 0.13111] | 3.06 | 1/`
+- PASS [5 tables vs manuscript] tab04_pea row in Table 1 — `| moa_s3 | 4.0981 | 0.12210 | [0.11983, 0.12434] | 2.97 | 1/`
+- PASS [5 tables vs manuscript] tab05_secondary row in Table 2 — `| S1 ΔNLL(E1e token table) | 0.01614 [0.01540, 0.01686] | 0.`
+- PASS [5 tables vs manuscript] tab05_secondary row in Table 2 — `| S1 ratio E1e / E1d (interval only) | 0.096 [0.092, 0.100] `
+- PASS [5 tables vs manuscript] tab05_secondary row in Table 2 — `| S2 ΔNLL(E3-gain) − ΔNLL(E3-comp) | 0.24728 [0.24296, 0.251`
+- PASS [5 tables vs manuscript] tab05_secondary row in Table 2 — `| S3 ΔNLL(E2 token-matched, joint; 5-perm avg) | 0.02851 [0.`
+- PASS [5 tables vs manuscript] tab06_d1 row in Table 7 — `| moa_s1 | 0.16801 [0.16524, 0.17081] | 0.16791 [0.16509, 0.`
+- PASS [5 tables vs manuscript] tab06_d1 row in Table 7 — `| moa_s2 | 0.12877 [0.12647, 0.13109] | 0.12829 [0.12590, 0.`
+- PASS [5 tables vs manuscript] tab06_d1 row in Table 7 — `| moa_s3 | 0.12210 [0.11983, 0.12442] | 0.12216 [0.11979, 0.`
+- PASS [5 tables vs manuscript] tab07 Q-B row in Table 5 — `| moa_s1 (ref.) | 4.10064 | — | — | — |`
+- PASS [5 tables vs manuscript] tab07 Q-B row in Table 5 — `| la_s1 | 4.14057 | +0.03993 | [+0.03659, +0.04323] | [+0.03`
+- PASS [5 tables vs manuscript] tab07 Q-B row in Table 5 — `| swiglu_s1 | 4.02843 | −0.07221 | [−0.07835, −0.06613] | [−`
+- PASS [5 tables vs manuscript] tab07 Q-B row in Table 5 — `| gain_s1 | 4.09931 | −0.00132 | [−0.00449, +0.00195] | [−0.`
+- PASS [5 tables vs manuscript] tab07 Q-B row in Table 5 — `| comp_s1 | 4.10966 | +0.00903 | [+0.00608, +0.01207] | [+0.`
+- PASS [5 tables vs manuscript] tab07 seed 1, test in Table 6 — `seed 1, test`
+- PASS [5 tables vs manuscript] tab07 seed 1, dev in Table 6 — `seed 1, dev`
+- PASS [5 tables vs manuscript] tab07 seed 2, test in Table 6 — `seed 2, test`
+- PASS [5 tables vs manuscript] tab07 seed 2, dev in Table 6 — `seed 2, dev`
+- PASS [5 tables vs manuscript] tab07 seed 3, test in Table 6 — `seed 3, test`
+- PASS [5 tables vs manuscript] tab07 seed 3, dev in Table 6 — `seed 3, dev`
+- PASS [5 tables vs manuscript] tab01 comp params in §5.3 — `3,353,288`
+- PASS [5 tables vs manuscript] tab01 gain params in §5.3 — `3,345,648`
+- PASS [5 tables vs manuscript] tab01 la params in §5.3 — `3,344,112`
+- PASS [5 tables vs manuscript] tab01 moa params in §5.3 — `3,353,280`
+- PASS [5 tables vs manuscript] tab01 swiglu params in §5.3 — `3,344,064`
+- PASS [5 tables vs manuscript] tab02 train in §6
+- PASS [5 tables vs manuscript] tab02 calibration in §6
+- PASS [5 tables vs manuscript] tab02 dev in §6
+- PASS [5 tables vs manuscript] tab02 test in §6

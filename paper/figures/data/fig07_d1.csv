@@ -1,0 +1,10 @@
+figure,category,run,mean,ci_low,ci_high,source
+fig07_d1,PE-A all tokens,moa_s1,0.1680090280144939,0.1652446443674851,0.1708120620735376,results/phase6_stage3/out/d1_independent.csv
+fig07_d1,PE-A clean tokens,moa_s1,0.1679134426209932,0.1650886957468685,0.1707532741530768,results/phase6_stage3/out/d1_independent.csv
+fig07_d1,clean minus all,moa_s1,-9.558539350071338e-05,-0.0008186886429084,0.000629569172845,results/phase6_stage3/out/d1_independent.csv
+fig07_d1,PE-A all tokens,moa_s2,0.1287745240101434,0.126466187600742,0.1310889394675205,results/phase6_stage3/out/d1_independent.csv
+fig07_d1,PE-A clean tokens,moa_s2,0.1282944069637142,0.1259042572314631,0.1306873882678015,results/phase6_stage3/out/d1_independent.csv
+fig07_d1,clean minus all,moa_s2,-0.0004801170464292,-0.0010330717168019,8.272733520675218e-05,results/phase6_stage3/out/d1_independent.csv
+fig07_d1,PE-A all tokens,moa_s3,0.1220973201704595,0.1198286141024331,0.1244158247170079,results/phase6_stage3/out/d1_independent.csv
+fig07_d1,PE-A clean tokens,moa_s3,0.1221567455415739,0.1197903200581175,0.1245590362565895,results/phase6_stage3/out/d1_independent.csv
+fig07_d1,clean minus all,moa_s3,5.9425371114404935e-05,-0.0004329326081912,0.0005383435921022,results/phase6_stage3/out/d1_independent.csv

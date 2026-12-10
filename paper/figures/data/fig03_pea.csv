@@ -1,0 +1,4 @@
+figure,category,run,mean,ci_low,ci_high,source
+fig03_pea,PE-A,moa_s1,0.16800902801449394,0.16526826376754955,0.17071246506817103,results/qa/aggregate_test/primary.json
+fig03_pea,PE-A,moa_s2,0.12877452401014342,0.1264115303660806,0.13110700727352695,results/qa/aggregate_test/primary.json
+fig03_pea,PE-A,moa_s3,0.1220973201704595,0.11982656972335773,0.12433840070580639,results/qa/aggregate_test/primary.json

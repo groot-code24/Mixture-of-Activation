@@ -1,0 +1,11 @@
+figure,category,run,mean,ci_low,ci_high,source
+fig08_qb,Q-B test la_s1 − moa_s1,la_s1,0.0399319638901922,0.0365907096633648,0.0432268660490039,results/qb/pilot_losses.csv
+fig08_qb,Q-B test comp_s1 − moa_s1,comp_s1,0.009027538007256,0.0060818781295199,0.0120733095321446,results/qb/pilot_losses.csv
+fig08_qb,Q-B test gain_s1 − moa_s1,gain_s1,-0.0013240827938405,-0.0044912420912372,0.001952677648644,results/qb/pilot_losses.csv
+fig08_qb,Q-B test swiglu_s1 − moa_s1,swiglu_s1,-0.0722083816894051,-0.0783504383737778,-0.0661289212638815,results/qb/pilot_losses.csv
+fig08_qb,D7 test swiglu_s1 − moa_s1,moa_s1,-0.0722083816894051,-0.0783504383737778,-0.0661289212638815,results/qb/pilot_losses.csv
+fig08_qb,D7 dev swiglu_s1 − moa_s1,moa_s1,-0.0555474067803488,-0.0615530249001607,-0.049581237781133,results/qb/pilot_losses.csv
+fig08_qb,D7 test swiglu_s2 − moa_s2,moa_s2,-0.0756564938304396,-0.0818133124140007,-0.0695709461923644,results/qb_swiglu_rep/rep_losses_devtest.csv
+fig08_qb,D7 dev swiglu_s2 − moa_s2,moa_s2,-0.0613585236260678,-0.0669438185690163,-0.0556559888381294,results/qb_swiglu_rep/rep_losses_devtest.csv
+fig08_qb,D7 test swiglu_s3 − moa_s3,moa_s3,-0.0819202449156134,-0.0882463392381848,-0.0756604767185299,results/qb_swiglu_rep/rep_losses_devtest.csv
+fig08_qb,D7 dev swiglu_s3 − moa_s3,moa_s3,-0.0603301699657325,-0.0661511223197089,-0.0544990500848686,results/qb_swiglu_rep/rep_losses_devtest.csv

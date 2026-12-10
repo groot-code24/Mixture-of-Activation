@@ -1,0 +1,88 @@
+figure,category,run,mean,ci_low,ci_high,source
+fig09_routing,r2_token_table L0 branch y,moa_s1,0.9832966327667236,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,r2_token_table L1 branch y,moa_s1,0.8307884931564331,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,r2_token_table L2 branch y,moa_s1,0.687946081161499,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,r2_token_table L3 branch y,moa_s1,0.549557089805603,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,r2_token_table L0 branch z,moa_s1,0.97736793756485,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,r2_token_table L1 branch z,moa_s1,0.835258960723877,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,r2_token_table L2 branch z,moa_s1,0.6430673599243164,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,r2_token_table L3 branch z,moa_s1,0.6067796945571899,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,r2_token_table L0 branch y,moa_s2,0.9802222847938538,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,r2_token_table L1 branch y,moa_s2,0.8156968951225281,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,r2_token_table L2 branch y,moa_s2,0.7559610605239868,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,r2_token_table L3 branch y,moa_s2,0.572477400302887,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,r2_token_table L0 branch z,moa_s2,0.9720309376716614,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,r2_token_table L1 branch z,moa_s2,0.7958477735519409,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,r2_token_table L2 branch z,moa_s2,0.6223247051239014,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,r2_token_table L3 branch z,moa_s2,0.5503413677215576,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,r2_token_table L0 branch y,moa_s3,0.9759561419487,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,r2_token_table L1 branch y,moa_s3,0.7719095945358276,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,r2_token_table L2 branch y,moa_s3,0.6755914688110352,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,r2_token_table L3 branch y,moa_s3,0.5826153755187988,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,r2_token_table L0 branch z,moa_s3,0.9758896231651306,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,r2_token_table L1 branch z,moa_s3,0.8699355125427246,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,r2_token_table L2 branch z,moa_s3,0.7139779925346375,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,r2_token_table L3 branch z,moa_s3,0.5833733081817627,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,gain_cv L0 branch y,moa_s1,0.5462732315063477,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,gain_cv L1 branch y,moa_s1,0.3158163130283355,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,gain_cv L2 branch y,moa_s1,0.2138760536909103,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,gain_cv L3 branch y,moa_s1,0.1185247749090194,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,gain_cv L0 branch z,moa_s1,0.722846508026123,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,gain_cv L1 branch z,moa_s1,0.2476663440465927,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,gain_cv L2 branch z,moa_s1,0.1059090346097946,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,gain_cv L3 branch z,moa_s1,0.1635395586490631,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,gain_cv L0 branch y,moa_s2,0.5611652731895447,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,gain_cv L1 branch y,moa_s2,0.1905453503131866,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,gain_cv L2 branch y,moa_s2,0.3123214542865753,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,gain_cv L3 branch y,moa_s2,0.1466363966464996,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,gain_cv L0 branch z,moa_s2,0.6972984075546265,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,gain_cv L1 branch z,moa_s2,0.2971000969409942,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,gain_cv L2 branch z,moa_s2,0.1831078976392746,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,gain_cv L3 branch z,moa_s2,0.1269092708826065,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,gain_cv L0 branch y,moa_s3,0.6343697905540466,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,gain_cv L1 branch y,moa_s3,0.2597854435443878,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,gain_cv L2 branch y,moa_s3,0.144788384437561,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,gain_cv L3 branch y,moa_s3,0.1592655777931213,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,gain_cv L0 branch z,moa_s3,0.5222201943397522,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,gain_cv L1 branch z,moa_s3,0.4476341903209686,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,gain_cv L2 branch z,moa_s3,0.2040565758943557,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,gain_cv L3 branch z,moa_s3,0.1389066576957702,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,comp_entropy_mean L0 branch y,moa_s1,0.8466129899024963,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,comp_entropy_mean L1 branch y,moa_s1,0.8490532636642456,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,comp_entropy_mean L2 branch y,moa_s1,0.8359344601631165,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,comp_entropy_mean L3 branch y,moa_s1,0.8419110774993896,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,comp_entropy_mean L0 branch z,moa_s1,0.8127182126045227,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,comp_entropy_mean L1 branch z,moa_s1,0.8532451391220093,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,comp_entropy_mean L2 branch z,moa_s1,0.8746151328086853,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,comp_entropy_mean L3 branch z,moa_s1,0.8432547450065613,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,comp_entropy_mean L0 branch y,moa_s2,0.8434382081031799,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,comp_entropy_mean L1 branch y,moa_s2,0.8287442922592163,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,comp_entropy_mean L2 branch y,moa_s2,0.878212034702301,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,comp_entropy_mean L3 branch y,moa_s2,0.867354691028595,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,comp_entropy_mean L0 branch z,moa_s2,0.8221583962440491,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,comp_entropy_mean L1 branch z,moa_s2,0.8566550612449646,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,comp_entropy_mean L2 branch z,moa_s2,0.7931910157203674,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,comp_entropy_mean L3 branch z,moa_s2,0.8406146764755249,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,comp_entropy_mean L0 branch y,moa_s3,0.8581222295761108,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,comp_entropy_mean L1 branch y,moa_s3,0.865085780620575,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,comp_entropy_mean L2 branch y,moa_s3,0.8433844447135925,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,comp_entropy_mean L3 branch y,moa_s3,0.8662552833557129,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,comp_entropy_mean L0 branch z,moa_s3,0.8550511002540588,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,comp_entropy_mean L1 branch z,moa_s3,0.9042964577674866,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,comp_entropy_mean L2 branch z,moa_s3,0.8568182587623596,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,comp_entropy_mean L3 branch z,moa_s3,0.8613384366035461,,,results/qa/aggregate_test/routing_descriptives.csv
+fig09_routing,E5 raw mean ΔNLL(E1d) freq_q1,moa_s1,0.0044846368022176,,,results/qa/aggregate_test/e5_categories.csv
+fig09_routing,E5 raw mean ΔNLL(E1d) freq_q2,moa_s1,0.0982193822136936,,,results/qa/aggregate_test/e5_categories.csv
+fig09_routing,E5 raw mean ΔNLL(E1d) freq_q3,moa_s1,0.1888675738143286,,,results/qa/aggregate_test/e5_categories.csv
+fig09_routing,E5 raw mean ΔNLL(E1d) freq_q4,moa_s1,0.2407614604763697,,,results/qa/aggregate_test/e5_categories.csv
+fig09_routing,E5 raw mean ΔNLL(E1d) freq_q5,moa_s1,0.2995353023143458,,,results/qa/aggregate_test/e5_categories.csv
+fig09_routing,E5 raw mean ΔNLL(E1d) freq_q1,moa_s2,0.0370483454882716,,,results/qa/aggregate_test/e5_categories.csv
+fig09_routing,E5 raw mean ΔNLL(E1d) freq_q2,moa_s2,0.0829345425603196,,,results/qa/aggregate_test/e5_categories.csv
+fig09_routing,E5 raw mean ΔNLL(E1d) freq_q3,moa_s2,0.1423126353824149,,,results/qa/aggregate_test/e5_categories.csv
+fig09_routing,E5 raw mean ΔNLL(E1d) freq_q4,moa_s2,0.1739167206239858,,,results/qa/aggregate_test/e5_categories.csv
+fig09_routing,E5 raw mean ΔNLL(E1d) freq_q5,moa_s2,0.2030024558653848,,,results/qa/aggregate_test/e5_categories.csv
+fig09_routing,E5 raw mean ΔNLL(E1d) freq_q1,moa_s3,0.02912153795887,,,results/qa/aggregate_test/e5_categories.csv
+fig09_routing,E5 raw mean ΔNLL(E1d) freq_q2,moa_s3,0.0508727905021614,,,results/qa/aggregate_test/e5_categories.csv
+fig09_routing,E5 raw mean ΔNLL(E1d) freq_q3,moa_s3,0.1512566545062919,,,results/qa/aggregate_test/e5_categories.csv
+fig09_routing,E5 raw mean ΔNLL(E1d) freq_q4,moa_s3,0.178170287407076,,,results/qa/aggregate_test/e5_categories.csv
+fig09_routing,E5 raw mean ΔNLL(E1d) freq_q5,moa_s3,0.1961077908538719,,,results/qa/aggregate_test/e5_categories.csv

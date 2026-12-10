@@ -1,0 +1,7 @@
+family,status,tests,control,method,outcome
+PE-A,confirmatory,3,Holm across seeds,sign-flip test; window bootstrap CI; TOST,Supported (preregistered rule)
+S1–S3,secondary,9,Holm within each seed (3 tests),as PE-A; S1 ratio: interval only,"all 9 Holm p = 3/10,001"
+"Exploratory Q-A (E1a–c, E2, E3, E4, contrasts, Wald) and E5",exploratory,630 (420 + 210),"one Benjamini–Hochberg family, FDR 0.05 (D4)",sign-flip / Wald / CR1 regression,551 discoveries
+Q-B pilot,descriptive,0,none,window-cluster interval (D5); token bootstrap sensitivity,no test declared
+D7 replication,"exploratory, post hoc",0,none,window-cluster interval,no test declared
+D1 contamination,exploratory,0,none,window-cluster interval,intervals only

@@ -1,0 +1,16 @@
+figure,category,run,mean,ci_low,ci_high,source
+fig04_static_gates,E1a_global_mean,moa_s1,0.2333970631822753,0.2299406493287296,0.2368485392467267,results/qa/moa_s1/test/summary.csv
+fig04_static_gates,E1a_global_mean,moa_s2,0.187540888068545,0.1847086073282014,0.1903898587605358,results/qa/moa_s2/test/summary.csv
+fig04_static_gates,E1a_global_mean,moa_s3,0.1664585530458338,0.1637636681325336,0.1690974794710455,results/qa/moa_s3/test/summary.csv
+fig04_static_gates,E1b_layer_mean,moa_s1,0.3127302299342622,0.3081092872929754,0.3173377090744722,results/qa/moa_s1/test/summary.csv
+fig04_static_gates,E1b_layer_mean,moa_s2,0.2618049712210988,0.2579900771121429,0.2656297104032769,results/qa/moa_s2/test/summary.csv
+fig04_static_gates,E1b_layer_mean,moa_s3,0.2168080421063788,0.2135292773628103,0.2200529085116306,results/qa/moa_s3/test/summary.csv
+fig04_static_gates,E1c_freq_weighted,moa_s1,0.3120373692185541,0.3080195483228097,0.3161295154483419,results/qa/moa_s1/test/summary.csv
+fig04_static_gates,E1c_freq_weighted,moa_s2,0.2507772894255864,0.2473049143713359,0.2543775748577159,results/qa/moa_s2/test/summary.csv
+fig04_static_gates,E1c_freq_weighted,moa_s3,0.2516139612954323,0.2479704132619474,0.2552309424189293,results/qa/moa_s3/test/summary.csv
+fig04_static_gates,E1d_optimal_const,moa_s1,0.1680090278817139,0.165268263657604,0.1707124646701167,results/qa/moa_s1/test/summary.csv
+fig04_static_gates,E1d_optimal_const,moa_s2,0.1287745239211626,0.1264115303648401,0.1311070068513939,results/qa/moa_s2/test/summary.csv
+fig04_static_gates,E1d_optimal_const,moa_s3,0.1220973201139064,0.1198265698014137,0.124338400798737,results/qa/moa_s3/test/summary.csv
+fig04_static_gates,E1e_token_table,moa_s1,0.0161443653623617,0.015395237294352,0.0168610493279803,results/qa/moa_s1/test/summary.csv
+fig04_static_gates,E1e_token_table,moa_s2,0.0166704546648413,0.01589747952106,0.0174341685383198,results/qa/moa_s2/test/summary.csv
+fig04_static_gates,E1e_token_table,moa_s3,0.0163102024334006,0.0155363589841796,0.0170599026665745,results/qa/moa_s3/test/summary.csv

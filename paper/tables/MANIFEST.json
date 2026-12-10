@@ -1,0 +1,140 @@
+{
+  "generator": "paper/scripts/make_tables.py",
+  "tables": [
+    {
+      "name": "tab01_model_config",
+      "title": "Table T1. Model configuration and parameter counts",
+      "reproduces": "manuscript \u00a75.1 and the table in \u00a75.3",
+      "sources": [
+        "results/runs/moa_s1/manifest.json",
+        "results/runs/moa_s2/manifest.json",
+        "results/runs/moa_s3/manifest.json",
+        "results/runs/la_s1/manifest.json",
+        "results/runs/gain_s1/manifest.json",
+        "results/runs/comp_s1/manifest.json",
+        "results/runs/swiglu_s1/manifest.json",
+        "results/runs/swiglu_s2/manifest.json",
+        "results/runs/swiglu_s3/manifest.json"
+      ],
+      "n_rows": 9
+    },
+    {
+      "name": "tab02_splits",
+      "title": "Table T2. Data splits",
+      "reproduces": "manuscript \u00a76 (split table and evaluation windows)",
+      "sources": [
+        "prereg/FROZEN.json",
+        "results/qa/aggregate_test/primary.json",
+        "results/qb/pilot_losses.csv",
+        "results/convergence_audit/e1d_moa_s1.json"
+      ],
+      "n_rows": 4
+    },
+    {
+      "name": "tab03_training",
+      "title": "Table T3. Training configuration (identical for all nine runs)",
+      "reproduces": "manuscript \u00a77 (training table and LR selection)",
+      "sources": [
+        "results/runs/moa_s1/manifest.json",
+        "results/runs/moa_s2/manifest.json",
+        "results/runs/moa_s3/manifest.json",
+        "results/runs/la_s1/manifest.json",
+        "results/runs/gain_s1/manifest.json",
+        "results/runs/comp_s1/manifest.json",
+        "results/runs/swiglu_s1/manifest.json",
+        "results/runs/swiglu_s2/manifest.json",
+        "results/runs/swiglu_s3/manifest.json",
+        "src/moa_causal/train/trainer.py",
+        "results/lr_selection.json"
+      ],
+      "n_rows": 9
+    },
+    {
+      "name": "tab04_pea",
+      "title": "Table T4. Primary endpoint PE-A (test)",
+      "reproduces": "manuscript Table 1",
+      "sources": [
+        "results/qa/aggregate_test/primary.json",
+        "results/qb/pilot_losses.csv",
+        "results/qb_swiglu_rep/rep_losses_devtest.csv"
+      ],
+      "n_rows": 3
+    },
+    {
+      "name": "tab05_secondary",
+      "title": "Table T5. Secondary endpoints S1\u2013S3 (test)",
+      "reproduces": "manuscript Table 2",
+      "sources": [
+        "results/qa/aggregate_test/secondary.csv"
+      ],
+      "n_rows": 4
+    },
+    {
+      "name": "tab06_d1",
+      "title": "Table T6. D1 contamination robustness for PE-A (test; exploratory)",
+      "reproduces": "manuscript Table 7",
+      "sources": [
+        "results/phase6_stage3/out/d1_independent.csv",
+        "results/phase6_stage3/out/d1_summary.json"
+      ],
+      "n_rows": 3
+    },
+    {
+      "name": "tab07_qb",
+      "title": "Table T7. Q-B pilot and D7 SwiGLU replication",
+      "reproduces": "manuscript Tables 5 and 6",
+      "sources": [
+        "results/qb/pilot_losses.csv",
+        "results/qb_swiglu_rep/rep_losses_devtest.csv"
+      ],
+      "n_rows": 13
+    },
+    {
+      "name": "tab08_statistics",
+      "title": "Table T8. Statistical procedures and multiplicity",
+      "reproduces": "manuscript \u00a79 (multiplicity, units, methods)",
+      "sources": [
+        "results/qa/aggregate_test/exploratory_family.json",
+        "results/qa/aggregate_test/primary.json",
+        "results/qa/aggregate_test/secondary.csv",
+        "src/moa_causal/statistics/inference.py"
+      ],
+      "n_rows": 6
+    },
+    {
+      "name": "tab09_deviations_limitations",
+      "title": "Table T9. Deviations and limitations",
+      "reproduces": "manuscript Appendix A and \u00a715",
+      "sources": [
+        "prereg/deviations.md",
+        "paper/manuscript.md"
+      ],
+      "n_rows": 32
+    }
+  ],
+  "sources": {
+    "results/runs/moa_s1/manifest.json": "6527118bc04e53979a276b470a03d5e7d2c3daa458b860ba0818aca983752a90",
+    "results/runs/moa_s2/manifest.json": "f0c96d4c208e3fdbb16cb52e9fb8d108289e099ba9c80613c9cd52e2650c8597",
+    "results/runs/moa_s3/manifest.json": "fac7f5f83a694de83ac60d3f63a998a443fc4dc0ee9693e4e79d92a0f0be72a0",
+    "results/runs/la_s1/manifest.json": "489bfa6310ad58cafc62308adff518c4c3b5e7670fd5c5f01b8ab2ab98c3e284",
+    "results/runs/gain_s1/manifest.json": "2ae164a5160c7667ab9e4fe4f83795857482a538cf5ad03cd079a5d8543b16bd",
+    "results/runs/comp_s1/manifest.json": "0fd34c9687cf6872054c6ea7d348440b69144c64b39a380c858dfd52ffac31b7",
+    "results/runs/swiglu_s1/manifest.json": "d776b183a33be6c0d4b37d7a43209ee0e7405b8d191929e560ade51bb7d7ca90",
+    "results/runs/swiglu_s2/manifest.json": "aba0de05cb2f540fca8ef05b25b11accdc7644525571925882baca4a4e693483",
+    "results/runs/swiglu_s3/manifest.json": "5025b2bfbaf72a60580a1db3ff3cf75a8b639760d1957b68f0bdfe10285f7d34",
+    "prereg/FROZEN.json": "b4769be324bcce67a61d45626689e23266d724c772a71fddb84b10c061d6d68b",
+    "results/qa/aggregate_test/primary.json": "da02c6e59a1b55fd1ac3ecf985f2ef0e6719c7d86d75f90305a39d39d056412e",
+    "results/qb/pilot_losses.csv": "98e15afa689c74977899591ac7f2352ff997bad179e8e82d7ffa33311177eb80",
+    "results/convergence_audit/e1d_moa_s1.json": "24fa8d85b48f5943aad73641fdd8da3c9cc5befc8bb29f3369dc0bffb85138f2",
+    "src/moa_causal/train/trainer.py": "4845e9a05b67d8980dce4ebbe13d53b3175222727bb30e869765b59f97672600",
+    "results/lr_selection.json": "0f20032804e6a3a0a19344c42dc3897be33585de3bb8a8c58e26d6fca6f28e04",
+    "results/qb_swiglu_rep/rep_losses_devtest.csv": "62120d169897966b03decef55316c918d601d59fa628342afeca38c43a92d8c8",
+    "results/qa/aggregate_test/secondary.csv": "cd628f2d05d6e6ee8e226bf12639e2e4db2d9c697306352ae634f8aea813517c",
+    "results/phase6_stage3/out/d1_independent.csv": "63083420681932a44e1e7561a0a7e42ef8ab77e539fb3d81058698f08cf37752",
+    "results/phase6_stage3/out/d1_summary.json": "f7c8d24a56667cdb9a0982a4daeef9d8db5b9ccce23c8460c8c5915b35102b57",
+    "results/qa/aggregate_test/exploratory_family.json": "52746f257f353650ec453f8a1e117085b12d76d59fcc509b397f4e70097d3b79",
+    "src/moa_causal/statistics/inference.py": "12744541952f9ab57617c04ec2859bbcd970900787a914ae0d39111a5355549a",
+    "prereg/deviations.md": "1533c2f812b938d9a1ff0cc3ccd3af244bf35d9cdce11a7801e64ffbab5303e7",
+    "paper/manuscript.md": "9645dc77f59889013ffbca2d2d07c4fd390eed25c45c510d175911d3c146e454"
+  }
+}
