@@ -5,10 +5,14 @@ Read-only for every input. Checks:
   B. the key numbers are recomputed from the result files, at the precision the brief reports;
   C. required statements (status, verdict, interval scope, deviations, limitations) are present and
      forbidden over-claims are absent outside a negation;
-  D. only the two reserved link placeholders are open;
+  D. only the reserved full-paper placeholder is open, and the repository link supplied by the authors is the
+     configured git remote;
   E. the PDF: 3-5 pages, fonts embedded, page numbers, text identical in content to the Markdown,
-     no text outside the page, figures at adequate resolution, no external or broken links;
-  F. the frozen preregistration files are unchanged.
+     no text outside the page, figures at adequate resolution, the repository link as the only external link;
+  F. the frozen preregistration files are unchanged;
+  G. every result number in the brief is in the claim-to-source matrix (paper/manuscript_final_claims.csv);
+     the few design constants and bibliographic numbers that are not are listed with their reason;
+  H. the licence statement matches LICENSE.md and the cited source-paper versions match the manuscript.
 
 Usage (from the repository root; needs pymupdf):
     python paper/scripts/check_research_brief.py
@@ -22,6 +26,7 @@ import hashlib
 import json
 import re
 import statistics
+import subprocess
 import sys
 from pathlib import Path
 
@@ -33,7 +38,10 @@ PDF = ROOT / "paper/MOA_Causal_Research_Brief.pdf"
 MS = ROOT / "paper/manuscript_final.md"
 OUT = ROOT / "reports/RESEARCH_BRIEF_VALIDATION.md"
 R = ROOT / "results"
-RESERVED = {"[FULL_PAPER_LINK_TO_BE_ADDED]", "[REPOSITORY_LINK_TO_BE_ADDED]"}
+RESERVED = {"[FULL_PAPER_LINK_TO_BE_ADDED]"}  # the repository link was supplied by the authors on 2026-12-12
+REPO_URL = "https://github.com/groot-code24/Mixture-of-Activation"
+FORMER_REPO_URL = "https://github.com/groot-code24/Mixture-of-Adaptation"  # renamed by the authors; GitHub redirects
+CLAIMS = ROOT / "paper/manuscript_final_claims.csv"
 
 HEADER = (Path(__file__).resolve().parent / "research_brief_validation_header.txt").read_text(encoding="utf-8")
 ROWS: list[tuple[str, str, bool, str]] = []  # group, check, ok, detail
@@ -59,7 +67,8 @@ def has(s: str) -> bool:
 # ------------------------------------------------------------------ A. numbers vs manuscript
 NUM = re.compile(r"(?<![\w.])[−\-+]?\d+(?:,\d{3})*(?:\.\d+)?(?:e-\d+)?%?")
 OWN = {"12 December 2026": "date of this brief", "2026": "year"}
-nums = collections.Counter(m.group(0).lstrip("+") for m in NUM.finditer(re.sub(r"`[^`]*`", "", brief)))
+NOURL = re.sub(r"<https?://[^>]+>", "", re.sub(r"`[^`]*`", "", brief))
+nums = collections.Counter(m.group(0).lstrip("+") for m in NUM.finditer(NOURL))
 missing = []
 for n in sorted(nums):
     core = n.replace("−", "-")
@@ -175,6 +184,7 @@ REQUIRED = [
     "have not been re-executed by another party", "not what gating contributes during training",
     "We make no efficiency or throughput claim", "does not show that MoA is worse than SwiGLU in general",
     "D1–D4", "D5", "D6", "D7", "60 articles", "Three MoA seeds",
+    "**Disclosures.**", "trained model checkpoints are not public", "no artifact has an archival deposit",
 ]
 for s in REQUIRED:
     add("C", f"required statement present: '{s}'", has(s))
@@ -190,7 +200,7 @@ for pat in FORBIDDEN:
 add("C", "confirmatory label used only for PE-A",
     len(re.findall(r"\(Confirmatory\)", brief)) == 1 and "PE-A is confirmatory" in BF)
 add("C", "no new references beyond those in the manuscript",
-    all(flat(x) in MF for x in ("Li, M., & Janson, L. (2024). Optimal ablation for interpretability. NeurIPS 2024, "
+    all(flat(x) in MF and flat(x) in BF for x in ("Li, M., & Janson, L. (2024). Optimal ablation for interpretability. NeurIPS 2024, "
                                 "109233–109282.",
                                 "Wang, M., Wang, J., Xia, Y., Shen, K., & Zhong, S. (2026). More expressive "
                                 "feedforward layers: Part I. Token-adaptive mixing of activations. arXiv:2605.26647")))
@@ -200,8 +210,19 @@ add("C", "no DOI, venue, affiliation, funding or contact invented",
 # ------------------------------------------------------------------ D. placeholders
 ph = set(re.findall(r"\[[A-Z_]{6,}\]", brief))
 other = re.findall(r"\[[^\]\d][^\]]*(?:to be|TBD|TODO|author)[^\]]*\]", brief, re.I)
-add("D", "only the two reserved link placeholders are open (Markdown)", ph == RESERVED and not other,
+add("D", "only the reserved full-paper placeholder is open (Markdown)", ph == RESERVED and not other,
     f"found {sorted(ph)}; other: {other}")
+add("D", "repository placeholder replaced by the supplied link (twice: header box and §5)",
+    "[REPOSITORY_LINK_TO_BE_ADDED]" not in brief and brief.count(f"<{REPO_URL}>") == 2)
+try:
+    origin = subprocess.run(["git", "-C", str(ROOT), "remote", "get-url", "origin"], capture_output=True,
+                            text=True, check=True).stdout.strip()
+except Exception as exc:  # noqa: BLE001
+    origin = f"unavailable ({exc})"
+o = origin.removesuffix(".git")
+add("D", "repository link equals the configured git remote `origin` (offline check; the former name is accepted "
+    "because GitHub redirects it)", o in (REPO_URL, FORMER_REPO_URL),
+    origin + ("" if o == REPO_URL else " (former name: update with `git remote set-url origin " + REPO_URL + ".git`)"))
 
 # ------------------------------------------------------------------ E. PDF
 doc = pymupdf.open(PDF)
@@ -225,7 +246,7 @@ short_n = {k: (v, nb[k]) for k, v in na.items() if nb[k] < v}
 add("E", "every word (≥ 4 letters) and number of the Markdown appears in the PDF at least as often",
     not short_w and not short_n, f"words {short_w}; numbers {short_n}" if short_w or short_n else "")
 pph = set(re.findall(r"\[[A-Z_]{6,}\]", pt.replace("\n", "")))
-add("E", "PDF shows only the two reserved placeholders", pph == RESERVED, str(sorted(pph)))
+add("E", "PDF shows only the reserved full-paper placeholder", pph == RESERVED, str(sorted(pph)))
 out_of_page = 0
 for p in doc:
     r = p.rect
@@ -234,7 +255,9 @@ for p in doc:
             out_of_page += 1
 add("E", "no text block outside the page area (no clipping)", out_of_page == 0, str(out_of_page))
 links = [ln for p in doc for ln in p.get_links()]
-add("E", f"links: {len(links)}; none external or broken", all(ln.get("kind") != pymupdf.LINK_URI for ln in links))
+uris = [ln.get("uri") for ln in links if ln.get("kind") == pymupdf.LINK_URI]
+add("E", f"links: {len(links)}; external links are exactly the repository link ({len(uris)}×, header box and §5)",
+    len(uris) == 2 and set(uris) == {REPO_URL} and len(links) == len(uris), str(uris))
 low = []
 for pno, p in enumerate(doc):
     for img in p.get_images(full=True):
@@ -252,11 +275,51 @@ for f, pre in (("prereg/analysis_plan.md", "317bdbd9"), ("prereg/FROZEN.json", "
     h = hashlib.sha256((ROOT / f).read_bytes()).hexdigest()
     add("F", f"`{f}` sha256 {h[:8]}… unchanged", h.startswith(pre))
 
+# ------------------------------------------------------------------ G. claim-to-source matrix
+mat = CLAIMS.read_text(encoding="utf-8")
+NOT_IN_MATRIX = {  # number in the brief -> why it is not a matrix claim (each is in the manuscript, check A)
+    "10,000": "bootstrap resamples B and sign flips (design constant, §6)",
+    "512": "d_ff (model configuration, §4)",
+    "8,192": "vocabulary size (model configuration, §4)",
+    "2605.26647": "arXiv identifier of the source paper (reference list)",
+    "109233": "first page of Li & Janson (2024) (reference list)",
+    "109282": "last page of Li & Janson (2024) (reference list)",
+}
+result_nums = sorted(n for n in nums if re.search(r"[.%/]|\d{3}", n))
+not_in = [n for n in result_nums if not any(v in mat for v in {n, n.replace("−", "-"), n.replace("-", "−"),
+                                                                  n.rstrip("%")})]
+unexplained = [n for n in not_in if n not in NOT_IN_MATRIX]
+add("G", f"{len(result_nums)} result-type numbers (with a decimal point, %, fraction or ≥ 3 digits); "
+    f"{len(result_nums) - len(not_in)} found in the claim-to-source matrix", not unexplained,
+    "unexplained: " + ", ".join(unexplained) if unexplained else
+    "not matrix claims: " + "; ".join(f"{k} = {NOT_IN_MATRIX[k]}" for k in not_in))
+with open(CLAIMS, encoding="utf-8") as fh:
+    rows = list(csv.DictReader(fh))
+bad = [r for r in rows if r["status"].split(" ")[0] not in ("PASS", "OPEN", "SUPERSEDED")]
+add("G", f"claim-to-source matrix: {len(rows)} rows, none FAIL", not bad and len(rows) > 300,
+    collections.Counter(r["status"] for r in rows).most_common().__str__())
+
+# ------------------------------------------------------------------ H. licence and source paper
+lic = (ROOT / "LICENSE.md").read_text(encoding="utf-8")
+add("H", "LICENSE.md is the MIT License and excludes the dataset and third-party software",
+    lic.startswith("MIT License") and "Not covered: the dataset" in lic and "Not covered: third-party software" in lic)
+add("H", "brief states MIT for code and documentation only, and excludes WikiText-103 and dependencies",
+    has("The code and documentation are released under the MIT License") and
+    has("does not cover the WikiText-103 dataset") and has("third-party dependencies"))
+add("H", "brief does not claim rights over the dataset or results data",
+    not re.search(r"(?i)(dataset|data|outputs|checkpoints)[^.]{0,40}(released|licensed) under", BF))
+add("H", "source-paper versions in the brief match the manuscript (v1 2026-05-26; v3 2026-11-04; built on v1)",
+    has("arXiv:2605.26647 (v1 2026-05-26; v3 2026-11-04)") and "arXiv:2605.26647 (v1 2026-05-26; v3 2026-11-04)" in MF
+    and has("arXiv v1, which our reimplementation follows") and has("from its v1 text"))
+add("H", "venue stated only as the arXiv comment, not as a verified proceedings record",
+    has("The arXiv comment states acceptance at NeurIPS 2026; no proceedings record was checked"))
+
 # ------------------------------------------------------------------ report
 fails = [r for r in ROWS if not r[2]]
 groups = {"A": "Numbers in the brief vs the final manuscript", "B": "Key numbers recomputed from result files",
           "C": "Required statements and forbidden claims", "D": "Placeholders (Markdown)",
-          "E": "PDF checks", "F": "Frozen preregistration files"}
+          "E": "PDF checks", "F": "Frozen preregistration files", "G": "Claim-to-source matrix",
+          "H": "Licence statement and cited source paper"}
 body = []
 for g, t in groups.items():
     body.append(f"### {g}. {t}\n\n| Check | Result | Detail |\n|---|---|---|")

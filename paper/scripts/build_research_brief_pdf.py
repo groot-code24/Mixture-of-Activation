@@ -2,7 +2,8 @@
 
 Reuses the typography and rendering helpers of build_manuscript_pdf.py (A4, Palatino, booktabs-style tables,
 "Table N |" and "Figure N |" captions) with a compact layout for a short brief: no contents page, page numbers on
-every page, and the two reserved link placeholders highlighted.
+every page, the reserved link placeholders highlighted, equation (1) set in MathML, Table 2 grouped
+by evidential status, and external links kept clickable.
 
 Usage (from the repository root; needs markdown-it-py, pymupdf and Chrome or Edge):
 
@@ -42,14 +43,68 @@ table { font-size: 7.9pt; margin: 1mm 0 3.5mm 0; }
 th, td { padding: 1.8px 4px; }
 .caption { font-size: 8.9pt; margin: 2mm 0 1mm 0; }
 figure { margin: 2mm 0 3mm 0; }
-figure img { max-height: 62mm; }
+figure img { max-height: 70mm; max-width: 100%; }
 figcaption { font-size: 8.9pt; margin-top: 1mm; }
 .eq { margin: 1.5mm 0 2mm 0; }
 ul { margin: 0.1em 0 0.45em 0; }
 li { margin: 0.08em 0; }
+h1.title { text-wrap: balance; }
+.ph { display: inline-block; line-height: 1.12; padding: 0.5px 2px 0 2px; text-indent: 0; }
+a.url { color: #1f3f8f; text-decoration: none; border-bottom: 0.5px solid #9aa8cc; overflow-wrap: anywhere; }
+blockquote p:last-child { margin-bottom: 0.25em; }
+/* Table 2: expected vs observed, grouped by evidential status */
+table.t-eo { font-size: 8.05pt; line-height: 1.27; table-layout: fixed; }
+table.t-eo th:nth-child(1) { width: 28%; } table.t-eo th:nth-child(2) { width: 21%; }
+table.t-eo th:nth-child(3) { width: 27%; } table.t-eo th:nth-child(4) { width: 24%; }
+table.t-eo td { padding: 2.3px 5px 2.5px 5px; border-bottom: 0.4px solid #d3d8e2; hyphens: manual; }
+table.t-eo td:first-child { padding-left: 2px; }
+table.t-eo tr.grp td { background: #eef1f6; font-weight: bold; font-size: 8pt; letter-spacing: 0.01em;
+                       padding: 2.4px 5px 2.4px 4px; border-top: 0.6px solid #8c96a8;
+                       border-bottom: 0.6px solid #8c96a8; color: #1d2a44; }
+table.t-eo tr.grp + tr td { padding-top: 3.2px; }
+/* numeric tables: tabular figures */
+td, th { font-variant-numeric: tabular-nums; }
+/* displayed formula set in MathML */
+.eq .body.mml { font-style: normal; }
+math { font-family: "Cambria Math", "STIX Two Math", math; font-size: 1.12em; }
 """
 
 RESERVED = re.compile(r"\[(FULL_PAPER_LINK_TO_BE_ADDED|REPOSITORY_LINK_TO_BE_ADDED)\]")
+
+# Equation (1) in MathML; the Markdown keeps the plain-Unicode form, which is what this replaces.
+EQ1_TEXT = "FFN(a) = W₃ [ (Σₖ ρₖ(a) φₖ(y)) ⊙ (Σₖ πₖ(a) φₖ(z)) ],"
+
+
+def _branch(gate: str, arg: str) -> str:
+    return ("<mrow><mo>(</mo><munder><mo>&#x2211;</mo><mi>k</mi></munder>"
+            f"<msub><mi>{gate}</mi><mi>k</mi></msub><mo stretchy='false'>(</mo><mi>a</mi><mo stretchy='false'>)</mo>"
+            f"<mspace width='0.12em'/><msub><mi>&#x3C6;</mi><mi>k</mi></msub><mo stretchy='false'>(</mo><mi>{arg}</mi><mo stretchy='false'>)</mo>"
+            "<mo>)</mo></mrow>")
+
+
+EQ1_MATHML = ("<math display='block'><mrow><mi>FFN</mi><mo stretchy='false'>(</mo><mi>a</mi><mo stretchy='false'>)</mo><mo>=</mo>"
+              "<msub><mi>W</mi><mn>3</mn></msub><mspace width='0.1em'/><mrow><mo>[</mo>"
+              + _branch("&#x3C1;", "y") + "<mo>&#x2299;</mo>" + _branch("&#x3C0;", "z")
+              + "<mo>]</mo></mrow><mo>,</mo></mrow></math>")
+
+GROUP_ROW = re.compile(r"<tr>\s*<td>([^<]+)</td>\s*<td></td>\s*<td></td>\s*<td></td>\s*</tr>")
+
+
+def refine(body: str) -> str:
+    """Brief-specific typography: MathML equation, grouped Table 2, styled links."""
+    eq = f'<span class="body">{html.escape(EQ1_TEXT)}</span>'
+    assert eq in body, "equation (1) not found"
+    body = body.replace(eq, f'<span class="body mml">{EQ1_MATHML}</span>')
+    body, n = re.subn(r'(<p class="caption"><span class="lab">Table 2</span>.*?</p>\s*)<table>',
+                      r'\1<table class="t-eo">', body, count=1, flags=re.S)
+    assert n == 1, "Table 2 not found"
+    body = GROUP_ROW.sub(lambda m: f'<tr class="grp"><td colspan="4">{m.group(1)}</td></tr>', body)
+    body = re.sub(r'<a href="(https?://[^"]+)">', r'<a class="url" href="\1">', body)
+    return body
+
+
+def nowrap_compounds(t: str) -> str:
+    return re.sub(r"(\w+(?:-\w+)+)", r'<span style="white-space: nowrap">\1</span>', t)
 
 
 def build_html(md_path: Path, authors: list[str]) -> tuple[str, list, str]:
@@ -67,9 +122,10 @@ def build_html(md_path: Path, authors: list[str]) -> tuple[str, list, str]:
     body = heads.process(base.render_md(base.mark_equations(body_md, [0]), mdi))
     body = base.code_breaks(base.typeset_symbols(body))
     body = RESERVED.sub(lambda m: f'<span class="ph">[{m.group(1)}]</span>', body)
+    body = refine(body)
     doc = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <title>{html.escape(title)}</title><style>{BRIEF_CSS}</style></head><body>
-<h1 class="title">{html.escape(title)}</h1>
+<h1 class="title">{nowrap_compounds(html.escape(title))}</h1>
 <div class="authors">{",&ensp;".join(html.escape(a) for a in authors)}</div>
 <div class="affil">{html.escape(status)}</div>
 {body}

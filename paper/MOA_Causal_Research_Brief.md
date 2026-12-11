@@ -2,12 +2,15 @@
 
 *Research brief, MoA-Causal project, 12 December 2026. Preprint; not submitted and not peer reviewed.*
 
-> **Full research paper:** [FULL_PAPER_LINK_TO_BE_ADDED]<br>
-> **Research repository:** [REPOSITORY_LINK_TO_BE_ADDED]
+> **Full research paper:** [FULL_PAPER_LINK_TO_BE_ADDED]\
+> **Research repository:** <https://github.com/groot-code24/Mixture-of-Activation>
 >
 > This brief summarises the final manuscript (`paper/manuscript_final.md`). Every number is taken from that paper,
-> which names the result file behind each one. The only review so far is a simulated, internal one written by the AI
-> assistant that helped with the work; it is not external peer review.
+> which names the result file behind each one.
+>
+> **Disclosures.** An AI coding assistant (Claude, Anthropic) implemented most of the code, ran the experiments and
+> drafted text under the authors' direction (paper §13). The only review so far is a simulated, internal one written
+> by that assistant; it is not external peer review.
 
 ## 1. Executive Research Overview
 
@@ -32,12 +35,12 @@ confirmatory for one primary endpoint; Q-B is a preregistered, descriptive pilot
 never combined into one conclusion.
 
 **Why token-adaptive activation selection is worth investigating.** In our models the FFN matrices hold twice as
-many weights as the attention matrices. Its nonlinearity is a
-design choice with measurable consequences, and gated units such as SwiGLU became standard strong baselines. The
-source paper (Wang et al., 2026) reports lower terminal loss for MoA than for tuned baselines at 0.12B–2B
-parameters, but it does not report what trained MoA models do with their gates. They could vary from token to token
-yet contribute little, act as a lexical lookup on the input token, or carry information beyond the current token.
-The answer matters for how routing-style mechanisms are evaluated.
+many weights as the attention matrices. Its nonlinearity is a design choice with measurable consequences, and gated
+units such as SwiGLU became standard strong baselines. The source paper (Wang et al., 2026; arXiv v1, which our
+reimplementation follows) reports lower terminal loss for MoA than for tuned baselines at 0.12B–2B parameters, but it
+does not report what trained MoA models do with their gates. They could vary from token to token yet contribute
+little, act as a lexical lookup on the input token, or carry information beyond the current token. The answer
+matters for how routing-style mechanisms are evaluated.
 
 ## 2. Research Methodology
 
@@ -52,10 +55,10 @@ per token, shared across hidden channels (12 gates per token per layer). The **a
 (exact), SiLU, ReLU², LeakyReLU (slope 0.01), tanh and ReLU. It is partly redundant: ReLU and LeakyReLU are identical
 for positive inputs, and GELU and SiLU are highly correlated with them. For each branch the gates factor into a
 **gain** s = Σₖ gₖ and a **composition** p = g / s. Because W₃ is linear, fixing the gains rescales each token's FFN
-output by one scalar and changes nothing else. No official code exists; every unstated choice is recorded as
-reimplementation decision R1–R7.
+output by one scalar and changes nothing else. The source paper released no code, so we reimplemented MoA from its
+v1 text; every unstated choice is recorded as reimplementation decision R1–R7.
 
-![Figure 1. bi-MoA FFN and the gain/composition decomposition (reproduced from the paper, Figure 2)](figures/fig02_moa_ffn.png)
+![Figure 1. The bi-MoA FFN. Each branch mixes the same six activations with per-token sigmoid gates computed from the FFN input; the two branches are multiplied and projected by W₃. Right: the gain/composition decomposition used by the E3 interventions. Reproduced from the paper (Figure 2).](figures/fig02_moa_ffn.png)
 
 **Table 1.** Model configuration, data and training (from paper §4–§5).
 
@@ -88,20 +91,23 @@ nats/token. Q-B intervals capture evaluation noise only, and no Q-B hypothesis t
 
 ## 3. Results: Expected vs. Observed
 
-**Table 2.** Expected and observed outcomes. Status labels: *Confirmatory* (primary endpoint, frozen rule),
-*Preregistered secondary*, *Exploratory*, *Post hoc*, *Descriptive*, *Not tested*. The first column states only what
-the frozen plan (or, for D7, its pre-training protocol) specified.
+**Table 2.** Expected and observed outcomes, grouped by evidential status. Status labels: *Confirmatory* (primary
+endpoint, frozen rule), *Preregistered secondary*, *Exploratory*, *Post hoc*, *Descriptive*, *Not tested*. The first
+column states only what the frozen plan (or, for D7, its pre-training protocol) specified.
 
 | Research hypothesis or expectation | Experimental evidence | Actual result | Interpretation |
 |---|---|---|---|
-| **H-A1 (Confirmatory).** Dependence beyond the best constant gates exceeds SESOI = 0.005; *Supported* if every seed has Holm p < 0.05 and mean > SESOI | PE-A: ΔNLL from fitted constant gates (E1d), all layers, test | 0.16801, 0.12877, 0.12210 nats/token; raw p = 1/10,001 and Holm p = 3/10,001 in each seed; no seed TOST-equivalent | **Supported.** The trained models cannot use fitted constants as well as their native, token-varying gates |
+| Preregistered endpoints (Q-A, frozen analysis plan) | | | |
+| **H-A1 (Confirmatory).** Dependence beyond the best constant gates exceeds SESOI = 0.005. *Supported* if every seed has Holm p < 0.05 and mean > SESOI | PE-A: ΔNLL from fitted constant gates (E1d), all layers, test | 0.16801, 0.12877, 0.12210 nats/token; raw p = 1/10,001 and Holm p = 3/10,001 in each seed; no seed TOST-equivalent | **Supported.** The trained models cannot use fitted constants as well as their native, token-varying gates |
 | **H-A2 (Preregistered secondary).** A token table recovers "most, but not all" of the native loss; no numeric threshold | S1: token-identity gate table (E1e) | residual 0.016–0.017 nats (10–13% of PE-A); recovery 87–90%; Holm p = 3/10,001 in each seed | Supported; recovery is a lower bound, dominated by layer 0; "most" is a judgement |
 | **H-A3 (Preregistered secondary).** Fixing the gain hurts more than fixing the composition | S2 = ΔNLL(E3-gain) − ΔNLL(E3-comp) | 0.24728, 0.19271, 0.16575; Holm p = 3/10,001 in each seed | Supported, in a narrow sense: dependence on a per-token output *scale* over the mixture, under mean replacement |
 | **S3 (Preregistered secondary).** Question only, no predicted direction | Token-matched gate shuffling (5-permutation average) | 0.02851, 0.02951, 0.02916; Holm p = 3/10,001 in each seed | Dependence on gate variation beyond token identity; non-lexical, not necessarily semantic |
-| **None preregistered (Exploratory).** How replacement value and layer matter | E1a–c, E2, E4 (BH family: 551 of 630 discoveries) | mean constants cost about twice fitted ones (E1b → E1d ratios 0.49–0.56); unrestricted shuffles cost more than fitted constants; layer 0 carries most of the dependence | Mean ablation would overstate dependence about twofold |
+| Exploratory and descriptive analyses (not confirmatory) | | | |
+| **None preregistered (Exploratory).** How replacement value and layer matter | E1a–c, E2, E4 (BH family: 551 of 630 discoveries) | Mean constants cost about twice fitted ones (E1b → E1d ratios 0.49–0.56); unrestricted shuffles cost more than fitted constants; layer 0 carries most of the dependence | Mean ablation would overstate dependence about twofold |
 | **None preregistered (Exploratory, D1).** Robustness to train–test overlap | Exclude test targets whose preceding 13-gram occurs in train (22,102 of 321,536, 6.87%) | PE-A changes by at most 0.0005 nats; every Δ interval contains 0 | The primary verdict does not rest on overlapping text; D1 does not re-decide it |
 | **None (Descriptive, Q-B pilot).** Terminal-loss differences, one seed per arm | Test Δ vs moa_s1, window-cluster 95% intervals | la +0.03993; swiglu −0.07221; gain −0.00132 (interval includes 0); comp +0.00903 | SwiGLU lowest, LA highest; no claim of superiority |
 | **P1 fidelity check.** Does MoA beat SwiGLU at this scale? No prediction; the plan prescribes the framing if not | Q-B pilot, dev and test | No, on dev and on test | Q-A is reported as the dependence of a model that does not benefit |
+| Post hoc replication and untested items | | | |
 | **Protocol fixed before training (Post hoc, D7).** Is P1 stable across seeds? | Paired SwiGLU − MoA, seeds 1–3 (Table 3) | −0.0722, −0.0757, −0.0819; every window interval excludes 0 | Pre-specified sentence applies (below); exploratory |
 | **Listed as exploratory (Not tested).** Frozen-gate fine-tuning (H); out-of-distribution test | — | Not performed | Open questions |
 
@@ -111,7 +117,7 @@ is the Q-B pilot value). All intervals describe evaluation-window uncertainty fo
 **not** variation across training seeds.
 
 | Seed | PE-A | PE-A 95% CI | p (raw) | p (Holm) | SwiGLU − MoA | 95% CI |
-|---|---|---|---|---|---|---|
+|:---:|---:|---:|---:|---:|---:|---:|
 | 1 | 0.16801 | [0.16527, 0.17071] | 1/10,001 | 3/10,001 | −0.0722 | [−0.0784, −0.0661] |
 | 2 | 0.12877 | [0.12641, 0.13111] | 1/10,001 | 3/10,001 | −0.0757 | [−0.0818, −0.0696] |
 | 3 | 0.12210 | [0.11983, 0.12434] | 1/10,001 | 3/10,001 | −0.0819 | [−0.0882, −0.0757] |
@@ -121,7 +127,7 @@ seeds PE-A ranges from 0.122 to 0.168; its seed-to-seed standard deviation (0.02
 interval half-widths. For the replication, the sentence fixed in advance applies: **SwiGLU had lower test NLL than
 MoA in each of three paired training seeds at this scale** (mean −0.0766).
 
-![Figure 2. Q-B differences and the paired SwiGLU replication (reproduced from the paper, Figure 8)](figures/fig08_qb.png)
+![Figure 2. NLL differences between Q-B arms (nats/token). (A) Q-B pilot, seed 1: each arm minus moa_s1; descriptive, one training seed per arm. (B) Paired SwiGLU − MoA differences for seeds 1–3 on test (filled) and dev (open); exploratory and post hoc. Bars are window-cluster 95% intervals and describe evaluation-window uncertainty only. Reproduced from the paper (Figure 8).](figures/fig08_qb.png)
 
 ## 4. Scientific Interpretation and Limitations
 
@@ -153,11 +159,13 @@ efficiency or throughput claim.
   intervention moves downstream states off the training distribution.
 - **Exploratory and post hoc analyses.** Layer localisation, token categories, D1 and the SwiGLU replication are not
   confirmatory; marginal exploratory results may not survive article-level clustering.
-- **Reproducibility.** The statistics were recomputed from the stored per-token outputs by separate implementations
-  written within the project. Data preparation, training and the interventions have not been re-executed by another
-  party or on another machine. Checkpoints and per-token outputs are not yet publicly deposited.
-- **AI assistance.** An AI coding assistant (Claude, Anthropic) implemented most of the code, ran the experiments and
-  drafted text under the authors' direction (paper §13).
+- **Reproducibility.** Separate implementations written within the project recomputed the statistics from the
+  stored per-token outputs. Data preparation, training and the interventions have not been re-executed by another
+  party or on another machine. The per-token outputs are in the public repository; the trained model checkpoints are
+  not public, and no artifact has an archival deposit with a persistent identifier.
+- **AI-assisted work and review.** The AI assistant named above wrote most of the code, ran the experiments and
+  drafted the text; the only review was a simulated one by the same assistant, so errors that the authors and the
+  assistant share would not have been caught.
 
 **Deviations from the preregistered protocol.** Seven are logged in the append-only deviation record. D1–D4
 (contamination sensitivity, permutation averaging, E4 contrasts, one exploratory BH family) were decided before any
@@ -172,8 +180,8 @@ was computed or seen.
 **Contribution.** The study separates two quantities that are easily conflated, measured on the same models: strong
 inference-time dependence on a gating mechanism (0.12–0.17 nats/token) and no training-time advantage over SwiGLU at
 this scale. For activation routing specifically, the results suggest that the gates act largely as a token-keyed
-output scale in the first layer, closer to a learned per-token normalisation than to expert specialisation. These are findings about
-these small models, not general properties of MoA.
+output scale in the first layer, closer to a learned per-token normalisation than to expert specialisation. These
+are findings about these small models, not general properties of MoA.
 
 **Implications for future research (not demonstrated here).** Evaluations of routing or gating mechanisms may need two
 separate measurements: dependence, by intervention on the trained model, and benefit, by training-time comparison
@@ -194,14 +202,16 @@ mechanism may be worth testing; we did not test it.
 **Inspecting the work.** The repository contains the frozen analysis plan and its hash (`prereg/analysis_plan.md`,
 `prereg/FROZEN.json`), the deviation log (`prereg/deviations.md`), the model, intervention and statistics code
 (`src/moa_causal/`), the aggregate results (`results/qa/aggregate_test/`, `results/qb/`,
-`results/qb_swiglu_rep/`), a claim-to-source matrix for every number in the paper
-(`paper/manuscript_final_claims.csv`), and a reproducibility guide with exact commands and known obstacles
-(`reproducibility/`). The code is released under the MIT License.
+`results/qb_swiglu_rep/`), the per-token outputs of the interventions (`results/qa/`), a claim-to-source matrix for
+every number in the paper (`paper/manuscript_final_claims.csv`), and a reproducibility guide with exact commands and
+known obstacles (`reproducibility/`).
 
-**Full Research Paper:** [FULL_PAPER_LINK_TO_BE_ADDED]
+**Licence.** The code and documentation are released under the MIT License (`LICENSE.md`). The licence does not
+cover the WikiText-103 dataset, which the repository does not redistribute and which keeps its own terms, or
+third-party dependencies, which keep their own licences.
 
-**Research Repository:** [REPOSITORY_LINK_TO_BE_ADDED]
-
+**Full Research Paper:** [FULL_PAPER_LINK_TO_BE_ADDED]\
+**Research Repository:** <https://github.com/groot-code24/Mixture-of-Activation>\
 **Authors:** Mani Pal and Kiran Pandey.
 
 **Citation.** Pal, M., & Pandey, K. (2026). Token-adaptive activation gating in transformer feed-forward networks: an
@@ -209,4 +219,5 @@ inference-time intervention analysis. Preprint, not peer reviewed. [FULL_PAPER_L
 
 **References cited in this brief.** Li, M., & Janson, L. (2024). Optimal ablation for interpretability. NeurIPS 2024,
 109233–109282. Wang, M., Wang, J., Xia, Y., Shen, K., & Zhong, S. (2026). More expressive feedforward layers: Part I.
-Token-adaptive mixing of activations. arXiv:2605.26647.
+Token-adaptive mixing of activations. arXiv:2605.26647 (v1 2026-05-26; v3 2026-11-04). The arXiv comment states
+acceptance at NeurIPS 2026; no proceedings record was checked.
