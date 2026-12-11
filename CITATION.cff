@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this code or its results, please cite it as below."
+title: "Token-Adaptive Activation Gating in Transformer Feed-Forward Networks: An Inference-Time Intervention Analysis"
+type: software
+authors:
+  - family-names: Pal
+    given-names: Mani
+  - family-names: Pandey
+    given-names: Kiran
+license: MIT
+version: "preprint-2026-12-11"
+abstract: >-
+  A preregistered inference-time intervention study of Mixture of Activations (MoA) gates in three small
+  transformer language models trained on WikiText-103. The models depend strongly on their token-adaptive gates,
+  but the architecture gives no training-time advantage over SwiGLU at this scale. Preprint; not peer reviewed.

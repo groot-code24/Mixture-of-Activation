@@ -85,3 +85,8 @@ routing descriptives (`describe_routing.py`), which no independent script recomp
   This was data formatting during preparation, before the plan freeze and before any model existed; it affects
   article boundaries only. It is not mentioned in the manuscript or the deviation log; it is reported for a decision
   on disclosure.
+- **Update (2026-12-11).** The sentence above described the state when this file was written (Phase 7). Since
+  manuscript v0.4 (commit `6177509`), the article-header rule is disclosed in the manuscript (v0.4 §15 item 19, §16
+  and Appendix A; `paper/manuscript_final.md` §5.2, §10.1 item 20 and Appendix A). It is still not in
+  `prereg/deviations.md`, because it is not a departure from the frozen plan; it is recorded in the execution ledger
+  (L27).

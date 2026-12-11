@@ -647,3 +647,46 @@ The full record is in `results/phase5_gate_b_execution.md` (entries E1–E8) and
   `primary.json`, `pilot_losses.csv` and `rep_losses_devtest.csv`, and ratios of existing values.
 - No experiment run; no per-token output or test-split data read; no result, interval, p-value or verdict changed.
   `reproducibility/artifact_inventory.csv` is now stale; it is refreshed once in the final cross-document QA.
+
+## L30 — Phase 9: final research completion report
+
+- **Date:** 2026-12-11. **Base:** `6177509` (manuscript v0.4, committed with the researcher's approval). Frozen hashes
+  unchanged (317bdbd9 / b4769be3 / 1533c2f8).
+- **New:** `reports/FINAL_RESEARCH_COMPLETION_REPORT.md` (Part 7 of the 2026-12-11 master prompt): 23 sections,
+  answers to the eight required questions, venue assessment and a conservative recommendation (focused workshop paper
+  after the open pre-submission items; larger-scale follow-up before any full conference submission; not
+  publication-ready now).
+- **Sources:** every number transcribed from manuscript v0.4 or the result files named in its Appendix C; inventory
+  counts from `reproducibility/artifact_inventory.csv` as built in Phase 7.
+- **Checks at base:** `pytest` 101 passed; `check_manuscript_numbers.py` 80/80; `check_v04_additions.py` 23/23.
+- **Also new:** `reports/PROJECT_ANALYSIS.md`, a project analysis for outside readers (implemented / not
+  implemented; what needs fixing and what does not). Its checks found three overstated phrases in manuscript v0.4
+  ("by construction" for layer-0 lexicality; "nearly coincide" for the dictionary; "gain-only matched MoA" without
+  "on test") and a stale sentence in `reproducibility/08_reproduction_limitations.md` §5; listed as fixes F1–F4, not
+  yet applied. The two phrases were corrected in the uncommitted completion report. The dictionary comparison
+  (r >= 0.998 on [-4, 4]; max |GELU - ReLU| = 0.17, max |SiLU - ReLU| = 0.28 for x > 0) is computed on a fixed input
+  grid, not on model data.
+- No experiment run; no per-token output or test-split data read; no result changed. The artifact inventory remains
+  stale until the cross-document QA.
+
+## L31 — Final research paper, industry brief and paper validation
+
+- **Date:** 2026-12-11. **Base:** `6177509`, with the Phase 9 files (L30) staged but not yet committed. Frozen hashes
+  unchanged (317bdbd9 / b4769be3 / 1533c2f8).
+- **Instruction:** the 2026-12-11 master prompt "Prepare the Final MoA-Causal Research Paper for External Researchers
+  and Industry R&D".
+- **New:** `paper/manuscript_final.md` (restructured final draft; preregistered expectations vs observed outcomes in
+  §3 and §8; dependence-vs-benefit framing from plan §8 P1; changes from v0.4 in its Appendix H);
+  `paper/industry_research_brief.md`; `paper/scripts/check_manuscript_final.py`; `paper/manuscript_final_claims.csv`
+  (claim-to-source matrix, 305 rows); `paper/manuscript_final_validation.md`.
+- **Changed:** `reproducibility/08_reproduction_limitations.md` §5 (dated update note appended for F4; the original
+  sentence kept). `paper/manuscript.md` (v0.4) unchanged.
+- **Corrections in the final paper:** F1–F3 (wording); F5, F6 (v0.4 rounded the S1 and S3 seed values to one
+  number; seed 2 rounds to 0.017 and 0.030); F7 (Adlam et al. sentence aligned with the matrix).
+- **References:** RoFormer and RMSNorm checked against ScienceDirect and NeurIPS 2019 records by web search (queries
+  contained paper titles only).
+- **Checks:** `check_manuscript_final.py` 305 checks, 0 failed (1 superseded, 1 open: author placeholders);
+  `check_manuscript_numbers.py` 80/80 and `check_v04_additions.py` 23/23 on v0.4; `validate_figures_tables.py`
+  43/43, 107/107, 30/30; `pytest` 101 passed.
+- No experiment run; no per-token output or test-split data read; no result, interval, p-value or verdict changed.
+  No PDF produced (no converter installed). The artifact inventory remains stale until the cross-document QA.
