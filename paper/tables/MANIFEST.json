@@ -109,7 +109,7 @@
         "prereg/deviations.md",
         "paper/manuscript.md"
       ],
-      "n_rows": 32
+      "n_rows": 35
     }
   ],
   "sources": {
@@ -135,6 +135,6 @@
     "results/qa/aggregate_test/exploratory_family.json": "52746f257f353650ec453f8a1e117085b12d76d59fcc509b397f4e70097d3b79",
     "src/moa_causal/statistics/inference.py": "12744541952f9ab57617c04ec2859bbcd970900787a914ae0d39111a5355549a",
     "prereg/deviations.md": "1533c2f812b938d9a1ff0cc3ccd3af244bf35d9cdce11a7801e64ffbab5303e7",
-    "paper/manuscript.md": "9645dc77f59889013ffbca2d2d07c4fd390eed25c45c510d175911d3c146e454"
+    "paper/manuscript.md": "6069341870386f1ca48cb1ec45cdd5fa20c20aaf5bbed97c003708d39f4c4c83"
   }
 }

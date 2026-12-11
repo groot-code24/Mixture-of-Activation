@@ -6,7 +6,7 @@
 - 4 fig vs source: 107/107 pass
 - 5 tables vs manuscript: 30/30 pass
 
-- PASS [1 sources] paper/manuscript.md — `9645dc77f598 (as on disk)`
+- PASS [1 sources] paper/manuscript.md — `606934187038 (as on disk)`
 - PASS [1 sources] paper/manuscript.md is not data/array/checkpoint
 - PASS [1 sources] prereg/FROZEN.json — `b4769be324bc (as on disk)`
 - PASS [1 sources] prereg/FROZEN.json is not data/array/checkpoint

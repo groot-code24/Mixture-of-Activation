@@ -7,7 +7,11 @@
 > **No experimental result, statistic or verdict is changed in response to the reviewers.** Every planned change is a
 > change of wording, scope or disclosure, made with numbers already in the verified result files.
 >
-> **Status on 2026-12-11:** none of the manuscript changes below has been made yet. "Planned" means planned for v0.4.
+> **Status on 2026-12-11 (updated after v0.4):** the changes marked "Planned" below were made in manuscript v0.4
+> (Appendix F of `paper/manuscript.md`; QC in `paper/manuscript_v0.4_qc.md`; ledger L29). Decisions taken: the
+> proposed title, the seed-level t-intervals (labelled post hoc) and disclosure of the header rule in the manuscript
+> only. Still open: the authors' sentence in the AI-assistance statement (§20), the software licence and artifact
+> availability (placeholders in §19). The two class-B analyses were not approved and were not run.
 
 ## Reviewer 1: machine-learning methodology
 

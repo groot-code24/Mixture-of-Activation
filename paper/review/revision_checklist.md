@@ -9,6 +9,11 @@
 - **awaiting approval:** a class-B analysis of stored test outputs, which needs explicit approval.
 - **future work:** needs a new experiment, which is not authorised.
 
+> **Status after v0.4 (2026-12-11):** items 1–3 and 6–28 are done, and item 31 is done by the researcher's
+> decision. Items 4, 5 and 32 have placeholders that await the authors. Items 29 and 30 were not approved and were
+> not run. The status column below is the plan as written before v0.4; the item-by-item record is
+> `paper/manuscript_v0.4_qc.md` §2.
+
 No item changes an experimental result. Every manuscript change goes into one revision (v0.4), recorded in a new
 Appendix F entry.
 
