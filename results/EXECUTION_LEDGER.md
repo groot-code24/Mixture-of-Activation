@@ -609,3 +609,22 @@ The full record is in `results/phase5_gate_b_execution.md` (entries E1–E8) and
   was written with reference to a raw test-split line ("Constant k filter"), during data preparation before the
   freeze. Not in the manuscript or `deviations.md`; recorded in `reproducibility/03_dataset.md` and `08_*.md`.
 - No experiment run; no test data read for analysis; no historical file edited.
+
+## L28 — Phase 8: simulated peer review (Part 6 of the 2026-12-11 master prompt)
+
+- **Date:** 2026-12-11. **Base:** `d3c44df`. Frozen hashes unchanged (317bdbd9 / b4769be3 / 1533c2f8).
+- **New:** `paper/review/` — `simulated_reviews.md` (three reviewer perspectives, nine sections each),
+  `consolidated_report.md` (themes, disagreements, classification of all 41 concerns), `revision_checklist.md`
+  (priorities 1–3, optional analyses, future work), `response_to_reviewers.md` (point-by-point, with a draft
+  AI-assistance statement for the researcher to edit) and `unresolved_concerns.md`.
+- **Labelling:** every file states that this is a simulated internal review written by the AI assistant that helped
+  carry out the study, not external or independent peer review.
+- **Recommendations (simulated):** reviewer 1 potentially suitable for a workshop after revision; reviewer 2 minor
+  revision; reviewer 3 major revision; consolidated major revision.
+- **Facts checked for the reviews (read-only):** layer 0 is the largest single-layer effect in all 30 E4 contrasts
+  (`exploratory_all.csv`); λ = 1 in all three dev manifests (lower edge of the grid; the plan has no λ edge rule);
+  the D1 masks use the full train split; 38 of 38 commits carry an AI co-author trailer; no software licence file;
+  §19 overstates the recomputation scope (D7 and routing descriptives not recomputed) and the per-array hash record
+  (dev arrays have no per-file list). Seed-level t-intervals were computed from the published Table 1 and Table 6
+  means only: PE-A [0.078, 0.201], D7 Δ [−0.0888, −0.0644]; not reported in the manuscript.
+- No manuscript change yet; no experiment run; no per-token test output or test-split data read (only existing aggregate result files and manifests); no result changed.
